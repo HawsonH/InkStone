@@ -1,0 +1,20 @@
+{
+  "name": "InkStone.Global.PlayModeTests",
+  "rootNamespace": "InkStone.Global.PlayModeTests",
+  "references": [
+    "InkStone.Global.Contracts",
+    "InkStone.Global.Runtime"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

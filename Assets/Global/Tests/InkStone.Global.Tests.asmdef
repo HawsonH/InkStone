@@ -1,0 +1,22 @@
+{
+  "name": "InkStone.Global.Tests",
+  "rootNamespace": "InkStone.Global.Tests",
+  "references": [
+    "InkStone.Global.Contracts",
+    "InkStone.Global.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

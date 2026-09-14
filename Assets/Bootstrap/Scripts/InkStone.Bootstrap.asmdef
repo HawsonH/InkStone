@@ -1,0 +1,17 @@
+{
+  "name": "InkStone.Bootstrap",
+  "rootNamespace": "InkStone.Bootstrap",
+  "references": [
+    "InkStone.Global.Contracts",
+    "InkStone.Global.Runtime"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
