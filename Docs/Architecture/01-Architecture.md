@@ -14,7 +14,7 @@ InkStone 采用“**原子场景模块提供能力、GameSystem 编排玩法流�
 
 ## 2. 目标文件结构
 
-下列是正式开始实现时应建立的结构。尖括号内容代表未来按游戏功能命名的文件夹或文件；目前尚未在 `Assets` 内建立。
+下列是正式开始实现时应建立的结构。尖括号内容代表未来按游戏功能命名的文件夹或文件。`Assets/SceneModules/` 当前保留为空，不创建场景模块、模块程序集或模块专属资源；只有确定某个场景交互进入实现阶段后，才按本结构创建对应模块。
 
 ```text
 Assets/
@@ -65,7 +65,7 @@ Docs/
 | `Global.Runtime` | 导航协调、服务生命周期、流程基础设施 | 特定模块业务规则与 View | 核心组 |
 | `Global.Infrastructure` | 契约的具体 Adapter | 模块专属状态、直接控制场景 UI | 核心组／平台组 |
 | `GameSystems/<SystemName>` | 跨场景、可持久化且具明确业务语义的规则、状态、服务与流程编排；可通过 `ISceneNavigator` 调用原子模块公开契约 | 场景 UI、关卡对象、直接访问模块 `SceneRoot`／View／Controller、对模块 Runtime 的引用 | 对应系统负责人 |
-| `SceneModules/<ModuleName>` | 此场景所需的全部垂直切片内容 | 对其他模块的直接引用、跨模块单例 | 模块小组 |
+| `SceneModules/<ModuleName>` | 未来场景所需的全部垂直切片内容 | 对其他模块的直接引用、跨模块单例 | 模块小组 |
 | `Shared` | 无游戏语义且可复用的基元 | 模块流程、服务定位器、上帝类 | 由贡献者维护、核心组审查 |
 
 ## 4. 强制依赖方向
@@ -123,6 +123,8 @@ Shared -X-> Global.* / GameSystems.* / Module.*
 | `*.Tests` | 对应 Production Assembly、Unity Test Framework；测试 Assembly 不得成为 Production 依赖。 |
 
 ## 6. 场景、资源与命名
+
+- 当前没有已实现的场景模块；`SceneModules/` 仅是未来的目录边界，不应为尚未开始的功能创建空目录、空程序集或空资源。
 
 - 场景文件使用 PascalCase：`MainMenu.unity`、`Gameplay.unity`、`Dialogue.unity`。
 - 原子场景模块文件夹名称必须与其场景及 Runtime Assembly 后缀相同：`SceneModules/MainMenu` 对应 `MainMenu.unity`、`InkStone.Module.MainMenu.asmdef` 与 `InkStone.Module.MainMenu.Contracts.asmdef`。
