@@ -172,7 +172,7 @@ public sealed class InMemoryGameFlowContentCatalog : IGameFlowContentCatalog
     public string GetStoneDisplayName(StoneData stone)
     {
         if (stone == null) throw new ArgumentNullException(nameof(stone));
-        return Lookup(stone.StoneId, $"原石 {stone.StoneId}");
+        return Lookup(stone.RawStoneContentId, $"原石 {stone.RawStoneContentId}");
     }
 
     public string GetShapeDisplayName(string shapeId) => LookupRequired(shapeId);

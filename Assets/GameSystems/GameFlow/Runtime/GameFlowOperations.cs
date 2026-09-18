@@ -70,6 +70,7 @@ public sealed class GameFlowOperations : IGameFlowOperations
             var stoneId = RequireNewId(_ids.NewStoneId(), "原石");
             _warehouse.AddStone(new StoneData(
                 stoneId,
+                intent.RawStoneContentId,
                 intent.ShapeId,
                 intent.MaterialId,
                 intent.GradeId,

@@ -63,6 +63,7 @@ public sealed class SaveCoordinatorTests
 
         var warehouse = target.Warehouse.CaptureSnapshot();
         Assert.That(warehouse.Stones.Select(item => item.StoneId), Is.EquivalentTo(new[] { "stone-loose" }));
+        Assert.That(warehouse.Stones[0].RawStoneContentId, Is.EqualTo("raw-stone.duan.square.001"));
         Assert.That(warehouse.InProgressInkstones, Has.Count.EqualTo(1));
         Assert.That(warehouse.InProgressInkstones[0].CurrentStage, Is.EqualTo(ProductionStage.Polishing));
         Assert.That(warehouse.InProgressInkstones[0].ProcessScores[0].Score, Is.EqualTo(11));
@@ -74,6 +75,41 @@ public sealed class SaveCoordinatorTests
         Assert.That(order.Filter.DesignId, Is.EqualTo("design.cloud"));
         Assert.That(order.Filter.MinimumTotalScore, Is.EqualTo(80));
         Assert.That(order.Filter.MaximumTotalScore, Is.EqualTo(100));
+    }
+
+    [Test]
+    public void WarehouseParticipant_LoadsV1StoneWithoutContentIdUsingInstanceIdMigrationFallback()
+    {
+        const string v1Payload =
+            "{\"stones\":[{\"stoneId\":\"legacy-stone\",\"shapeId\":\"shape.round\"," +
+            "\"materialId\":\"material.duan\",\"gradeId\":\"grade.common\",\"baseScore\":10}]," +
+            "\"inProgressInkstones\":[],\"finishedInkstones\":[]}";
+        var warehouse = new WarehouseSystem();
+        var participant = new WarehouseSaveParticipant(warehouse);
+
+        var restore = participant.PrepareRestore(
+            new SaveSection(WarehouseSaveParticipant.Key, 1, v1Payload),
+            new JsonSaveCodec());
+        restore.Commit();
+
+        Assert.That(warehouse.TryGetStone("legacy-stone", out var stone), Is.True);
+        Assert.That(stone.RawStoneContentId, Is.EqualTo("legacy-stone"));
+    }
+
+    [Test]
+    public void WarehouseParticipant_RejectsV2StoneWithoutContentId()
+    {
+        const string invalidV2Payload =
+            "{\"stones\":[{\"stoneId\":\"stone-1\",\"shapeId\":\"shape.round\"," +
+            "\"materialId\":\"material.duan\",\"gradeId\":\"grade.common\",\"baseScore\":10}]," +
+            "\"inProgressInkstones\":[],\"finishedInkstones\":[]}";
+        var participant = new WarehouseSaveParticipant(new WarehouseSystem());
+
+        Assert.That(
+            () => participant.PrepareRestore(
+                new SaveSection(WarehouseSaveParticipant.Key, 2, invalidV2Payload),
+                new JsonSaveCodec()),
+            Throws.TypeOf<SaveException>());
     }
 
     [Test]
@@ -230,7 +266,13 @@ public sealed class SaveCoordinatorTests
         var currency = new CurrencySystem(125);
         var stamina = new StaminaSystem(12, 7);
         var warehouse = new WarehouseSystem();
-        warehouse.AddStone(new StoneData("stone-loose", "shape.square", "material.duan", "grade.good", 9));
+        warehouse.AddStone(new StoneData(
+            "stone-loose",
+            "raw-stone.duan.square.001",
+            "shape.square",
+            "material.duan",
+            "grade.good",
+            9));
         warehouse.AddInProgressInkstone(new InProgressInkstoneData(
             "production-1",
             new StoneData("stone-source-1", "shape.round", "material.duan", "grade.fine", 15),

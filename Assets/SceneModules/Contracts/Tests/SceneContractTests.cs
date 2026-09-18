@@ -47,6 +47,22 @@ public sealed class SceneContractTests
     }
 
     [Test]
+    public void QuarriedStoneSnapshot_KeepsArtContentIdentitySeparateFromItemIdentity()
+    {
+        var stone = new QuarriedStoneSnapshot(
+            "raw-stone.duan.rectangle.001",
+            "shape.rectangle",
+            "长方形",
+            "material.duan",
+            "端石",
+            "grade.common",
+            "普通",
+            10);
+
+        Assert.That(stone.RawStoneContentId, Is.EqualTo("raw-stone.duan.rectangle.001"));
+    }
+
+    [Test]
     public void PolishingWaxingRequest_RejectsUnrelatedStartStep()
     {
         Assert.That(

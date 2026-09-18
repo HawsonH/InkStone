@@ -45,6 +45,7 @@ public sealed class QuarryRequest : SceneRequest
 public sealed class QuarriedStoneSnapshot
 {
     public QuarriedStoneSnapshot(
+        string rawStoneContentId,
         string shapeId,
         string shapeDisplayName,
         string materialId,
@@ -53,6 +54,7 @@ public sealed class QuarriedStoneSnapshot
         string gradeDisplayName,
         int baseScore)
     {
+        RawStoneContentId = ContractGuards.RequireText(rawStoneContentId, nameof(rawStoneContentId));
         ShapeId = ContractGuards.RequireText(shapeId, nameof(shapeId));
         ShapeDisplayName = ContractGuards.RequireText(shapeDisplayName, nameof(shapeDisplayName));
         MaterialId = ContractGuards.RequireText(materialId, nameof(materialId));
@@ -63,6 +65,8 @@ public sealed class QuarriedStoneSnapshot
         BaseScore = baseScore;
     }
 
+    /// <summary>原石美术内容身份，不是玩家物品实例 ID。</summary>
+    public string RawStoneContentId { get; }
     public string ShapeId { get; }
     public string ShapeDisplayName { get; }
     public string MaterialId { get; }

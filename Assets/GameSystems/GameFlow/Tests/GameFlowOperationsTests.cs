@@ -49,12 +49,18 @@ public sealed class GameFlowOperationsTests
     {
         var result = _operations.CompleteQuarry(
             "quarry-1",
-            QuarryIntent.Completed("shape-1", "material-1", "grade-1", 10));
+            QuarryIntent.Completed(
+                "raw-stone.material-1.shape-1.001",
+                "shape-1",
+                "material-1",
+                "grade-1",
+                10));
 
         Assert.That(result.Succeeded, Is.True);
         Assert.That(result.EntityId, Is.EqualTo("stone-1"));
         Assert.That(_stamina.Current, Is.EqualTo(7));
-        Assert.That(_warehouse.TryGetStone("stone-1", out _), Is.True);
+        Assert.That(_warehouse.TryGetStone("stone-1", out var stone), Is.True);
+        Assert.That(stone.RawStoneContentId, Is.EqualTo("raw-stone.material-1.shape-1.001"));
     }
 
     [Test]
@@ -62,7 +68,7 @@ public sealed class GameFlowOperationsTests
     {
         var result = _operations.CompleteQuarry(
             "quarry-1",
-            QuarryIntent.Completed("shape-1", "wrong-material", "grade-1", 10));
+            QuarryIntent.Completed("raw-1", "shape-1", "wrong-material", "grade-1", 10));
 
         Assert.That(result.Failure, Is.EqualTo(FlowOperationFailure.RequirementNotMet));
         Assert.That(_stamina.Current, Is.EqualTo(10));
@@ -74,7 +80,7 @@ public sealed class GameFlowOperationsTests
     {
         var quarry = _operations.CompleteQuarry(
             "quarry-1",
-            QuarryIntent.Completed("shape-1", "material-1", "grade-1", 10));
+            QuarryIntent.Completed("raw-1", "shape-1", "material-1", "grade-1", 10));
         var design = _operations.ConfirmDesign(
             quarry.EntityId,
             DesignIntent.Confirmed("design-1", 20));

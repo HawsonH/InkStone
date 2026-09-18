@@ -16,7 +16,7 @@ public sealed class GameFlowControllerTests
         var operations = new FakeGameFlowOperations();
         scenes.Enqueue(HomeIntent.OpenMap());
         scenes.Enqueue(MapIntent.TravelRequested("quarry-1"));
-        scenes.Enqueue(QuarryIntent.Completed("shape-1", "material-1", "grade-1", 10));
+        scenes.Enqueue(QuarryIntent.Completed("raw-1", "shape-1", "material-1", "grade-1", 10));
         scenes.Enqueue(WarehouseIntent.ItemSelected("stone-1", WarehouseSelectionKind.Stone));
         scenes.Enqueue(DesignIntent.Confirmed("design-1", 20));
         scenes.Enqueue(CarvingIntent.Completed(30));
@@ -68,7 +68,7 @@ public sealed class GameFlowControllerTests
         };
         scenes.Enqueue(HomeIntent.OpenMap());
         scenes.Enqueue(MapIntent.TravelRequested("quarry-1"));
-        scenes.Enqueue(QuarryIntent.Completed("shape", "material", "grade", 1));
+        scenes.Enqueue(QuarryIntent.Completed("raw", "shape", "material", "grade", 1));
         scenes.Enqueue(MapIntent.Cancelled());
         scenes.Enqueue(HomeIntent.ExitRequested());
 

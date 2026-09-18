@@ -14,6 +14,7 @@ public enum ProductionStep
 
 public sealed class StoneSnapshot
 {
+    /// <summary>兼容旧场景数据；新适配器应显式传递 rawStoneContentId。</summary>
     public StoneSnapshot(
         string stoneId,
         string displayName,
@@ -24,8 +25,34 @@ public sealed class StoneSnapshot
         string gradeId,
         string gradeDisplayName,
         int baseScore)
+        : this(
+            stoneId,
+            stoneId,
+            displayName,
+            shapeId,
+            shapeDisplayName,
+            materialId,
+            materialDisplayName,
+            gradeId,
+            gradeDisplayName,
+            baseScore)
+    {
+    }
+
+    public StoneSnapshot(
+        string stoneId,
+        string rawStoneContentId,
+        string displayName,
+        string shapeId,
+        string shapeDisplayName,
+        string materialId,
+        string materialDisplayName,
+        string gradeId,
+        string gradeDisplayName,
+        int baseScore)
     {
         StoneId = ContractGuards.RequireText(stoneId, nameof(stoneId));
+        RawStoneContentId = ContractGuards.RequireText(rawStoneContentId, nameof(rawStoneContentId));
         DisplayName = ContractGuards.RequireText(displayName, nameof(displayName));
         ShapeId = ContractGuards.RequireText(shapeId, nameof(shapeId));
         ShapeDisplayName = ContractGuards.RequireText(shapeDisplayName, nameof(shapeDisplayName));
@@ -38,6 +65,7 @@ public sealed class StoneSnapshot
     }
 
     public string StoneId { get; }
+    public string RawStoneContentId { get; }
     public string DisplayName { get; }
     public string ShapeId { get; }
     public string ShapeDisplayName { get; }

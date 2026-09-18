@@ -12,9 +12,16 @@ public sealed class WarehouseDataTests
     [Test]
     public void StoneData_TrimsAllStableConfigurationIds()
     {
-        var stone = new StoneData(" stone-1 ", " round ", " duan ", " fine ", 10);
+        var stone = new StoneData(
+            " stone-1 ",
+            " raw-stone.duan.round.001 ",
+            " round ",
+            " duan ",
+            " fine ",
+            10);
 
         Assert.That(stone.StoneId, Is.EqualTo("stone-1"));
+        Assert.That(stone.RawStoneContentId, Is.EqualTo("raw-stone.duan.round.001"));
         Assert.That(stone.ShapeId, Is.EqualTo("round"));
         Assert.That(stone.MaterialId, Is.EqualTo("duan"));
         Assert.That(stone.GradeId, Is.EqualTo("fine"));

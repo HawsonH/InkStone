@@ -125,6 +125,7 @@ public sealed class SceneModuleGameFlowGateway : IGameFlowSceneGateway
         return result.Outcome switch
         {
             QuarryOutcome.Succeeded => QuarryIntent.Completed(
+                result.Stone.RawStoneContentId,
                 result.Stone.ShapeId,
                 result.Stone.MaterialId,
                 result.Stone.GradeId,
@@ -406,6 +407,7 @@ public sealed class SceneModuleGameFlowGateway : IGameFlowSceneGateway
 
     private StoneSnapshot ToStoneSnapshot(StoneData stone) => new StoneSnapshot(
         stone.StoneId,
+        stone.RawStoneContentId,
         _content.GetStoneDisplayName(stone),
         stone.ShapeId,
         _content.GetShapeDisplayName(stone.ShapeId),

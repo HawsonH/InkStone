@@ -77,12 +77,14 @@ public sealed class QuarryIntent
 {
     private QuarryIntent(
         QuarryIntentKind kind,
+        string rawStoneContentId,
         string shapeId,
         string materialId,
         string gradeId,
         int baseScore)
     {
         Kind = kind;
+        RawStoneContentId = rawStoneContentId;
         ShapeId = shapeId;
         MaterialId = materialId;
         GradeId = gradeId;
@@ -90,6 +92,8 @@ public sealed class QuarryIntent
     }
 
     public QuarryIntentKind Kind { get; }
+
+    public string RawStoneContentId { get; }
 
     public string ShapeId { get; }
 
@@ -100,19 +104,21 @@ public sealed class QuarryIntent
     public int BaseScore { get; }
 
     public static QuarryIntent Completed(
+        string rawStoneContentId,
         string shapeId,
         string materialId,
         string gradeId,
         int baseScore) =>
         new QuarryIntent(
             QuarryIntentKind.Completed,
+            FlowIntentGuards.RequireId(rawStoneContentId, nameof(rawStoneContentId)),
             FlowIntentGuards.RequireId(shapeId, nameof(shapeId)),
             FlowIntentGuards.RequireId(materialId, nameof(materialId)),
             FlowIntentGuards.RequireId(gradeId, nameof(gradeId)),
             FlowIntentGuards.RequireScore(baseScore, nameof(baseScore)));
 
     public static QuarryIntent Cancelled() =>
-        new QuarryIntent(QuarryIntentKind.Cancelled, null, null, null, 0);
+        new QuarryIntent(QuarryIntentKind.Cancelled, null, null, null, null, 0);
 }
 
 public enum WarehouseIntentKind
