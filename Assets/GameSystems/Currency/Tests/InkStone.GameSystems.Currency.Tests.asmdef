@@ -1,0 +1,22 @@
+{
+  "name": "InkStone.GameSystems.Currency.Tests",
+  "rootNamespace": "InkStone.GameSystems.Currency.Tests",
+  "references": [
+    "InkStone.GameSystems.Currency.Contracts",
+    "InkStone.GameSystems.Currency"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

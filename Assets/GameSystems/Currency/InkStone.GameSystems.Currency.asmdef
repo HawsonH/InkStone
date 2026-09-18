@@ -1,0 +1,16 @@
+{
+  "name": "InkStone.GameSystems.Currency",
+  "rootNamespace": "InkStone.GameSystems.Currency",
+  "references": [
+    "InkStone.GameSystems.Currency.Contracts"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

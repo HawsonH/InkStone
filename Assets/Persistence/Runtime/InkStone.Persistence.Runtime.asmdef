@@ -1,0 +1,17 @@
+{
+  "name": "InkStone.Persistence.Runtime",
+  "rootNamespace": "InkStone.Persistence.Runtime",
+  "references": [
+    "InkStone.Persistence.Contracts",
+    "Unity.Newtonsoft.Json"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

@@ -1,0 +1,22 @@
+{
+  "name": "InkStone.GameSystems.Stamina.Tests",
+  "rootNamespace": "InkStone.GameSystems.Stamina.Tests",
+  "references": [
+    "InkStone.GameSystems.Stamina.Contracts",
+    "InkStone.GameSystems.Stamina"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

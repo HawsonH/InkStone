@@ -1,0 +1,33 @@
+{
+  "name": "InkStone.GameSystems.GameFlow.Tests",
+  "rootNamespace": "InkStone.GameSystems.GameFlow.Tests",
+  "references": [
+    "InkStone.GameSystems.GameFlow",
+    "InkStone.GameSystems.GameFlow.Runtime",
+    "InkStone.GameSystems.GameFlow.SceneModules",
+    "InkStone.Global.Contracts",
+    "InkStone.SceneModules.Contracts",
+    "InkStone.GameSystems.Currency.Contracts",
+    "InkStone.GameSystems.Currency",
+    "InkStone.GameSystems.Stamina.Contracts",
+    "InkStone.GameSystems.Stamina",
+    "InkStone.GameSystems.Warehouse.Contracts",
+    "InkStone.GameSystems.Warehouse",
+    "InkStone.GameSystems.Order.Contracts",
+    "InkStone.GameSystems.Order"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
