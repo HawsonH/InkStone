@@ -5,6 +5,7 @@ public enum HomeAction
 {
     OpenMap,
     OpenWarehouse,
+    OpenOrder,
     QuitRequested
 }
 }

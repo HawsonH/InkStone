@@ -16,6 +16,8 @@ public sealed class HomeResult : SceneResult
 
     public static HomeResult OpenWarehouse() => new(HomeAction.OpenWarehouse);
 
+    public static HomeResult OpenOrder() => new(HomeAction.OpenOrder);
+
     public static HomeResult QuitRequested() => new(HomeAction.QuitRequested);
 }
 }

@@ -120,6 +120,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1001}
   - component: {fileID: 1002}
+  - component: {fileID: 1003}
   m_Layer: 0
   m_Name: Bootstrap
   m_TagString: Untagged
@@ -154,4 +155,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6b4e2c0d7f8a49c4a31b5d96e2710fa1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: InkStone.Bootstrap::InkStone.Bootstrap.Bootstrapper
-  _installers: []
+  _installers:
+  - {fileID: 1003}
+--- !u!114 &1003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70bb21b829fccbe45ad3a645679e37f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: InkStone.Bootstrap::InkStone.Bootstrap.HomeDemoInstaller
