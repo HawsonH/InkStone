@@ -1,7 +1,11 @@
+using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Linq;
-using InkStone.Bootstrap;
+using System.Threading.Tasks;
+using InkStone.Global.Contracts.Navigation;
+using InkStone.Global.Runtime.Navigation;
+using InkStone.SceneModules.Contracts.Common;
+using InkStone.SceneModules.Shop.Contracts;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -10,117 +14,117 @@ using UnityEngine.UI;
 
 namespace InkStone.SceneModules.Shop.PlayModeTests
 {
-
 public sealed class ShopDemoFlowTests
 {
-    private const string BootstrapScenePath = "Assets/Bootstrap/Scenes/Bootstrap.unity";
-    private const string ShopScenePath = "Assets/SceneModules/Shop/Scenes/Shop.unity";
+    private const string ShopPath = "Assets/SceneModules/Shop/Scenes/Shop.unity";
     private const int TimeoutFrames = 600;
-    private readonly List<string> _unexpectedErrors = new();
 
-    [UnitySetUp]
-    public IEnumerator SetUp()
+    [UnityTest]
+    public IEnumerator Sale_ReturnsStableInkstoneIdAndUnloads()
     {
-        _unexpectedErrors.Clear();
-        Application.logMessageReceived += CaptureUnexpectedError;
-        yield return LoadBootstrapAndWaitForShop();
+        var item = CreateItem();
+        var navigation = Navigate(new ShopRequest(new[] { item }, 25));
+        yield return WaitForRows(1);
+
+        var scene = SceneManager.GetSceneByPath(ShopPath);
+        Rows(scene).Single().SelectButton.onClick.Invoke();
+        Find<Button>(scene, "ConfirmButton").onClick.Invoke();
+        yield return WaitForTask(navigation);
+
+        Assert.That(navigation.IsFaulted, Is.False, navigation.Exception?.ToString());
+        Assert.That(navigation.Result.Outcome, Is.EqualTo(ShopOutcome.SaleRequested));
+        Assert.That(navigation.Result.InkstoneId, Is.EqualTo(item.Inkstone.InkstoneId));
+        AssertSceneUnloaded();
     }
 
     [UnityTest]
-    public IEnumerator FinishedInkstoneSale_ReturnsIntentLogsAndUnloads()
+    public IEnumerator Return_ReturnsCancelledAndUnloads()
     {
-        var scene = SceneManager.GetSceneByPath(ShopScenePath);
-        Assert.That(FindRows(scene).Select(x => x.name), Is.EqualTo(new[]
-        {
-            "FinishedInkstoneRow-finished-classic-001", "FinishedInkstoneRow-finished-landscape-001",
-            "FinishedInkstoneRow-finished-cloud-001"
-        }));
-        var classic = FindRow(scene, "FinishedInkstoneRow-finished-classic-001");
-        Assert.That(classic.GetComponentsInChildren<Text>(true).Select(x => x.text),
-            Does.Contain("Route: 经典端砚").And.Contain("Total Score: 210").And.Contain("Sale Price: 300 金币"));
-        classic.SelectButton.onClick.Invoke();
-        const string expected = "Shop sale requested. Inkstone: '经典端砚成品'. Sale price: 300 金币. " +
-                                "A future ShopSystem, InventorySystem and CurrencySystem will remove the inkstone and apply the currency change.";
-        yield return ClickAndWaitForLog(FindComponent<Button>(scene, "ConfirmButton"), expected);
-        yield return WaitForShopToUnload();
-        Assert.That(_unexpectedErrors, Is.Empty);
-    }
+        var navigation = Navigate(new ShopRequest(Array.Empty<ShopItemSnapshot>(), 25));
+        yield return WaitForRoot();
+        Find<Button>(SceneManager.GetSceneByPath(ShopPath), "ReturnButton").onClick.Invoke();
+        yield return WaitForTask(navigation);
 
-    [UnityTest]
-    public IEnumerator Return_ReturnsCancelledLogAndUnloads()
-    {
-        var scene = SceneManager.GetSceneByPath(ShopScenePath);
-        const string expected = "Shop completed with outcome 'Cancelled'. No sale was requested and no inventory or currency was changed.";
-        yield return ClickAndWaitForLog(FindComponent<Button>(scene, "ReturnButton"), expected);
-        yield return WaitForShopToUnload();
-        Assert.That(_unexpectedErrors, Is.Empty);
+        Assert.That(navigation.IsFaulted, Is.False, navigation.Exception?.ToString());
+        Assert.That(navigation.Result.Outcome, Is.EqualTo(ShopOutcome.Cancelled));
+        Assert.That(navigation.Result.InkstoneId, Is.Null);
+        AssertSceneUnloaded();
     }
 
     [UnityTearDown]
     public IEnumerator TearDown()
     {
-        Application.logMessageReceived -= CaptureUnexpectedError;
-        foreach (var bootstrapper in Object.FindObjectsByType<Bootstrapper>(FindObjectsSortMode.None))
-            Object.Destroy(bootstrapper.gameObject);
-        yield return null;
+        var scene = SceneManager.GetSceneByPath(ShopPath);
+        if (scene.IsValid() && scene.isLoaded) yield return SceneManager.UnloadSceneAsync(scene);
     }
 
-    private void CaptureUnexpectedError(string condition, string stackTrace, LogType type)
+    private static ShopItemSnapshot CreateItem() => new(new FinishedInkstoneSnapshot(
+        "inkstone-1",
+        "经典端砚",
+        new StoneSnapshot(
+            "stone-1", "端砚原石", "shape.rectangle", "长方形",
+            "material.duan", "端石", "grade.common", "普通", 10),
+        "design.classic",
+        "经典端砚",
+        Array.Empty<ProcessScoreSnapshot>(),
+        88));
+
+    private static Task<ShopResult> Navigate(ShopRequest request)
     {
-        if (type is LogType.Error or LogType.Exception || condition.Contains("NullReferenceException") ||
-            condition.Contains("MissingReferenceException") || condition.Contains("error CS"))
-            _unexpectedErrors.Add(condition + "\n" + stackTrace);
+        var registrations = new SceneRegistrationRegistry();
+        registrations.Register(new SceneRegistration(ShopSceneId.Value, ShopPath));
+        var logger = new UnitySceneModuleLogger();
+        var navigator = new SceneNavigator(registrations, new SceneManagerSceneLoader(),
+            new DefaultSceneModuleScopeFactory(logger), logger);
+        return navigator.NavigateAsync<ShopRequest, ShopResult>(ShopSceneId.Value, request);
     }
 
-    private static IEnumerator LoadBootstrapAndWaitForShop()
-    {
-        var operation = SceneManager.LoadSceneAsync(BootstrapScenePath, LoadSceneMode.Single);
-        Assert.That(operation, Is.Not.Null);
-        yield return operation;
-        for (var frame = 0; frame < TimeoutFrames; frame++)
-        {
-            var scene = SceneManager.GetSceneByPath(ShopScenePath);
-            if (scene.IsValid() && scene.isLoaded && FindRows(scene).Length == 3) yield break;
-            yield return null;
-        }
-        Assert.Fail("Shop scene did not load through Bootstrap and Navigator within the timeout.");
-    }
-
-    private static IEnumerator ClickAndWaitForLog(Button button, string expected)
-    {
-        var received = false;
-        void Capture(string condition, string stackTrace, LogType type)
-        {
-            if (type == LogType.Log && condition == expected) received = true;
-        }
-        Application.logMessageReceived += Capture;
-        try
-        {
-            button.onClick.Invoke();
-            for (var frame = 0; frame < TimeoutFrames && !received; frame++) yield return null;
-        }
-        finally
-        {
-            Application.logMessageReceived -= Capture;
-        }
-        Assert.That(received, Is.True, $"Expected log was not emitted: {expected}");
-    }
-
-    private static IEnumerator WaitForShopToUnload()
+    private static IEnumerator WaitForRows(int count)
     {
         for (var frame = 0; frame < TimeoutFrames; frame++)
         {
-            var scene = SceneManager.GetSceneByPath(ShopScenePath);
-            if (!scene.IsValid() || !scene.isLoaded) yield break;
+            var scene = SceneManager.GetSceneByPath(ShopPath);
+            if (scene.IsValid() && scene.isLoaded && Rows(scene).Length == count) yield break;
             yield return null;
         }
-        Assert.Fail("Shop scene did not unload within the timeout.");
+        Assert.Fail("Shop scene was not initialized through SceneNavigator within the timeout.");
     }
 
-    private static ShopFinishedInkstoneRowView FindRow(Scene scene, string name) => FindRows(scene).Single(x => x.name == name);
-    private static ShopFinishedInkstoneRowView[] FindRows(Scene scene) => scene.GetRootGameObjects()
-        .SelectMany(x => x.GetComponentsInChildren<ShopFinishedInkstoneRowView>(false)).ToArray();
-    private static T FindComponent<T>(Scene scene, string name) where T : Component => scene.GetRootGameObjects()
-        .SelectMany(x => x.GetComponentsInChildren<T>(true)).Single(x => x.gameObject.name == name);
+    private static IEnumerator WaitForRoot()
+    {
+        for (var frame = 0; frame < TimeoutFrames; frame++)
+        {
+            var scene = SceneManager.GetSceneByPath(ShopPath);
+            if (scene.IsValid() && scene.isLoaded)
+            {
+                var feedback = scene.GetRootGameObjects()
+                    .SelectMany(root => root.GetComponentsInChildren<Text>(true))
+                    .SingleOrDefault(text => text.gameObject.name == "FeedbackText");
+                if (feedback != null &&
+                    feedback.text == "Select a finished inkstone, then confirm the sale request.")
+                    yield break;
+            }
+            yield return null;
+        }
+        Assert.Fail("Shop scene was not initialized through SceneNavigator within the timeout.");
+    }
+
+    private static IEnumerator WaitForTask(Task task)
+    {
+        for (var frame = 0; frame < TimeoutFrames && !task.IsCompleted; frame++) yield return null;
+        Assert.That(task.IsCompleted, Is.True, "Navigation did not complete within the timeout.");
+    }
+
+    private static void AssertSceneUnloaded()
+    {
+        var scene = SceneManager.GetSceneByPath(ShopPath);
+        Assert.That(!scene.IsValid() || !scene.isLoaded, Is.True);
+    }
+
+    private static ShopFinishedInkstoneRowView[] Rows(Scene scene) => scene.GetRootGameObjects()
+        .SelectMany(root => root.GetComponentsInChildren<ShopFinishedInkstoneRowView>(false)).ToArray();
+
+    private static T Find<T>(Scene scene, string name) where T : Component => scene.GetRootGameObjects()
+        .SelectMany(root => root.GetComponentsInChildren<T>(true)).Single(component => component.name == name);
 }
 }

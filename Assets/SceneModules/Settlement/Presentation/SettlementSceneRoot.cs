@@ -23,7 +23,6 @@ public sealed class SettlementSceneRoot : MonoBehaviour, ISceneModule<Settlement
         new(TaskCreationOptions.RunContinuationsAsynchronously);
     private SceneModuleContext? _context;
     private SettlementRequest? _request;
-    private FinishedInkstone? _finishedInkstone;
     private CancellationTokenRegistration _cancellationRegistration;
     private bool _initialized;
     private bool _started;
@@ -73,11 +72,16 @@ public sealed class SettlementSceneRoot : MonoBehaviour, ISceneModule<Settlement
 
         RequireViewReferences();
         _started = true;
-        _finishedInkstone = SettlementCalculator.Settle(_request, Guid.NewGuid().ToString("N"));
+        var calculatedTotal = SettlementCalculator.CalculateTotal(_request);
+        if (calculatedTotal != _request.TotalScore)
+        {
+            throw new InvalidOperationException(
+                $"Settlement total mismatch. Expected {_request.TotalScore}, calculated {calculatedTotal}.");
+        }
 
-        _routeText!.text = $"Finished Inkstone: {_finishedInkstone.DisplayName}\nRoute: {_finishedInkstone.RouteDisplayName}";
-        _scoreBreakdownText!.text = BuildScoreBreakdown(_finishedInkstone);
-        _totalScoreText!.text = $"Total Score: {_finishedInkstone.TotalScore}";
+        _routeText!.text = $"Design: {_request.DesignDisplayName}\nStone: {_request.SourceStone.DisplayName}";
+        _scoreBreakdownText!.text = BuildScoreBreakdown(_request);
+        _totalScoreText!.text = $"Total Score: {_request.TotalScore}";
         _feedbackText!.text = "Review the result, then confirm or cancel settlement.";
 
         _confirmButton!.onClick.AddListener(OnConfirmRequested);
@@ -108,9 +112,9 @@ public sealed class SettlementSceneRoot : MonoBehaviour, ISceneModule<Settlement
 
     private void OnConfirmRequested()
     {
-        if (_started && !_disposed && _finishedInkstone != null)
+        if (_started && !_disposed)
         {
-            TryComplete(SettlementResult.Succeeded(_finishedInkstone));
+            TryComplete(SettlementResult.Confirmed());
         }
     }
 
@@ -131,12 +135,12 @@ public sealed class SettlementSceneRoot : MonoBehaviour, ISceneModule<Settlement
         }
     }
 
-    private static string BuildScoreBreakdown(FinishedInkstone finishedInkstone)
+    private static string BuildScoreBreakdown(SettlementRequest request)
     {
-        var builder = new StringBuilder($"Stone Base Score: {finishedInkstone.StoneBaseScore}");
-        foreach (var processScore in finishedInkstone.ProcessScores)
+        var builder = new StringBuilder($"Stone Base Score: {request.SourceStone.BaseScore}");
+        foreach (var processScore in request.ProcessScores)
         {
-            builder.Append($"\n{processScore.ProcessName}: {processScore.Score}");
+            builder.Append($"\n{processScore.DisplayName}: {processScore.Score}");
         }
 
         return builder.ToString();

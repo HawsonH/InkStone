@@ -3,7 +3,7 @@
   "rootNamespace": "InkStone.SceneModules.PolishingWaxing",
   "references": [
     "InkStone.Global.Contracts",
-    "InkStone.PolishingWaxing.Contracts",
+    "InkStone.SceneModules.Contracts",
     "Unity.ugui"
   ],
   "includePlatforms": [],

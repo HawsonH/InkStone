@@ -1,48 +1,44 @@
-using System.Collections.Generic;
+using InkStone.SceneModules.Contracts.Common;
 using InkStone.SceneModules.Settlement.Contracts;
 using NUnit.Framework;
 
 namespace InkStone.SceneModules.Settlement.Tests
 {
-
 public sealed class SettlementCalculatorTests
 {
     [Test]
-    public void Settle_AddsStoneBaseScoreAndEveryProcessScore()
+    public void CalculateTotal_AddsStoneBaseScoreAndEveryProcessScore()
     {
-        var request = new SettlementRequest(
-            "classic-inkstone",
-            "经典端砚",
+        var request = Request(
             10,
-            new[]
-            {
-                new SettlementProcessScoreSnapshot("雕刻", 100),
-                new SettlementProcessScoreSnapshot("打磨与上蜡", 100)
-            });
+            new ProcessScoreSnapshot(ProductionStep.Carving, "雕刻", 30),
+            new ProcessScoreSnapshot(ProductionStep.Polishing, "打磨", 40),
+            new ProcessScoreSnapshot(ProductionStep.Waxing, "上蜡", 20));
 
-        var finished = SettlementCalculator.Settle(request, "finished-1");
-
-        Assert.That(finished.Id, Is.EqualTo("finished-1"));
-        Assert.That(finished.DisplayName, Is.EqualTo("经典端砚"));
-        Assert.That(finished.RouteId, Is.EqualTo(request.RouteId));
-        Assert.That(finished.StoneBaseScore, Is.EqualTo(10));
-        Assert.That(finished.ProcessScores, Is.EqualTo(request.ProcessScores));
-        Assert.That(finished.TotalScore, Is.EqualTo(210));
+        Assert.That(SettlementCalculator.CalculateTotal(request), Is.EqualTo(100));
     }
 
     [Test]
-    public void Settle_WithNoProcessScores_ReturnsStoneBaseScore()
+    public void CalculateTotal_WithNoProcessScores_ReturnsStoneBaseScore()
     {
-        var request = new SettlementRequest(
-            "route",
-            "Route",
-            75,
-            new List<SettlementProcessScoreSnapshot>());
+        Assert.That(SettlementCalculator.CalculateTotal(Request(75)), Is.EqualTo(75));
+    }
 
-        var finished = SettlementCalculator.Settle(request, "finished-2");
+    private static SettlementRequest Request(int baseScore, params ProcessScoreSnapshot[] scores) => new(
+        "production-1",
+        new StoneSnapshot(
+            "stone-1", "测试原石", "shape.rectangle", "长方形",
+            "material.duan", "端石", "grade.common", "普通", baseScore),
+        "design.classic",
+        "经典端砚",
+        scores,
+        baseScore + Sum(scores));
 
-        Assert.That(finished.TotalScore, Is.EqualTo(75));
-        Assert.That(finished.ProcessScores, Is.Empty);
+    private static int Sum(ProcessScoreSnapshot[] scores)
+    {
+        var total = 0;
+        foreach (var score in scores) total += score.Score;
+        return total;
     }
 }
 }

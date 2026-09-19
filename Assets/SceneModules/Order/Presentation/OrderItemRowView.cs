@@ -30,9 +30,8 @@ public sealed class OrderItemRowView : MonoBehaviour, IDisposable
         Dispose();
         _nameText!.text = order.DisplayName;
         _descriptionText!.text = order.Description;
-        _requirementText!.text =
-            $"Route: {order.Requirement.RequiredRouteDisplayName} | Minimum Score: {order.Requirement.MinimumScore}";
-        _rewardText!.text = $"Reward: {order.RewardCurrency} {order.RewardCurrencyDisplayName}";
+        _requirementText!.text = FormatRequirement(order.Requirement);
+        _rewardText!.text = $"Reward: {order.RewardCoins} coins";
         _onSelected = onSelected ?? throw new ArgumentNullException(nameof(onSelected));
         _selectButton!.interactable = true;
         _selectButton.onClick.AddListener(NotifySelected);
@@ -51,6 +50,18 @@ public sealed class OrderItemRowView : MonoBehaviour, IDisposable
     }
 
     private void NotifySelected() => _onSelected?.Invoke();
+
+    private static string FormatRequirement(OrderRequirementSnapshot requirement)
+    {
+        var parts = new System.Collections.Generic.List<string>();
+        if (requirement.ShapeDisplayName != null) parts.Add($"Shape: {requirement.ShapeDisplayName}");
+        if (requirement.MaterialDisplayName != null) parts.Add($"Material: {requirement.MaterialDisplayName}");
+        if (requirement.GradeDisplayName != null) parts.Add($"Grade: {requirement.GradeDisplayName}");
+        if (requirement.DesignDisplayName != null) parts.Add($"Design: {requirement.DesignDisplayName}");
+        if (requirement.MinimumTotalScore.HasValue) parts.Add($"Min Score: {requirement.MinimumTotalScore.Value}");
+        if (requirement.MaximumTotalScore.HasValue) parts.Add($"Max Score: {requirement.MaximumTotalScore.Value}");
+        return parts.Count == 0 ? "No additional requirements" : string.Join(" | ", parts);
+    }
 
     private void RequireViewReferences()
     {

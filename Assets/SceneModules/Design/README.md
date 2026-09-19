@@ -1,11 +1,10 @@
 # Design Scene Module
 
-`module.design` lets the player inspect an immutable stone snapshot and select a Duan inkstone design route.
+`module.design` 让玩家查看不可变原石快照并选择端砚设计。
 
 ## Public contract
 
-- Input: `DesignRequest` containing a module-owned `DesignStoneSnapshot` (shape, material, and grade).
-- Output: `DesignResult`, either `Succeeded` with a `DesignRoute` or `Cancelled`.
-- Routes: `classic-inkstone` and `landscape-inkstone`.
+- Input: `DesignRequest`，包含原石快照和可用设计。
+- Output: `DesignResult`，为携带设计 ID/得分的完成结果或取消结果。
 
-The module never maps Quarry data directly and never selects or opens a subsequent scene. A future GameSystem owns the mapping into `DesignRequest` and decides what follows from `DesignResult`.
+模块不直接映射采石数据，也不选择或打开后续场景。`GameFlow` 构造 Request，并在 Result 返回后创建/推进权威在制品状态。

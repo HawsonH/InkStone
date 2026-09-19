@@ -1,15 +1,14 @@
 # Carving Scene Module
 
-`module.carving` is an atomic carving MVP. It displays an immutable route/process snapshot, scores three one-time carving operations, and returns one result without navigating to another scene.
+`module.carving` 是雕刻场景模块。它显示不可变制作快照，记录一次性雕刻交互得分，并返回结果而不自行导航。
 
 ## Public contract
 
-- Input: `CarvingRequest` containing a module-owned `CarvingProcessSnapshot`.
-- Snapshot: route id, route display name, and the fixed process name `雕刻`.
-- Output: `CarvingResult`, either `Succeeded` with a score from 0 through 100 or `Cancelled` without a score.
+- Input: `CarvingRequest`，包含制作 ID、来源石材和设计快照。
+- Output: `CarvingResult`，为携带雕刻分数的 `Succeeded` 或无分数的 `Cancelled`。
 - Scene id: `module.carving`.
 
-The Contracts assembly does not reference UnityEngine, Quarry, or Design. A future GameSystem owns the mapping from a `DesignRoute` into `CarvingRequest`; this module neither accepts `DesignRoute` nor opens Design, polishing, inventory, map, or any other scene.
+集中 Contracts 不引用 UnityEngine 或具体模块。`GameFlow` 负责将权威制作状态映射为 `CarvingRequest`，并在 Result 返回后校验、提交工序和决定下一路由。
 
 ## MVP scoring
 
@@ -18,11 +17,6 @@ The Contracts assembly does not reference UnityEngine, Quarry, or Design. A futu
 - Polish Edges: +30, once.
 - Finish is available only after all three operations have completed.
 
-## Editor setup
+## 接入约束
 
-Run these menus in order:
-
-1. `InkStone/Build Carving Scene`
-2. `InkStone/Configure Carving Demo Bootstrap`
-
-The first menu generates the UI scene and appends it to Build Settings without removing existing scenes. The second preserves existing installers, removes duplicate Carving installers, and appends one `CarvingDemoInstaller` so Carving becomes the current demo entry point.
+`CarvingSceneRoot` 只消费 `CarvingRequest` 并完成 `CarvingResult`。它不打开 Design、打磨、仓库、地图或其他场景，也不直接更新仓库、存档或体力。

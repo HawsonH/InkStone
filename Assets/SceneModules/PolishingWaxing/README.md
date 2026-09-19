@@ -1,15 +1,14 @@
 # Polishing & Waxing Scene Module
 
-`module.polishing-waxing` is an atomic polishing and waxing MVP. It displays an immutable route/process snapshot, scores three one-time operations, and returns one result without navigating to another scene.
+`module.polishing-waxing` 是打磨与上蜡场景模块。它显示不可变制作快照，完成当前所需工序并返回结果，不自行导航。
 
 ## Public contract
 
-- Input: `PolishingWaxingRequest` containing a module-owned `PolishingWaxingProcessSnapshot`.
-- Snapshot: route id, route display name, and the fixed process name `打磨与上蜡`.
-- Output: `PolishingWaxingResult`, either `Succeeded` with a score from 0 through 100 or `Cancelled` without a score.
+- Input: `PolishingWaxingRequest`，包含制作上下文、开始工序与已有分数。
+- Output: `PolishingWaxingResult`，从打磨开始时含打磨/上蜡分数，从上蜡恢复时只含上蜡分数；也可取消。
 - Scene id: `module.polishing-waxing`.
 
-The Contracts assembly references only `InkStone.Global.Contracts` and has no Unity engine references. It does not reference Quarry, Design, or Carving. A future GameSystem owns mapping prior module results into this module's request. This module does not open carving, settlement, inventory, map, or any other scene.
+集中 Contracts 只引用 `InkStone.Global.Contracts`，不含 UnityEngine 或具体模块依赖。`GameFlow` 映射前序权威状态、提交实际完成的工序，并决定后续 Settlement 或 Warehouse 路由。
 
 ## MVP scoring
 
@@ -18,11 +17,6 @@ The Contracts assembly references only `InkStone.Global.Contracts` and has no Un
 - Apply Wax: +35, once.
 - Finish is available only after all three operations have completed.
 
-## Editor setup
+## 接入约束
 
-Run these menus in order:
-
-1. `InkStone/Build Polishing & Waxing Scene`
-2. `InkStone/Configure Polishing & Waxing Demo Bootstrap`
-
-The first menu generates the UI scene and appends it to Build Settings without removing existing scenes. The second preserves existing installers, removes duplicate PolishingWaxing installers, and appends one `PolishingWaxingDemoInstaller` so this module becomes the current demo entry point. All scene references are assigned automatically; no Inspector wiring is required.
+`PolishingWaxingSceneRoot` 只消费对应 Request 并完成对应 Result；不得加载雕刻、结算、仓库、地图或其他场景，亦不得自行写入跨场景状态。

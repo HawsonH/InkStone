@@ -13,18 +13,15 @@ public static class MapSelectionRules
             throw new ArgumentNullException(nameof(location));
         }
 
-        if (string.IsNullOrWhiteSpace(location.Id) ||
+        if (string.IsNullOrWhiteSpace(location.LocationId) ||
             string.IsNullOrWhiteSpace(location.DisplayName) ||
             string.IsNullOrWhiteSpace(location.Description) ||
+            string.IsNullOrWhiteSpace(location.MaterialId) ||
             string.IsNullOrWhiteSpace(location.MaterialDisplayName))
         {
             throw new ArgumentException("A map location contains an invalid text value.", nameof(location));
         }
 
-        if (!Enum.IsDefined(typeof(MapMaterial), location.Material))
-        {
-            throw new ArgumentOutOfRangeException(nameof(location), location.Material, "The map material is not defined.");
-        }
     }
 
     public static void EnsureSelectable(MapRequest request, MapLocationSnapshot location)
@@ -39,6 +36,16 @@ public static class MapSelectionRules
         {
             if (ReferenceEquals(candidate, location))
             {
+                if (!location.IsUnlocked)
+                {
+                    throw new InvalidOperationException(location.LockReason ?? "The selected location is locked.");
+                }
+
+                if (request.CurrentStamina < location.StaminaCost)
+                {
+                    throw new InvalidOperationException("There is not enough stamina to travel to the selected location.");
+                }
+
                 return;
             }
         }

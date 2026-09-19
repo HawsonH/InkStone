@@ -19,17 +19,25 @@ public sealed class QuarryRulesTests
     [TestCase(2, true)]
     public void CanQuarry_UsesTheDeclaredStaminaCost(int stamina, bool expected)
     {
-        Assert.That(_rules.CanQuarry(stamina), Is.EqualTo(expected));
+        Assert.That(_rules.CanQuarry(Request(stamina)), Is.EqualTo(expected));
     }
 
     [Test]
     public void CreateStone_ReturnsTheInitialPlannedStoneClassification()
     {
-        var stone = _rules.CreateStone();
+        var stone = _rules.CreateStone(Request(1));
 
-        Assert.That(stone.Shape, Is.EqualTo(StoneShape.Rectangular));
-        Assert.That(stone.Material, Is.EqualTo(StoneMaterial.DuanStone));
-        Assert.That(stone.Grade, Is.EqualTo(StoneGrade.Common));
+        Assert.That(stone.ShapeId, Is.EqualTo("shape.rectangle"));
+        Assert.That(stone.MaterialId, Is.EqualTo("material.duan"));
+        Assert.That(stone.GradeId, Is.EqualTo("grade.common"));
     }
+
+    private static QuarryRequest Request(int stamina) => new(
+        "location.duan-quarry",
+        "端溪砚坑",
+        "material.duan",
+        "端石",
+        stamina,
+        1);
 }
 }

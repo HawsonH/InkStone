@@ -53,15 +53,13 @@ public sealed class HomeSceneRootTests
     }
 
     [Test]
-    public void Start_DisplaysCallerRequestInsteadOfDemoConstants()
+    public void Start_DisplaysAuthoritativeGameStateSnapshot()
     {
-        StartModule(new HomeRequest("Caller Title", "Caller Subtitle"));
+        StartModule(new HomeRequest(12, 20, 88, 3));
 
-        Assert.That(_title.text, Is.EqualTo("Caller Title"));
-        Assert.That(_subtitle.text, Is.EqualTo("Caller Subtitle"));
-        Assert.That(_instructions.text, Is.EqualTo("Choose what you want to do next."));
-        Assert.That(_title.text, Is.Not.EqualTo("InkStone"));
-        Assert.That(_subtitle.text, Is.Not.EqualTo("从一块原石开始，完成属于你的端砚。"));
+        Assert.That(_title.text, Is.EqualTo("InkStone"));
+        Assert.That(_subtitle.text, Is.EqualTo("体力：12/20　铜钱：88　待办订单：3"));
+        Assert.That(_instructions.text, Is.EqualTo("选择接下来要进行的活动。"));
     }
 
     [TestCase("EnterMapButton", HomeAction.OpenMap, "Selected action: Open Map.")]
@@ -72,7 +70,7 @@ public sealed class HomeSceneRootTests
         HomeAction expectedAction,
         string expectedFeedback)
     {
-        StartModule(new HomeRequest("Title", "Subtitle"));
+        StartModule(new HomeRequest(20, 20, 0, 0));
 
         Button(buttonName).onClick.Invoke();
         var result = _root.Completion.GetAwaiter().GetResult();
@@ -85,7 +83,7 @@ public sealed class HomeSceneRootTests
     [Test]
     public void RepeatedClicks_DoNotReplaceTheFirstResultOrFeedback()
     {
-        StartModule(new HomeRequest("Title", "Subtitle"));
+        StartModule(new HomeRequest(20, 20, 0, 0));
 
         _enterMap.onClick.Invoke();
         _openWarehouse.onClick.Invoke();
@@ -100,7 +98,7 @@ public sealed class HomeSceneRootTests
     public void Dispose_RemovesEveryListenerAndIsIdempotent()
     {
         using var cancellation = new CancellationTokenSource();
-        StartModule(new HomeRequest("Title", "Subtitle"), cancellation.Token);
+        StartModule(new HomeRequest(20, 20, 0, 0), cancellation.Token);
 
         Assert.DoesNotThrow(() =>
         {

@@ -46,17 +46,17 @@ public sealed class MapSceneRootTests
     [Test]
     public void RequestLocations_AreRenderedDynamically()
     {
-        Start(new[] { MapContractsTests.Location("custom-a", MapMaterial.DuanStone), MapContractsTests.Location("custom-b", MapMaterial.SheStone) });
+        Start(new[] { Location("custom-a"), Location("custom-b") });
         var rows = Rows();
         Assert.That(rows.Select(row => row.name), Is.EqualTo(new[] { "LocationRow-custom-a", "LocationRow-custom-b" }));
         Assert.That(rows[0].GetComponentsInChildren<Text>(true).Single(text => text.name == "MaterialText").text, Is.EqualTo("Material: 材质 custom-a"));
         Assert.That(_empty.gameObject.activeSelf, Is.False);
     }
 
-    [TestCase(0, MapMaterial.DuanStone)]
-    [TestCase(1, MapMaterial.SonghuaStone)]
-    [TestCase(2, MapMaterial.SheStone)]
-    public void EachLocation_CanBeSelectedAndDisablesAllButtons(int index, MapMaterial expected)
+    [TestCase(0)]
+    [TestCase(1)]
+    [TestCase(2)]
+    public void EachLocation_CanBeSelectedAndDisablesAllButtons(int index)
     {
         var locations = ThreeLocations();
         Start(locations);
@@ -64,9 +64,8 @@ public sealed class MapSceneRootTests
         rows[index].SelectButton.onClick.Invoke();
         _return.onClick.Invoke();
         var result = _root.Completion.GetAwaiter().GetResult();
-        Assert.That(result.Outcome, Is.EqualTo(MapOutcome.Selected));
-        Assert.That(result.SelectedLocation, Is.SameAs(locations[index]));
-        Assert.That(result.SelectedLocation!.Material, Is.EqualTo(expected));
+        Assert.That(result.Outcome, Is.EqualTo(MapOutcome.TravelRequested));
+        Assert.That(result.LocationId, Is.EqualTo(locations[index].LocationId));
         Assert.That(rows.All(row => !row.SelectButton.interactable), Is.True);
         Assert.That(_return.interactable, Is.False);
         Assert.That(_feedback.text, Is.EqualTo($"Selected: {locations[index].DisplayName}"));
@@ -82,7 +81,7 @@ public sealed class MapSceneRootTests
         _return.onClick.Invoke();
         var result = _root.Completion.GetAwaiter().GetResult();
         Assert.That(result.Outcome, Is.EqualTo(MapOutcome.Cancelled));
-        Assert.That(result.SelectedLocation, Is.Null);
+        Assert.That(result.LocationId, Is.Null);
         Assert.That(_feedback.text, Is.EqualTo("Map selection cancelled."));
         Assert.That(_return.interactable, Is.False);
     }
@@ -91,7 +90,7 @@ public sealed class MapSceneRootTests
     {
         var context = new SceneModuleContext(MapSceneId.Value, CancellationToken.None, new SilentLogger());
         _root.Initialize(context);
-        _root.Initialize(context, new MapRequest(locations));
+        _root.Initialize(context, new MapRequest(locations, 20));
         ((ISceneModule)_root).Start();
     }
 
@@ -128,10 +127,19 @@ public sealed class MapSceneRootTests
 
     private static IReadOnlyList<MapLocationSnapshot> ThreeLocations() => new[]
     {
-        MapContractsTests.Location("duan", MapMaterial.DuanStone),
-        MapContractsTests.Location("songhua", MapMaterial.SonghuaStone),
-        MapContractsTests.Location("she", MapMaterial.SheStone)
+        Location("duan"),
+        Location("songhua"),
+        Location("she")
     };
+
+    private static MapLocationSnapshot Location(string id) => new(
+        id,
+        "地点 " + id,
+        "描述 " + id,
+        "material." + id,
+        "材质 " + id,
+        1,
+        true);
 
     private sealed class SilentLogger : ISceneModuleLogger
     {

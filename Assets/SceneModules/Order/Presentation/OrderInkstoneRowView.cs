@@ -1,4 +1,5 @@
 using System;
+using InkStone.SceneModules.Contracts.Common;
 using InkStone.SceneModules.Order.Contracts;
 using UnityEngine;
 using UnityEngine.UI;
@@ -18,7 +19,7 @@ public sealed class OrderInkstoneRowView : MonoBehaviour, IDisposable
     public Button SelectButton => _selectButton ??
         throw new InvalidOperationException("Order inkstone row requires a Select Inkstone button.");
 
-    public void Bind(OrderFinishedInkstoneSnapshot inkstone, Action onSelected)
+    public void Bind(FinishedInkstoneSnapshot inkstone, Action onSelected)
     {
         if (inkstone == null)
         {
@@ -28,7 +29,7 @@ public sealed class OrderInkstoneRowView : MonoBehaviour, IDisposable
         RequireViewReferences();
         Dispose();
         _nameText!.text = inkstone.DisplayName;
-        _routeText!.text = $"Route: {inkstone.RouteDisplayName}";
+        _routeText!.text = $"Design: {inkstone.DesignDisplayName}";
         _scoreText!.text = $"Total Score: {inkstone.TotalScore}";
         _onSelected = onSelected ?? throw new ArgumentNullException(nameof(onSelected));
         _selectButton!.interactable = true;

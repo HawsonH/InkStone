@@ -1,0 +1,36 @@
+{
+  "name": "InkStone.GameFlow.ArchitectureTests",
+  "rootNamespace": "InkStone.GameSystems.GameFlow.ArchitectureTests",
+  "references": [
+    "InkStone.Bootstrap",
+    "InkStone.GameSystems.GameFlow.Unity",
+    "InkStone.Global.Contracts",
+    "InkStone.SceneModules.Contracts",
+    "InkStone.Home",
+    "InkStone.Map",
+    "InkStone.Quarry",
+    "InkStone.Warehouse",
+    "InkStone.Design",
+    "InkStone.Carving",
+    "InkStone.PolishingWaxing",
+    "InkStone.Settlement",
+    "InkStone.Order",
+    "InkStone.Shop"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

@@ -3,7 +3,7 @@
   "rootNamespace": "InkStone.SceneModules.Carving",
   "references": [
     "InkStone.Global.Contracts",
-    "InkStone.Carving.Contracts",
+    "InkStone.SceneModules.Contracts",
     "Unity.ugui"
   ],
   "includePlatforms": [],

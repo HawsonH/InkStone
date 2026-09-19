@@ -69,9 +69,10 @@ public sealed class HomeSceneRoot : MonoBehaviour, ISceneModule<HomeRequest, Hom
 
         RequireViewReferences();
         _started = true;
-        _titleText!.text = _request.Title;
-        _subtitleText!.text = _request.Subtitle;
-        _instructionsText!.text = "Choose what you want to do next.";
+        _titleText!.text = "InkStone";
+        _subtitleText!.text =
+            $"体力：{_request.CurrentStamina}/{_request.MaximumStamina}　铜钱：{_request.Coins}　待办订单：{_request.PendingOrderCount}";
+        _instructionsText!.text = "选择接下来要进行的活动。";
         _feedbackText!.text = string.Empty;
         SetButtonsInteractable(true);
         _enterMapButton!.onClick.AddListener(OnOpenMapRequested);

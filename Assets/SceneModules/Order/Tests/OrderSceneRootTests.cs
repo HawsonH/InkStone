@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Threading;
 using InkStone.Global.Contracts.Navigation;
+using InkStone.SceneModules.Contracts.Common;
 using InkStone.SceneModules.Order.Contracts;
 using NUnit.Framework;
 using UnityEngine;
@@ -47,7 +48,7 @@ public sealed class OrderSceneRootTests
     [Test]
     public void Start_RendersCallerRequestAndEmptyStates()
     {
-        Start(OrderContractsTests.Offer("caller-order", "caller-route", 77), OrderContractsTests.Stone("caller-stone", "caller-route", 88));
+        Start(Offer("caller-order", "caller-design", 77), Stone("caller-stone", "caller-design", 88));
         Assert.That(OrderRows(), Has.Length.EqualTo(1)); Assert.That(StoneRows(), Has.Length.EqualTo(1));
         Assert.That(OrderRows()[0].GetComponentsInChildren<Text>(true).Single(x => x.name == "OrderNameText").text, Is.EqualTo("caller-order"));
         Assert.That(StoneRows()[0].GetComponentsInChildren<Text>(true).Single(x => x.name == "InkstoneNameText").text, Is.EqualTo("caller-stone"));
@@ -57,7 +58,7 @@ public sealed class OrderSceneRootTests
     [Test]
     public void Confirm_RequiresBothSelectionsAndRejectsMismatch()
     {
-        Start(OrderContractsTests.Offer("order", "route", 10), OrderContractsTests.Stone("stone", "other", 99));
+        Start(Offer("order", "design.required", 10), Stone("stone", "design.other", 99));
         _confirm.onClick.Invoke(); Assert.That(_feedback.text, Is.EqualTo("Select an order first.")); Assert.That(_root.Completion.IsCompleted, Is.False);
         OrderRows()[0].SelectButton.onClick.Invoke(); _confirm.onClick.Invoke();
         Assert.That(_feedback.text, Is.EqualTo("Select a finished inkstone first.")); Assert.That(_root.Completion.IsCompleted, Is.False);
@@ -69,11 +70,13 @@ public sealed class OrderSceneRootTests
     [Test]
     public void MatchingConfirm_CompletesOnceAndDisablesEveryAction()
     {
-        var order = OrderContractsTests.Offer("order", "route", 10); var stone = OrderContractsTests.Stone("stone", "route", 10);
+        var order = Offer("order", "design.route", 10); var stone = Stone("stone", "design.route", 10);
         Start(order, stone); OrderRows()[0].SelectButton.onClick.Invoke(); StoneRows()[0].SelectButton.onClick.Invoke(); _confirm.onClick.Invoke();
         var first = _root.Completion.GetAwaiter().GetResult(); var feedback = _feedback.text;
         _return.onClick.Invoke(); OrderRows()[0].SelectButton.onClick.Invoke();
-        Assert.That(first.Outcome, Is.EqualTo(OrderOutcome.Succeeded)); Assert.That(first.SelectedOrder, Is.SameAs(order));
+        Assert.That(first.Outcome, Is.EqualTo(OrderOutcome.DeliveryRequested));
+        Assert.That(first.OrderId, Is.EqualTo(order.OrderId));
+        Assert.That(first.InkstoneId, Is.EqualTo(stone.InkstoneId));
         Assert.That(_root.Completion.Result, Is.SameAs(first)); Assert.That(_feedback.text, Is.EqualTo(feedback));
         Assert.That(OrderRows().All(row => !row.SelectButton.interactable), Is.True);
         Assert.That(StoneRows().All(row => !row.SelectButton.interactable), Is.True);
@@ -83,7 +86,7 @@ public sealed class OrderSceneRootTests
     [Test]
     public void Return_CompletesCancelledAndLocksActions()
     {
-        Start(OrderContractsTests.Offer("order", "route", 10), OrderContractsTests.Stone("stone", "route", 10));
+        Start(Offer("order", "design.route", 10), Stone("stone", "design.route", 10));
         _return.onClick.Invoke(); var result = _root.Completion.Result; var feedback = _feedback.text; _confirm.onClick.Invoke();
         Assert.That(result.Outcome, Is.EqualTo(OrderOutcome.Cancelled)); Assert.That(_root.Completion.Result, Is.SameAs(result));
         Assert.That(_feedback.text, Is.EqualTo(feedback)); Assert.That(_confirm.interactable, Is.False); Assert.That(_return.interactable, Is.False);
@@ -92,7 +95,7 @@ public sealed class OrderSceneRootTests
     [Test]
     public void EmptyRequest_ShowsBothMessagesAndCanReturn()
     {
-        Start(new OrderRequest(Array.Empty<OrderOfferSnapshot>(), Array.Empty<OrderFinishedInkstoneSnapshot>()));
+        Start(new OrderRequest(Array.Empty<OrderOfferSnapshot>(), Array.Empty<FinishedInkstoneSnapshot>()));
         Assert.That(_emptyOrders.gameObject.activeSelf, Is.True); Assert.That(_emptyStones.gameObject.activeSelf, Is.True);
         _return.onClick.Invoke(); Assert.That(_root.Completion.Result.Outcome, Is.EqualTo(OrderOutcome.Cancelled));
     }
@@ -100,13 +103,35 @@ public sealed class OrderSceneRootTests
     [Test]
     public void Dispose_IsIdempotentAndRemovesAllListeners()
     {
-        Start(OrderContractsTests.Offer("order", "route", 10), OrderContractsTests.Stone("stone", "route", 10));
+        Start(Offer("order", "design.route", 10), Stone("stone", "design.route", 10));
         var orderButton = OrderRows()[0].SelectButton; var stoneButton = StoneRows()[0].SelectButton;
         _root.Dispose(); _root.Dispose(); orderButton.onClick.Invoke(); stoneButton.onClick.Invoke(); _confirm.onClick.Invoke(); _return.onClick.Invoke();
         Assert.That(_root.Completion.IsCompleted, Is.False);
     }
 
-    private void Start(OrderOfferSnapshot order, OrderFinishedInkstoneSnapshot stone) => Start(new OrderRequest(new[] { order }, new[] { stone }));
+    private void Start(OrderOfferSnapshot order, FinishedInkstoneSnapshot stone) =>
+        Start(new OrderRequest(new[] { order }, new[] { stone }));
+
+    private static OrderOfferSnapshot Offer(string id, string designId, int minimumScore) => new(
+        id,
+        id,
+        "测试订单",
+        new OrderRequirementSnapshot(
+            designId: designId,
+            designDisplayName: designId,
+            minimumTotalScore: minimumScore),
+        100);
+
+    private static FinishedInkstoneSnapshot Stone(string id, string designId, int score) => new(
+        id,
+        id,
+        new StoneSnapshot(
+            "stone-source", "测试原石", "shape.rectangle", "长方形",
+            "material.duan", "端石", "grade.common", "普通", 10),
+        designId,
+        designId,
+        Array.Empty<ProcessScoreSnapshot>(),
+        score);
     private void Start(OrderRequest request)
     {
         var context = new SceneModuleContext(OrderSceneId.Value, CancellationToken.None, new SilentLogger());

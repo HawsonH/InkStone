@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Threading;
 using InkStone.Global.Contracts.Navigation;
+using InkStone.SceneModules.Contracts.Common;
 using InkStone.SceneModules.Shop.Contracts;
 using NUnit.Framework;
 using UnityEngine;
@@ -55,19 +56,19 @@ public sealed class ShopSceneRootTests
     [Test]
     public void Start_RendersCallerInkstoneAndEmptyListCorrectly()
     {
-        StartModule(new ShopRequest(new[] { Inkstone("caller", "Caller Inkstone", "Fine Route", 88, 25) }));
+        StartModule(Request(Inkstone("caller", "Caller Inkstone", "Fine Design", 88)));
         var row = ActiveRows().Single();
         Assert.That(row.name, Is.EqualTo("FinishedInkstoneRow-caller"));
         var texts = row.GetComponentsInChildren<Text>(true);
         Assert.That(texts.Single(x => x.name == "InkstoneNameText").text, Is.EqualTo("Caller Inkstone"));
-        Assert.That(texts.Single(x => x.name == "InkstoneRouteText").text, Is.EqualTo("Route: Fine Route"));
+        Assert.That(texts.Single(x => x.name == "InkstoneRouteText").text, Is.EqualTo("Design: Fine Design"));
         Assert.That(texts.Single(x => x.name == "InkstoneTotalScoreText").text, Is.EqualTo("Total Score: 88"));
-        Assert.That(texts.Single(x => x.name == "InkstoneSalePriceText").text, Is.EqualTo("Sale Price: 25 coin"));
+        Assert.That(texts.Single(x => x.name == "InkstoneSalePriceText").text, Is.EqualTo("Sale Price: 88 coins"));
         Assert.That(_emptyText!.gameObject.activeSelf, Is.False);
 
         TearDown();
         SetUp();
-        StartModule(new ShopRequest(Array.Empty<ShopFinishedInkstoneSnapshot>()));
+        StartModule(new ShopRequest(Array.Empty<ShopItemSnapshot>(), 0));
         Assert.That(ActiveRows(), Is.Empty);
         Assert.That(_emptyText!.gameObject.activeSelf, Is.True);
         Assert.That(_emptyText.text, Is.EqualTo("No finished inkstones available for sale."));
@@ -76,7 +77,7 @@ public sealed class ShopSceneRootTests
     [Test]
     public void ConfirmWithoutSelection_DoesNotComplete()
     {
-        StartModule(new ShopRequest(new[] { Inkstone("one", "One", "Route", 10, 20) }));
+        StartModule(Request(Inkstone("one", "One", "Design", 10)));
         _confirmButton!.onClick.Invoke();
         Assert.That(_root!.Completion.IsCompleted, Is.False);
         Assert.That(_feedbackText!.text, Is.EqualTo("Select a finished inkstone first."));
@@ -85,15 +86,14 @@ public sealed class ShopSceneRootTests
     [Test]
     public void SelectAndConfirm_ReturnsSaleIntentAndDisablesInteraction()
     {
-        var inkstone = Inkstone("one", "One", "Route", 75, 20);
-        StartModule(new ShopRequest(new[] { inkstone }));
+        var item = Inkstone("one", "One", "Design", 75);
+        StartModule(Request(item));
         ActiveRows().Single().SelectButton.onClick.Invoke();
-        Assert.That(_selectedText!.text, Does.Contain("One").And.Contain("Route").And.Contain("75").And.Contain("20 coin"));
+        Assert.That(_selectedText!.text, Does.Contain("One").And.Contain("Design").And.Contain("75").And.Contain("75 coins"));
         _confirmButton!.onClick.Invoke();
         var result = _root!.Completion.GetAwaiter().GetResult();
         Assert.That(result.Outcome, Is.EqualTo(ShopOutcome.SaleRequested));
-        Assert.That(result.SelectedInkstone, Is.SameAs(inkstone));
-        Assert.That(result.SalePrice, Is.EqualTo(20));
+        Assert.That(result.InkstoneId, Is.EqualTo(item.Inkstone.InkstoneId));
         Assert.That(ActiveRows().All(row => !row.SelectButton.interactable), Is.True);
         Assert.That(_confirmButton.interactable, Is.False);
         Assert.That(_returnButton!.interactable, Is.False);
@@ -102,7 +102,7 @@ public sealed class ShopSceneRootTests
     [Test]
     public void Return_ReturnsCancelledAndDisablesInteraction()
     {
-        StartModule(new ShopRequest(new[] { Inkstone("one", "One", "Route", 10, 20) }));
+        StartModule(Request(Inkstone("one", "One", "Design", 10)));
         _returnButton!.onClick.Invoke();
         Assert.That(_root!.Completion.GetAwaiter().GetResult().Outcome, Is.EqualTo(ShopOutcome.Cancelled));
         Assert.That(ActiveRows().All(row => !row.SelectButton.interactable), Is.True);
@@ -113,7 +113,7 @@ public sealed class ShopSceneRootTests
     [Test]
     public void Dispose_IsIdempotentRemovesListenersAndDoesNotComplete()
     {
-        StartModule(new ShopRequest(new[] { Inkstone("one", "One", "Route", 10, 20) }));
+        StartModule(Request(Inkstone("one", "One", "Design", 10)));
         var select = ActiveRows().Single().SelectButton;
         _root!.Dispose();
         _root.Dispose();
@@ -165,9 +165,19 @@ public sealed class ShopSceneRootTests
         return gameObject.GetComponent<Button>();
     }
 
-    private static ShopFinishedInkstoneSnapshot Inkstone(
-        string id, string name, string routeName, int score, int salePrice) =>
-        new(id, name, "route-id", routeName, score, salePrice, "coin");
+    private static ShopRequest Request(params ShopItemSnapshot[] items) => new(items, 0);
+
+    private static ShopItemSnapshot Inkstone(string id, string name, string designName, int score) => new(
+        new FinishedInkstoneSnapshot(
+            id,
+            name,
+            new StoneSnapshot(
+                "stone-source", "测试原石", "shape.rectangle", "长方形",
+                "material.duan", "端石", "grade.common", "普通", 10),
+            "design-id",
+            designName,
+            Array.Empty<ProcessScoreSnapshot>(),
+            score));
 
     private sealed class SilentLogger : ISceneModuleLogger
     {

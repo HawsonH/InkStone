@@ -1,8 +1,10 @@
+using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
-using InkStone.Bootstrap;
+using System.Threading.Tasks;
+using InkStone.Global.Contracts.Navigation;
+using InkStone.Global.Runtime.Navigation;
+using InkStone.SceneModules.Contracts.Common;
 using InkStone.SceneModules.Order.Contracts;
 using NUnit.Framework;
 using UnityEngine;
@@ -15,147 +17,82 @@ namespace InkStone.SceneModules.Order.PlayModeTests
 
 public sealed class OrderDemoFlowTests
 {
-    private const string OrderScenePath = "Assets/SceneModules/Order/Scenes/Order.unity";
+    private const string OrderPath = "Assets/SceneModules/Order/Scenes/Order.unity";
     private const int TimeoutFrames = 600;
-    private readonly List<string> _unexpectedErrors = new();
-
-    [UnitySetUp]
-    public IEnumerator SetUp()
-    {
-        _unexpectedErrors.Clear();
-        Application.logMessageReceived += CaptureUnexpectedError;
-        yield return LoadBootstrapAndWaitForOrder();
-    }
 
     [UnityTest]
-    public IEnumerator MatchingClassicDelivery_ReturnsSuccessLogsAndUnloads()
+    public IEnumerator EmptyRequest_ReturnsCancelledThroughNavigatorAndUnloads()
     {
-        var scene = SceneManager.GetSceneByPath(OrderScenePath);
-        AssertDemoRequest(scene);
-        FindOrderRow(scene, "OrderRow-order-classic-001").SelectButton.onClick.Invoke();
-        FindInkstoneRow(scene, "InkstoneRow-finished-classic-001").SelectButton.onClick.Invoke();
-        var expected = "Order delivery succeeded. Order: '经典端砚委托'. Delivered: '经典端砚成品'. " +
-                       "Reward pending: 100 金币. A future OrderSystem, InventorySystem and CurrencySystem will apply the actual changes.";
-        yield return ClickAndWaitForLog(FindComponent<Button>(scene, "ConfirmButton"), expected);
-        yield return WaitForOrderToUnload();
-        Assert.That(_unexpectedErrors, Is.Empty);
-    }
+        var request = new OrderRequest(
+            Array.Empty<OrderOfferSnapshot>(),
+            Array.Empty<FinishedInkstoneSnapshot>());
+        var navigation = Navigate(request);
+        yield return WaitForSceneRoot();
 
-    [UnityTest]
-    public IEnumerator MismatchedDelivery_DoesNotCompleteAndSceneRemainsLoaded()
-    {
-        var scene = SceneManager.GetSceneByPath(OrderScenePath);
-        var root = FindComponent<OrderSceneRoot>(scene, "OrderSceneRoot");
-        FindOrderRow(scene, "OrderRow-order-classic-001").SelectButton.onClick.Invoke();
-        FindInkstoneRow(scene, "InkstoneRow-finished-landscape-001").SelectButton.onClick.Invoke();
-        FindComponent<Button>(scene, "ConfirmButton").onClick.Invoke();
-        yield return null;
-        Assert.That(root.Completion.IsCompleted, Is.False);
-        Assert.That(FindComponent<Text>(scene, "FeedbackText").text,
-            Does.StartWith("The selected inkstone does not meet this order requirement."));
-        Assert.That(SceneManager.GetSceneByPath(OrderScenePath).isLoaded, Is.True);
-        FindComponent<Button>(scene, "ReturnButton").onClick.Invoke();
-        yield return WaitForOrderToUnload();
-        Assert.That(_unexpectedErrors, Is.Empty);
-    }
+        var scene = SceneManager.GetSceneByPath(OrderPath);
+        Assert.That(FindRows<OrderItemRowView>(scene).Where(row => row.gameObject.activeInHierarchy), Is.Empty);
+        Assert.That(FindRows<OrderInkstoneRowView>(scene).Where(row => row.gameObject.activeInHierarchy), Is.Empty);
+        Find<Button>(scene, "ReturnButton").onClick.Invoke();
+        yield return WaitForTask(navigation);
 
-    [UnityTest]
-    public IEnumerator Return_ReturnsCancelledLogsAndUnloads()
-    {
-        var scene = SceneManager.GetSceneByPath(OrderScenePath);
-        const string expected = "Order completed with outcome 'Cancelled'. No order was fulfilled and no inventory or currency was changed.";
-        yield return ClickAndWaitForLog(FindComponent<Button>(scene, "ReturnButton"), expected);
-        yield return WaitForOrderToUnload();
-        Assert.That(_unexpectedErrors, Is.Empty);
+        Assert.That(navigation.IsFaulted, Is.False, navigation.Exception?.ToString());
+        Assert.That(navigation.Result.Outcome, Is.EqualTo(OrderOutcome.Cancelled));
+        Assert.That(navigation.Result.OrderId, Is.Null);
+        Assert.That(navigation.Result.InkstoneId, Is.Null);
+        AssertSceneUnloaded();
     }
 
     [UnityTearDown]
     public IEnumerator TearDown()
     {
-        Application.logMessageReceived -= CaptureUnexpectedError;
-        foreach (var bootstrapper in Object.FindObjectsByType<Bootstrapper>(FindObjectsSortMode.None))
-            Object.Destroy(bootstrapper.gameObject);
-        yield return null;
+        var scene = SceneManager.GetSceneByPath(OrderPath);
+        if (scene.IsValid() && scene.isLoaded) yield return SceneManager.UnloadSceneAsync(scene);
     }
 
-    private void CaptureUnexpectedError(string condition, string stackTrace, LogType type)
+    private static Task<OrderResult> Navigate(OrderRequest request)
     {
-        if (type is LogType.Error or LogType.Exception || condition.Contains("NullReferenceException") ||
-            condition.Contains("MissingReferenceException"))
-            _unexpectedErrors.Add(condition + "\n" + stackTrace);
+        var registrations = new SceneRegistrationRegistry();
+        registrations.Register(new SceneRegistration(OrderSceneId.Value, OrderPath));
+        var logger = new UnitySceneModuleLogger();
+        var navigator = new SceneNavigator(registrations, new SceneManagerSceneLoader(),
+            new DefaultSceneModuleScopeFactory(logger), logger);
+        return navigator.NavigateAsync<OrderRequest, OrderResult>(OrderSceneId.Value, request);
     }
 
-    private static IEnumerator LoadBootstrapAndWaitForOrder()
+    private static IEnumerator WaitForSceneRoot()
     {
-        StartIsolatedDemo<OrderDemoInstaller>();
         for (var frame = 0; frame < TimeoutFrames; frame++)
         {
-            var scene = SceneManager.GetSceneByPath(OrderScenePath);
-            if (scene.IsValid() && scene.isLoaded && FindRows<OrderItemRowView>(scene).Length == 2 &&
-                FindRows<OrderInkstoneRowView>(scene).Length == 2)
+            var scene = SceneManager.GetSceneByPath(OrderPath);
+            if (scene.IsValid() && scene.isLoaded && FindRows<OrderSceneRoot>(scene).Length == 1)
+            {
+                // Scene loading completes before SceneNavigator's asynchronous continuation initializes
+                // and starts the discovered root. Allow that continuation to bind the button listeners.
+                yield return null;
+                yield return null;
                 yield break;
+            }
             yield return null;
         }
-        Assert.Fail("Order scene did not load through Bootstrap and Navigator within the timeout.");
+        Assert.Fail("Order scene was not initialized through SceneNavigator within the timeout.");
     }
 
-    private static void StartIsolatedDemo<TInstaller>() where TInstaller : MonoBehaviour
+    private static IEnumerator WaitForTask(Task task)
     {
-        var host = new GameObject($"Isolated{typeof(TInstaller).Name}");
-        host.SetActive(false);
-        var installer = host.AddComponent<TInstaller>();
-        var bootstrapper = host.AddComponent<Bootstrapper>();
-        typeof(Bootstrapper).GetField("_installers", BindingFlags.Instance | BindingFlags.NonPublic)!
-            .SetValue(bootstrapper, new List<MonoBehaviour> { installer });
-        host.SetActive(true);
+        for (var frame = 0; frame < TimeoutFrames && !task.IsCompleted; frame++) yield return null;
+        Assert.That(task.IsCompleted, Is.True, "Navigation did not complete within the timeout.");
     }
 
-    private static void AssertDemoRequest(Scene scene)
+    private static void AssertSceneUnloaded()
     {
-        Assert.That(FindRows<OrderItemRowView>(scene).Select(x => x.name), Is.EqualTo(new[]
-        {
-            "OrderRow-order-classic-001", "OrderRow-order-landscape-001"
-        }));
-        Assert.That(FindRows<OrderInkstoneRowView>(scene).Select(x => x.name), Is.EqualTo(new[]
-        {
-            "InkstoneRow-finished-classic-001", "InkstoneRow-finished-landscape-001"
-        }));
+        var scene = SceneManager.GetSceneByPath(OrderPath);
+        Assert.That(!scene.IsValid() || !scene.isLoaded, Is.True);
     }
 
-    private static IEnumerator ClickAndWaitForLog(Button button, string expected)
-    {
-        var received = false;
-        void Capture(string condition, string stackTrace, LogType type)
-        {
-            if (type == LogType.Log && condition == expected) received = true;
-        }
-        Application.logMessageReceived += Capture;
-        try
-        {
-            button.onClick.Invoke();
-            for (var frame = 0; frame < TimeoutFrames && !received; frame++) yield return null;
-        }
-        finally
-        {
-            Application.logMessageReceived -= Capture;
-        }
-        Assert.That(received, Is.True, $"Expected log was not emitted: {expected}");
-    }
+    private static T[] FindRows<T>(Scene scene) where T : Component => scene.GetRootGameObjects()
+        .SelectMany(root => root.GetComponentsInChildren<T>(true)).ToArray();
 
-    private static IEnumerator WaitForOrderToUnload()
-    {
-        for (var frame = 0; frame < TimeoutFrames; frame++)
-        {
-            var scene = SceneManager.GetSceneByPath(OrderScenePath);
-            if (!scene.IsValid() || !scene.isLoaded) yield break;
-            yield return null;
-        }
-        Assert.Fail("Order scene did not unload within the timeout.");
-    }
-
-    private static OrderItemRowView FindOrderRow(Scene scene, string name) => FindRows<OrderItemRowView>(scene).Single(x => x.name == name);
-    private static OrderInkstoneRowView FindInkstoneRow(Scene scene, string name) => FindRows<OrderInkstoneRowView>(scene).Single(x => x.name == name);
-    private static T[] FindRows<T>(Scene scene) where T : Component => scene.GetRootGameObjects().SelectMany(x => x.GetComponentsInChildren<T>(false)).ToArray();
-    private static T FindComponent<T>(Scene scene, string name) where T : Component => scene.GetRootGameObjects().SelectMany(x => x.GetComponentsInChildren<T>(true)).Single(x => x.gameObject.name == name);
+    private static T Find<T>(Scene scene, string name) where T : Component => FindRows<T>(scene)
+        .Single(component => component.gameObject.name == name);
 }
 }

@@ -32,11 +32,7 @@
 
 ## 接入 Bootstrap
 
-在十个 SceneModule 场景均可用后：
+正式 `Bootstrap.unity` 的 Bootstrap GameObject 已配置唯一的 `GameFlowInstaller`，并将其作为
+`Bootstrapper._installers` 中唯一的安装器。Inspector 必须完整填写十个场景位置、至少一个采石地点和至少一个设计方案。
 
-1. 在 `Bootstrap.unity` 的 Bootstrap GameObject 上添加 `GameFlowInstaller`。
-2. 填写十个场景位置、至少一个采石地点和至少一个设计方案。
-3. 将该组件加入 `Bootstrapper._installers`。
-
-Installer 会拒绝空场景位置，避免流程运行到一半才发现模块未注册。当前仓库尚无十个
-SceneModule 实现场景，因此代码不会自动修改 `Bootstrap.unity`。
+Installer 会拒绝空场景位置，避免流程运行到一半才发现模块未注册。不要添加或恢复任何单模块 Demo Installer 或 Demo EntryPoint 作为流程入口。

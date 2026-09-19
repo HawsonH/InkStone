@@ -1,8 +1,9 @@
 using System.Collections;
-using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
-using InkStone.Bootstrap;
+using System.Threading.Tasks;
+using InkStone.Global.Contracts.Navigation;
+using InkStone.Global.Runtime.Navigation;
+using InkStone.SceneModules.Map.Contracts;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -18,138 +19,88 @@ public sealed class MapDemoFlowTests
     private const int TimeoutFrames = 600;
 
     [UnityTest]
-    public IEnumerator Duanxi_LoadsThroughNavigatorSelectsAndUnloads()
+    public IEnumerator FirstLocation_ReturnsStableIdAndUnloads() => SelectLocation(0);
+
+    [UnityTest]
+    public IEnumerator SecondLocation_ReturnsStableIdAndUnloads() => SelectLocation(1);
+
+    [UnityTest]
+    public IEnumerator ThirdLocation_ReturnsStableIdAndUnloads() => SelectLocation(2);
+
+    private static IEnumerator SelectLocation(int index)
     {
-        yield return SelectDemoLocation(
-            "duanxi-quarry",
-            "Map selected location '端溪采石场'. Material: DuanStone (端石).");
+        var locations = CreateLocations();
+        var navigation = Navigate(new MapRequest(locations, 20));
+        yield return WaitForRows(3);
+
+        Rows(SceneManager.GetSceneByPath(MapPath))[index].SelectButton.onClick.Invoke();
+        yield return WaitForTask(navigation);
+
+        Assert.That(navigation.IsFaulted, Is.False, navigation.Exception?.ToString());
+        Assert.That(navigation.Result.Outcome, Is.EqualTo(MapOutcome.TravelRequested));
+        Assert.That(navigation.Result.LocationId, Is.EqualTo(locations[index].LocationId));
+        AssertSceneUnloaded();
     }
 
     [UnityTest]
-    public IEnumerator Songhua_LoadsThroughNavigatorSelectsAndUnloads()
+    public IEnumerator Return_ReturnsCancelledAndUnloads()
     {
-        yield return SelectDemoLocation(
-            "songhua-river",
-            "Map selected location '松花江矿区'. Material: SonghuaStone (松花石).");
-    }
+        var navigation = Navigate(new MapRequest(CreateLocations(), 20));
+        yield return WaitForRows(3);
+        Find<Button>(SceneManager.GetSceneByPath(MapPath), "ReturnButton").onClick.Invoke();
+        yield return WaitForTask(navigation);
 
-    [UnityTest]
-    public IEnumerator Shezhou_LoadsThroughNavigatorSelectsAndUnloads()
-    {
-        yield return SelectDemoLocation(
-            "shezhou-mountain",
-            "Map selected location '歙州山场'. Material: SheStone (歙石).");
-    }
-
-    [UnityTest]
-    public IEnumerator Return_ProducesCancelledLogAndUnloads()
-    {
-        yield return LoadBootstrapAndWaitForMap();
-        var scene = SceneManager.GetSceneByPath(MapPath);
-        AssertDemoLocations(scene);
-        yield return ClickAndWaitForLogAndUnload(Find<Button>(scene, "ReturnButton"),
-            "Map completed with outcome 'Cancelled'. No location was selected.");
+        Assert.That(navigation.IsFaulted, Is.False, navigation.Exception?.ToString());
+        Assert.That(navigation.Result.Outcome, Is.EqualTo(MapOutcome.Cancelled));
+        Assert.That(navigation.Result.LocationId, Is.Null);
+        AssertSceneUnloaded();
     }
 
     [UnityTearDown]
     public IEnumerator TearDown()
     {
-        foreach (var bootstrapper in Object.FindObjectsByType<Bootstrapper>(FindObjectsSortMode.None))
-        {
-            Object.Destroy(bootstrapper.gameObject);
-        }
-
-        yield return null;
-    }
-
-    private static IEnumerator LoadBootstrapAndWaitForMap()
-    {
-        StartIsolatedDemo<MapDemoInstaller>();
-        for (var frame = 0; frame < TimeoutFrames; frame++)
-        {
-            var scene = SceneManager.GetSceneByPath(MapPath);
-            if (scene.IsValid() && scene.isLoaded && Rows(scene).Length == 3)
-            {
-                yield break;
-            }
-
-            yield return null;
-        }
-
-        Assert.Fail("Map scene was not additively loaded by Navigator within the timeout.");
-    }
-
-    private static void StartIsolatedDemo<TInstaller>() where TInstaller : MonoBehaviour
-    {
-        var host = new GameObject($"Isolated{typeof(TInstaller).Name}");
-        host.SetActive(false);
-        var installer = host.AddComponent<TInstaller>();
-        var bootstrapper = host.AddComponent<Bootstrapper>();
-        typeof(Bootstrapper).GetField("_installers", BindingFlags.Instance | BindingFlags.NonPublic)!
-            .SetValue(bootstrapper, new List<MonoBehaviour> { installer });
-        host.SetActive(true);
-    }
-
-    private static IEnumerator SelectDemoLocation(string id, string expectedLog)
-    {
-        yield return LoadBootstrapAndWaitForMap();
         var scene = SceneManager.GetSceneByPath(MapPath);
-        AssertDemoLocations(scene);
-        var row = Rows(scene).Single(candidate => candidate.name == "LocationRow-" + id);
-        yield return ClickAndWaitForLogAndUnload(row.SelectButton, expectedLog);
+        if (scene.IsValid() && scene.isLoaded) yield return SceneManager.UnloadSceneAsync(scene);
     }
 
-    private static void AssertDemoLocations(Scene scene)
+    private static MapLocationSnapshot[] CreateLocations() => new[]
     {
-        var rows = Rows(scene);
-        Assert.That(rows.Select(row => Child<Text>(row.gameObject, "LocationNameText").text), Is.EqualTo(new[]
-        {
-            "端溪采石场", "松花江矿区", "歙州山场"
-        }));
-        Assert.That(rows.Select(row => Child<Text>(row.gameObject, "MaterialText").text), Is.EqualTo(new[]
-        {
-            "Material: 端石", "Material: 松花石", "Material: 歙石"
-        }));
+        new MapLocationSnapshot("duanxi-quarry", "端溪采石场", "端石矿区", "material.duan", "端石", 1, true),
+        new MapLocationSnapshot("songhua-river", "松花江矿区", "松花石矿区", "material.songhua", "松花石", 1, true),
+        new MapLocationSnapshot("shezhou-mountain", "歙州山场", "歙石矿区", "material.she", "歙石", 1, true)
+    };
+
+    private static Task<MapResult> Navigate(MapRequest request)
+    {
+        var registrations = new SceneRegistrationRegistry();
+        registrations.Register(new SceneRegistration(MapSceneId.Value, MapPath));
+        var logger = new UnitySceneModuleLogger();
+        var navigator = new SceneNavigator(registrations, new SceneManagerSceneLoader(),
+            new DefaultSceneModuleScopeFactory(logger), logger);
+        return navigator.NavigateAsync<MapRequest, MapResult>(MapSceneId.Value, request);
     }
 
-    private static IEnumerator ClickAndWaitForLogAndUnload(Button button, string expected)
+    private static IEnumerator WaitForRows(int count)
     {
-        var received = false;
-        void Capture(string condition, string stackTrace, LogType type)
-        {
-            if (type == LogType.Log && condition == expected)
-            {
-                received = true;
-            }
-        }
-
-        Application.logMessageReceived += Capture;
-        try
-        {
-            button.onClick.Invoke();
-            for (var frame = 0; frame < TimeoutFrames && !received; frame++)
-            {
-                yield return null;
-            }
-        }
-        finally
-        {
-            Application.logMessageReceived -= Capture;
-        }
-
-        Assert.That(received, Is.True, expected);
         for (var frame = 0; frame < TimeoutFrames; frame++)
         {
             var scene = SceneManager.GetSceneByPath(MapPath);
-            if (!scene.IsValid() || !scene.isLoaded)
-            {
-                yield break;
-            }
-
+            if (scene.IsValid() && scene.isLoaded && Rows(scene).Length == count) yield break;
             yield return null;
         }
+        Assert.Fail("Map scene was not initialized through SceneNavigator within the timeout.");
+    }
 
-        Assert.Fail("Map scene was not unloaded by Navigator within the timeout.");
+    private static IEnumerator WaitForTask(Task task)
+    {
+        for (var frame = 0; frame < TimeoutFrames && !task.IsCompleted; frame++) yield return null;
+        Assert.That(task.IsCompleted, Is.True, "Navigation did not complete within the timeout.");
+    }
+
+    private static void AssertSceneUnloaded()
+    {
+        var scene = SceneManager.GetSceneByPath(MapPath);
+        Assert.That(!scene.IsValid() || !scene.isLoaded, Is.True);
     }
 
     private static MapLocationRowView[] Rows(Scene scene) => scene.GetRootGameObjects()
@@ -157,8 +108,5 @@ public sealed class MapDemoFlowTests
 
     private static T Find<T>(Scene scene, string name) where T : Component => scene.GetRootGameObjects()
         .SelectMany(root => root.GetComponentsInChildren<T>(true)).Single(component => component.name == name);
-
-    private static T Child<T>(GameObject parent, string name) where T : Component => parent
-        .GetComponentsInChildren<T>(true).Single(component => component.name == name);
 }
 }

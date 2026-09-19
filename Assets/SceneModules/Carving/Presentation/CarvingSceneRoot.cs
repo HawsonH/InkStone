@@ -93,8 +93,8 @@ public sealed class CarvingSceneRoot : MonoBehaviour, ISceneModule<CarvingReques
         RequireViewReferences();
         _started = true;
 
-        _routeText!.text = $"Route: {_request.Process.RouteDisplayName}";
-        _processText!.text = $"Process: {_request.Process.ProcessName}";
+        _routeText!.text = $"Design: {_request.DesignDisplayName}";
+        _processText!.text = $"Stone: {_request.SourceStone.DisplayName}";
         _feedbackText!.text = "Complete each carving operation once.";
 
         _outlineCarvingButton!.onClick.AddListener(OnOutlineCarvingRequested);

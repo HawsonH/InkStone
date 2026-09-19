@@ -3,7 +3,7 @@
   "rootNamespace": "InkStone.SceneModules.Carving.Tests",
   "references": [
     "InkStone.Global.Contracts",
-    "InkStone.Carving.Contracts",
+    "InkStone.SceneModules.Contracts",
     "InkStone.Carving"
   ],
   "includePlatforms": [

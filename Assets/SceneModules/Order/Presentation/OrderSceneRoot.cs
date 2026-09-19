@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using InkStone.Global.Contracts.Navigation;
+using InkStone.SceneModules.Contracts.Common;
 using InkStone.SceneModules.Order.Contracts;
 using UnityEngine;
 using UnityEngine.UI;
@@ -31,7 +32,7 @@ public sealed class OrderSceneRoot : MonoBehaviour, ISceneModule<OrderRequest, O
     private SceneModuleContext? _context;
     private OrderRequest? _request;
     private OrderOfferSnapshot? _selectedOrder;
-    private OrderFinishedInkstoneSnapshot? _selectedInkstone;
+    private FinishedInkstoneSnapshot? _selectedInkstone;
     private CancellationTokenRegistration _cancellationRegistration;
     private bool _initialized;
     private bool _started;
@@ -82,7 +83,7 @@ public sealed class OrderSceneRoot : MonoBehaviour, ISceneModule<OrderRequest, O
         _emptyOrdersText!.text = "No orders available.";
         _emptyOrdersText.gameObject.SetActive(_request.Orders.Count == 0);
         _emptyInkstonesText!.text = "No finished inkstones available.";
-        _emptyInkstonesText.gameObject.SetActive(_request.AvailableFinishedInkstones.Count == 0);
+        _emptyInkstonesText.gameObject.SetActive(_request.FinishedInkstones.Count == 0);
         _selectedOrderText!.text = "Selected Order: None";
         _selectedInkstoneText!.text = "Selected Inkstone: None";
         _feedbackText!.text = "Select an order and a finished inkstone, then confirm delivery.";
@@ -90,16 +91,16 @@ public sealed class OrderSceneRoot : MonoBehaviour, ISceneModule<OrderRequest, O
         foreach (var order in _request.Orders)
         {
             var row = Instantiate(_orderRowTemplate, _ordersContainer);
-            row.name = $"OrderRow-{order.Id}";
+            row.name = $"OrderRow-{order.OrderId}";
             row.Bind(order, () => SelectOrder(order));
             row.gameObject.SetActive(true);
             _orderRows.Add(row);
         }
 
-        foreach (var inkstone in _request.AvailableFinishedInkstones)
+        foreach (var inkstone in _request.FinishedInkstones)
         {
             var row = Instantiate(_inkstoneRowTemplate, _inkstonesContainer);
-            row.name = $"InkstoneRow-{inkstone.Id}";
+            row.name = $"InkstoneRow-{inkstone.InkstoneId}";
             row.Bind(inkstone, () => SelectInkstone(inkstone));
             row.gameObject.SetActive(true);
             _inkstoneRows.Add(row);
@@ -150,7 +151,7 @@ public sealed class OrderSceneRoot : MonoBehaviour, ISceneModule<OrderRequest, O
         _feedbackText!.text = "Order selected.";
     }
 
-    private void SelectInkstone(OrderFinishedInkstoneSnapshot inkstone)
+    private void SelectInkstone(FinishedInkstoneSnapshot inkstone)
     {
         if (!CanInteract()) return;
         _selectedInkstone = inkstone;
@@ -173,21 +174,13 @@ public sealed class OrderSceneRoot : MonoBehaviour, ISceneModule<OrderRequest, O
             return;
         }
 
-        if (!string.Equals(_selectedOrder.Requirement.RequiredRouteId, _selectedInkstone.RouteId, StringComparison.Ordinal))
+        if (!OrderMatchingRules.IsMatch(_selectedOrder, _selectedInkstone))
         {
-            _feedbackText!.text = "The selected inkstone does not meet this order requirement. Required route: " +
-                                  $"{_selectedOrder.Requirement.RequiredRouteDisplayName}; selected route: {_selectedInkstone.RouteDisplayName}.";
+            _feedbackText!.text = "The selected inkstone does not meet this order requirement.";
             return;
         }
 
-        if (_selectedInkstone.TotalScore < _selectedOrder.Requirement.MinimumScore)
-        {
-            _feedbackText!.text = "The selected inkstone does not meet this order requirement. " +
-                                  $"Required score: {_selectedOrder.Requirement.MinimumScore}; selected score: {_selectedInkstone.TotalScore}.";
-            return;
-        }
-
-        if (TryComplete(OrderResult.Succeeded(_selectedOrder, _selectedInkstone)))
+        if (TryComplete(OrderResult.DeliveryRequested(_selectedOrder.OrderId, _selectedInkstone.InkstoneId)))
         {
             _feedbackText!.text = "Delivery confirmed.";
         }

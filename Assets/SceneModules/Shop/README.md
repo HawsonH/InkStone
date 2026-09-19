@@ -1,28 +1,21 @@
 # Shop Scene Module
 
-`Shop` is an additive, independently assembled Unity scene module. Its lifecycle is controlled exclusively by the global `ISceneNavigator` through `ISceneModule<ShopRequest, ShopResult>`.
+`module.shop` 是由全局 `ISceneNavigator` 通过 `ISceneModule<ShopRequest, ShopResult>` 驱动的商店场景模块。
 
 ## Boundary
 
-- The sole request payload is a defensive, read-only copy of `SellableFinishedInkstones`.
-- Each immutable snapshot carries the completed inkstone identity, display name, route, total score, suggested sale price, and currency display name.
-- The scene presents completed inkstones and returns either `SaleRequested` or `Cancelled`.
-- `SaleRequested` carries `SelectedInkstone`, `SalePrice`, and `CurrencyDisplayName`. It is only the player's sale **intent**; it does not mean a transaction has completed.
-- The scene does not remove an inkstone, add currency, write save data, or navigate elsewhere. Future global business systems must validate and apply the intent.
-
-## Build and configure
-
-Use Unity `6000.5.4f1`:
-
-1. `InkStone/Build Shop Scene`
-2. `InkStone/Configure Shop Demo Bootstrap`
-
-Both commands are idempotent. The scene command appends one Shop scene to Build Settings. The Bootstrap command only normalizes `ShopDemoInstaller`; all non-Shop installer references are preserved exactly and Shop is appended last.
+- 输入是 `ShopRequest.SellableInkstones` 的防御性只读副本，以及当前货币数量。
+- 每个不可变快照携带成品身份、显示名、制作路径和总分；`SalePrice` 仅是 `TotalScore` 的显示投影。
+- 场景展示可售成品，返回 `ShopResult.SaleRequested(inkstoneId)` 或 `ShopResult.Cancelled()`。
+- `SaleRequested` 仅是玩家出售意图，不表示交易已完成，也不携带可信价格。
+- 场景不移除砚台、不增加货币、不写入存档也不导航；`GameFlowOperations` 重查并校验后才执行出售。
 
 ## Assemblies
 
-- `InkStone.Shop.Contracts`: pure C# request/result contracts; depends only on Global Contracts.
-- `InkStone.Shop`: runtime presentation; depends only on Global Contracts, Shop Contracts, and UGUI.
+- `InkStone.SceneModules.Contracts`: 集中、纯 C# 的 Request/Result 契约；只依赖 Global Contracts。
+- `InkStone.Shop`: 模块运行时表现层；依赖 Global Contracts、集中 Contracts 与 UGUI。
 - `InkStone.Shop.Editor`: Unity scene builder.
 - `InkStone.Shop.Tests`: EditMode contract, lifecycle, scene, and architecture tests.
-- `InkStone.Shop.PlayModeTests`: real Bootstrap → Navigator → additive Shop flow tests.
+- `InkStone.Shop.PlayModeTests`: 模块生命周期与导航接入测试。
+
+`ShopSceneRoot` 是唯一场景入口；不得使用 `ShopDemoInstaller`、静态跨场景 Session 或直接场景加载。

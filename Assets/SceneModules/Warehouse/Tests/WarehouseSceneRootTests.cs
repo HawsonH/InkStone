@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using InkStone.Global.Contracts.Navigation;
+using InkStone.SceneModules.Contracts.Common;
 using InkStone.SceneModules.Warehouse.Contracts;
 using NUnit.Framework;
 using UnityEngine;
@@ -57,16 +58,16 @@ public sealed class WarehouseSceneRootTests
         var rows = ActiveRows();
 
         Assert.That(rows, Has.Length.EqualTo(3));
-        AssertRow(rows[0], "测试原石", WarehouseItemState.RawStone, null);
-        AssertRow(rows[1], "测试半成品", WarehouseItemState.WorkInProgressInkstone, null);
-        AssertRow(rows[2], "测试成品", WarehouseItemState.FinishedInkstone, 321);
+        AssertRow(rows[0], "测试原石", WarehouseItemKind.Stone, null);
+        AssertRow(rows[1], "测试半成品", WarehouseItemKind.InProgressInkstone, null);
+        AssertRow(rows[2], "测试成品", WarehouseItemKind.FinishedInkstone, 321);
         Assert.That(_emptyText!.gameObject.activeSelf, Is.False);
     }
 
-    [TestCase(0, WarehouseItemState.RawStone)]
-    [TestCase(1, WarehouseItemState.WorkInProgressInkstone)]
-    [TestCase(2, WarehouseItemState.FinishedInkstone)]
-    public void Select_CompletesWithSelectedItemAndDisablesAllActions(int index, WarehouseItemState expectedState)
+    [TestCase(0, WarehouseItemKind.Stone)]
+    [TestCase(1, WarehouseItemKind.InProgressInkstone)]
+    [TestCase(2, WarehouseItemKind.FinishedInkstone)]
+    public void Select_CompletesWithSelectedItemAndDisablesAllActions(int index, WarehouseItemKind expectedKind)
     {
         var items = CreateThreeItems("select");
         StartModule(items);
@@ -76,9 +77,9 @@ public sealed class WarehouseSceneRootTests
         _returnButton!.onClick.Invoke();
         var result = _root!.Completion.GetAwaiter().GetResult();
 
-        Assert.That(result.Outcome, Is.EqualTo(WarehouseOutcome.Selected));
-        Assert.That(result.SelectedItem, Is.SameAs(items[index]));
-        Assert.That(result.SelectedItem!.State, Is.EqualTo(expectedState));
+        Assert.That(result.Outcome, Is.EqualTo(WarehouseOutcome.ItemSelected));
+        Assert.That(result.ItemId, Is.EqualTo(items[index].ItemId));
+        Assert.That(result.Kind, Is.EqualTo(expectedKind));
         Assert.That(rows.All(row => !row.SelectButton.interactable), Is.True);
         Assert.That(_returnButton.interactable, Is.False);
         Assert.That(_feedbackText!.text, Is.EqualTo($"Selected: {items[index].DisplayName}"));
@@ -92,7 +93,8 @@ public sealed class WarehouseSceneRootTests
         var result = _root!.Completion.GetAwaiter().GetResult();
 
         Assert.That(result.Outcome, Is.EqualTo(WarehouseOutcome.Cancelled));
-        Assert.That(result.SelectedItem, Is.Null);
+        Assert.That(result.ItemId, Is.Null);
+        Assert.That(result.Kind, Is.Null);
         Assert.That(ActiveRows().All(row => !row.SelectButton.interactable), Is.True);
         Assert.That(_returnButton.interactable, Is.False);
         Assert.That(_feedbackText!.text, Is.EqualTo("Warehouse selection cancelled."));
@@ -166,16 +168,17 @@ public sealed class WarehouseSceneRootTests
 
     private static IReadOnlyList<WarehouseItemSnapshot> CreateThreeItems(string prefix) => new[]
     {
-        new WarehouseItemSnapshot(prefix + "-raw", "测试原石", WarehouseItemState.RawStone, null),
-        new WarehouseItemSnapshot(prefix + "-work", "测试半成品", WarehouseItemState.WorkInProgressInkstone, null),
-        new WarehouseItemSnapshot(prefix + "-done", "测试成品", WarehouseItemState.FinishedInkstone, 321)
+        new WarehouseItemSnapshot(prefix + "-raw", "测试原石", WarehouseItemKind.Stone, null, null),
+        new WarehouseItemSnapshot(prefix + "-work", "测试半成品", WarehouseItemKind.InProgressInkstone, ProductionStep.Carving, null),
+        new WarehouseItemSnapshot(prefix + "-done", "测试成品", WarehouseItemKind.FinishedInkstone, null, 321)
     };
 
-    private static void AssertRow(WarehouseItemRowView row, string name, WarehouseItemState state, int? score)
+    private static void AssertRow(WarehouseItemRowView row, string name, WarehouseItemKind kind, int? score)
     {
         var texts = row.GetComponentsInChildren<Text>(true);
         Assert.That(texts.Single(text => text.gameObject.name == "ItemNameText").text, Is.EqualTo(name));
-        Assert.That(texts.Single(text => text.gameObject.name == "ItemStateText").text, Is.EqualTo($"State: {state}"));
+        Assert.That(texts.Single(text => text.gameObject.name == "ItemStateText").text,
+            Does.StartWith($"State: {kind}"));
         var scoreText = texts.Single(text => text.gameObject.name == "ItemScoreText");
         Assert.That(scoreText.gameObject.activeSelf, Is.EqualTo(score.HasValue));
         Assert.That(scoreText.text, Is.EqualTo(score.HasValue ? $"Score: {score.Value}" : string.Empty));

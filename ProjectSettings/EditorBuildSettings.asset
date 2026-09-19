@@ -8,6 +8,36 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Bootstrap/Scenes/Bootstrap.unity
     guid: 4ae0fb70a3a946549f9065a7e16d4be2
+  - enabled: 1
+    path: Assets/SceneModules/Home/Scenes/Home.unity
+    guid: 0c8802f29300d9141becc110cc4e14ee
+  - enabled: 1
+    path: Assets/SceneModules/Map/Scenes/Map.unity
+    guid: 06ff8cde1c8ebaa409f10be895490855
+  - enabled: 1
+    path: Assets/SceneModules/Quarry/Scenes/Quarry.unity
+    guid: e93ae61d69599ce40a3076bf70a07c8d
+  - enabled: 1
+    path: Assets/SceneModules/Warehouse/Scenes/Warehouse.unity
+    guid: e5ca6f43f6f368c4083729a1702c2944
+  - enabled: 1
+    path: Assets/SceneModules/Design/Scenes/Design.unity
+    guid: c24ea8e17d16f944c8e20cefaf257ef6
+  - enabled: 1
+    path: Assets/SceneModules/Carving/Scenes/Carving.unity
+    guid: c1787c3d3d67c3c46889a4822c6ed57b
+  - enabled: 1
+    path: Assets/SceneModules/PolishingWaxing/Scenes/PolishingWaxing.unity
+    guid: ec05f4da31b96e04d9fbb98587020bf2
+  - enabled: 1
+    path: Assets/SceneModules/Settlement/Scenes/Settlement.unity
+    guid: 65e85dec9560fb3116c37ed63525644c
+  - enabled: 1
+    path: Assets/SceneModules/Order/Scenes/Order.unity
+    guid: 596d84ba0621a4747a8df93469ac26f1
+  - enabled: 1
+    path: Assets/SceneModules/Shop/Scenes/Shop.unity
+    guid: 314d0f7056449e4468939f2590ac06cc
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

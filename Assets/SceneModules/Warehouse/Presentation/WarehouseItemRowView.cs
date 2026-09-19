@@ -28,9 +28,11 @@ public sealed class WarehouseItemRowView : MonoBehaviour, IDisposable
         RequireViewReferences();
         Dispose();
         _nameText!.text = item.DisplayName;
-        _stateText!.text = $"State: {item.State}";
-        _scoreText!.gameObject.SetActive(item.Score.HasValue);
-        _scoreText.text = item.Score.HasValue ? $"Score: {item.Score.Value}" : string.Empty;
+        _stateText!.text = item.Kind == WarehouseItemKind.InProgressInkstone
+            ? $"State: {item.Kind} ({item.CurrentStep})"
+            : $"State: {item.Kind}";
+        _scoreText!.gameObject.SetActive(item.TotalScore.HasValue);
+        _scoreText.text = item.TotalScore.HasValue ? $"Score: {item.TotalScore.Value}" : string.Empty;
         _onSelected = onSelected ?? throw new ArgumentNullException(nameof(onSelected));
         _selectButton!.interactable = true;
         _selectButton.onClick.AddListener(NotifySelected);

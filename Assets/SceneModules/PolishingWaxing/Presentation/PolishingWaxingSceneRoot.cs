@@ -76,8 +76,8 @@ public sealed class PolishingWaxingSceneRoot : MonoBehaviour, ISceneModule<Polis
         RequireViewReferences();
         _started = true;
 
-        _routeText!.text = $"Route: {_request.Process.RouteDisplayName}";
-        _processText!.text = $"Process: {_request.Process.ProcessName}";
+        _routeText!.text = $"Design: {_request.DesignDisplayName}";
+        _processText!.text = $"Start Step: {_request.StartStep}";
         _feedbackText!.text = "Complete each polishing and waxing operation once.";
 
         _surfacePolishButton!.onClick.AddListener(OnSurfacePolishRequested);
@@ -161,7 +161,9 @@ public sealed class PolishingWaxingSceneRoot : MonoBehaviour, ISceneModule<Polis
             return;
         }
 
-        TryComplete(PolishingWaxingResult.Succeeded(score));
+        TryComplete(_request!.StartStep == InkStone.SceneModules.Contracts.Common.ProductionStep.Polishing
+            ? PolishingWaxingResult.CompletedBoth(score, score)
+            : PolishingWaxingResult.CompletedWaxing(score));
     }
 
     private void OnReturnRequested()

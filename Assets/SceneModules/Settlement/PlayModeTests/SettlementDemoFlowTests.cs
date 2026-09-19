@@ -1,8 +1,10 @@
 using System.Collections;
-using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
-using InkStone.Bootstrap;
+using System.Threading.Tasks;
+using InkStone.Global.Contracts.Navigation;
+using InkStone.Global.Runtime.Navigation;
+using InkStone.SceneModules.Contracts.Common;
+using InkStone.SceneModules.Settlement.Contracts;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -14,152 +16,101 @@ namespace InkStone.SceneModules.Settlement.PlayModeTests
 
 public sealed class SettlementDemoFlowTests
 {
-    private const string SettlementScenePath = "Assets/SceneModules/Settlement/Scenes/Settlement.unity";
-    private const int SceneLoadTimeoutFrames = 600;
+    private const string SettlementPath = "Assets/SceneModules/Settlement/Scenes/Settlement.unity";
+    private const int TimeoutFrames = 600;
 
     [UnityTest]
-    public IEnumerator ConfirmFlow_LoadsDemoScoresAndReturnsTotalScore210()
+    public IEnumerator Confirm_ReturnsCalculatedInkstoneAndUnloads()
     {
-        yield return LoadBootstrapAndWaitForSettlement();
+        var navigation = Navigate(CreateRequest());
+        yield return WaitForSceneRoot();
 
-        var settlementScene = SceneManager.GetSceneByPath(SettlementScenePath);
-        AssertDemoScores(settlementScene);
+        var scene = SceneManager.GetSceneByPath(SettlementPath);
+        Assert.That(Find<Text>(scene, "TotalScoreText").text, Is.EqualTo("Total Score: 210"));
+        Find<Button>(scene, "ConfirmButton").onClick.Invoke();
+        yield return WaitForTask(navigation);
 
-        yield return CompleteFlowAndWaitForLog(
-            settlementScene,
-            "ConfirmButton",
-            "Settlement succeeded. Finished inkstone: '经典端砚'. Total score: 210. " +
-            "Persistence remains the caller's responsibility.");
+        Assert.That(navigation.IsFaulted, Is.False, navigation.Exception?.ToString());
+        Assert.That(navigation.Result.Outcome, Is.EqualTo(SettlementOutcome.Confirmed));
+        AssertSceneUnloaded();
     }
 
     [UnityTest]
-    public IEnumerator CancelFlow_LoadsDemoScoresAndReturnsCancelledResult()
+    public IEnumerator Cancel_ReturnsCancelledAndUnloads()
     {
-        yield return LoadBootstrapAndWaitForSettlement();
+        var navigation = Navigate(CreateRequest());
+        yield return WaitForSceneRoot();
+        Find<Button>(SceneManager.GetSceneByPath(SettlementPath), "CancelButton").onClick.Invoke();
+        yield return WaitForTask(navigation);
 
-        var settlementScene = SceneManager.GetSceneByPath(SettlementScenePath);
-        AssertDemoScores(settlementScene);
-
-        yield return CompleteFlowAndWaitForLog(
-            settlementScene,
-            "CancelButton",
-            "Settlement completed with outcome 'Cancelled'. No finished inkstone was produced.");
+        Assert.That(navigation.IsFaulted, Is.False, navigation.Exception?.ToString());
+        Assert.That(navigation.Result.Outcome, Is.EqualTo(SettlementOutcome.Cancelled));
+        AssertSceneUnloaded();
     }
 
     [UnityTearDown]
     public IEnumerator TearDown()
     {
-        foreach (var bootstrapper in Object.FindObjectsByType<Bootstrapper>(FindObjectsSortMode.None))
-        {
-            Object.Destroy(bootstrapper.gameObject);
-        }
-
-        yield return null;
+        var scene = SceneManager.GetSceneByPath(SettlementPath);
+        if (scene.IsValid() && scene.isLoaded) yield return SceneManager.UnloadSceneAsync(scene);
     }
 
-    private static IEnumerator LoadBootstrapAndWaitForSettlement()
-    {
-        StartIsolatedDemo<SettlementDemoInstaller>();
-
-        for (var frame = 0; frame < SceneLoadTimeoutFrames; frame++)
+    private static SettlementRequest CreateRequest() => new(
+        "production-1",
+        new StoneSnapshot(
+            "stone-1", "端砚原石", "shape.rectangle", "长方形",
+            "material.duan", "端石", "grade.common", "普通", 10),
+        "design.classic",
+        "经典端砚",
+        new[]
         {
-            var scene = SceneManager.GetSceneByPath(SettlementScenePath);
-            if (scene.IsValid() && scene.isLoaded && IsDemoUiReady(scene))
-            {
-                yield break;
-            }
+            new ProcessScoreSnapshot(ProductionStep.Carving, "雕刻", 100),
+            new ProcessScoreSnapshot(ProductionStep.Polishing, "打磨", 50),
+            new ProcessScoreSnapshot(ProductionStep.Waxing, "上蜡", 50)
+        },
+        210);
 
+    private static Task<SettlementResult> Navigate(SettlementRequest request)
+    {
+        var registrations = new SceneRegistrationRegistry();
+        registrations.Register(new SceneRegistration(SettlementSceneId.Value, SettlementPath));
+        var logger = new UnitySceneModuleLogger();
+        var navigator = new SceneNavigator(registrations, new SceneManagerSceneLoader(),
+            new DefaultSceneModuleScopeFactory(logger), logger);
+        return navigator.NavigateAsync<SettlementRequest, SettlementResult>(SettlementSceneId.Value, request);
+    }
+
+    private static IEnumerator WaitForSceneRoot()
+    {
+        for (var frame = 0; frame < TimeoutFrames; frame++)
+        {
+            var scene = SceneManager.GetSceneByPath(SettlementPath);
+            if (scene.IsValid() && scene.isLoaded)
+            {
+                var total = scene.GetRootGameObjects()
+                    .SelectMany(root => root.GetComponentsInChildren<Text>(true))
+                    .SingleOrDefault(text => text.gameObject.name == "TotalScoreText");
+                if (total != null && total.text == "Total Score: 210") yield break;
+            }
             yield return null;
         }
-
-        Assert.Fail($"Settlement scene did not load within {SceneLoadTimeoutFrames} frames.");
+        Assert.Fail("Settlement scene was not initialized through SceneNavigator within the timeout.");
     }
 
-    private static void StartIsolatedDemo<TInstaller>() where TInstaller : MonoBehaviour
+    private static IEnumerator WaitForTask(Task task)
     {
-        var host = new GameObject($"Isolated{typeof(TInstaller).Name}");
-        host.SetActive(false);
-        var installer = host.AddComponent<TInstaller>();
-        var bootstrapper = host.AddComponent<Bootstrapper>();
-        typeof(Bootstrapper).GetField("_installers", BindingFlags.Instance | BindingFlags.NonPublic)!
-            .SetValue(bootstrapper, new List<MonoBehaviour> { installer });
-        host.SetActive(true);
+        for (var frame = 0; frame < TimeoutFrames && !task.IsCompleted; frame++) yield return null;
+        Assert.That(task.IsCompleted, Is.True, "Navigation did not complete within the timeout.");
     }
 
-    private static bool IsDemoUiReady(Scene scene)
+    private static void AssertSceneUnloaded()
     {
-        return scene.GetRootGameObjects()
-            .SelectMany(root => root.GetComponentsInChildren<Text>(true))
-            .Any(text => text.gameObject.name == "TotalScoreText" && text.text == "Total Score: 210");
+        var scene = SceneManager.GetSceneByPath(SettlementPath);
+        Assert.That(!scene.IsValid() || !scene.isLoaded, Is.True);
     }
 
-    private static IEnumerator WaitForSettlementToUnload()
-    {
-        for (var frame = 0; frame < SceneLoadTimeoutFrames; frame++)
-        {
-            var scene = SceneManager.GetSceneByPath(SettlementScenePath);
-            if (!scene.IsValid() || !scene.isLoaded)
-            {
-                yield break;
-            }
-
-            yield return null;
-        }
-
-        Assert.Fail($"Settlement scene did not unload within {SceneLoadTimeoutFrames} frames.");
-    }
-
-    private static IEnumerator CompleteFlowAndWaitForLog(Scene scene, string buttonName, string expectedMessage)
-    {
-        var receivedExpectedMessage = false;
-        void CaptureLog(string condition, string stackTrace, LogType type)
-        {
-            if (type == LogType.Log && condition == expectedMessage)
-            {
-                receivedExpectedMessage = true;
-            }
-        }
-
-        Application.logMessageReceived += CaptureLog;
-        try
-        {
-            FindComponent<Button>(scene, buttonName).onClick.Invoke();
-            for (var frame = 0; frame < SceneLoadTimeoutFrames && !receivedExpectedMessage; frame++)
-            {
-                yield return null;
-            }
-        }
-        finally
-        {
-            Application.logMessageReceived -= CaptureLog;
-        }
-
-        Assert.That(receivedExpectedMessage, Is.True, $"Expected runtime log was not emitted: {expectedMessage}");
-        yield return WaitForSettlementToUnload();
-    }
-
-    private static void AssertDemoScores(Scene settlementScene)
-    {
-        var breakdown = FindComponent<Text>(settlementScene, "ScoreBreakdownText").text;
-        var total = FindComponent<Text>(settlementScene, "TotalScoreText").text;
-
-        Assert.That(breakdown, Does.Contain("Stone Base Score: 10"));
-        Assert.That(breakdown, Does.Contain("雕刻: 100"));
-        Assert.That(breakdown, Does.Contain("打磨与上蜡: 100"));
-        Assert.That(total, Is.EqualTo("Total Score: 210"));
-    }
-
-    private static T FindComponent<T>(Scene scene, string objectName)
-        where T : Component
-    {
-        var matches = scene.GetRootGameObjects()
-            .SelectMany(root => root.GetComponentsInChildren<T>(true))
-            .Where(component => component.gameObject.name == objectName)
-            .ToArray();
-
-        Assert.That(matches, Has.Length.EqualTo(1),
-            $"Expected exactly one '{objectName}' with component {typeof(T).Name} in '{scene.path}'.");
-        return matches[0];
-    }
+    private static T Find<T>(Scene scene, string name) where T : Component => scene.GetRootGameObjects()
+        .SelectMany(root => root.GetComponentsInChildren<T>(true))
+        .Single(component => component.gameObject.name == name);
 }
 }

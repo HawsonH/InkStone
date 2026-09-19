@@ -2,8 +2,9 @@
   "name": "InkStone.Shop.PlayModeTests",
   "rootNamespace": "InkStone.SceneModules.Shop.PlayModeTests",
   "references": [
-    "InkStone.Bootstrap",
-    "InkStone.Shop.Contracts",
+    "InkStone.Global.Contracts",
+    "InkStone.Global.Runtime",
+    "InkStone.SceneModules.Contracts",
     "InkStone.Shop",
     "Unity.ugui"
   ],

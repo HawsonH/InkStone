@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using InkStone.Global.Contracts.Navigation;
+using InkStone.SceneModules.Contracts.Common;
 using InkStone.SceneModules.Design.Contracts;
 using UnityEngine;
 using UnityEngine.UI;
@@ -45,8 +46,8 @@ public sealed class DesignSceneRoot : MonoBehaviour, ISceneModule<DesignRequest,
         new(TaskCreationOptions.RunContinuationsAsynchronously);
     private SceneModuleContext? _context;
     private DesignRequest? _request;
-    private DesignRoute? _classicRoute;
-    private DesignRoute? _landscapeRoute;
+    private DesignOptionSnapshot? _firstDesign;
+    private DesignOptionSnapshot? _secondDesign;
     private CancellationTokenRegistration _cancellationRegistration;
     private bool _initialized;
     private bool _started;
@@ -95,14 +96,25 @@ public sealed class DesignSceneRoot : MonoBehaviour, ISceneModule<DesignRequest,
         }
 
         RequireViewReferences();
-        RequireRoutes();
         _started = true;
 
-        _shapeText!.text = $"Shape: {_request.Stone.Shape}";
-        _materialText!.text = $"Material: {_request.Stone.Material}";
-        _gradeText!.text = $"Grade: {_request.Stone.Grade}";
-        PresentRoute(_classicRoute!, _classicRouteNameText!, _classicRouteDescriptionText!);
-        PresentRoute(_landscapeRoute!, _landscapeRouteNameText!, _landscapeRouteDescriptionText!);
+        _shapeText!.text = $"Shape: {_request.Stone.ShapeDisplayName}";
+        _materialText!.text = $"Material: {_request.Stone.MaterialDisplayName}";
+        _gradeText!.text = $"Grade: {_request.Stone.GradeDisplayName}";
+        _firstDesign = _request.AvailableDesigns[0];
+        PresentDesign(_firstDesign, _classicRouteNameText!, _classicRouteDescriptionText!);
+        _secondDesign = _request.AvailableDesigns.Count > 1 ? _request.AvailableDesigns[1] : null;
+        if (_secondDesign != null)
+        {
+            PresentDesign(_secondDesign, _landscapeRouteNameText!, _landscapeRouteDescriptionText!);
+            _landscapeRouteButton!.interactable = true;
+        }
+        else
+        {
+            _landscapeRouteNameText!.text = "No additional design";
+            _landscapeRouteDescriptionText!.text = string.Empty;
+            _landscapeRouteButton!.interactable = false;
+        }
 
         _classicRouteButton!.onClick.AddListener(OnClassicRouteSelected);
         _landscapeRouteButton!.onClick.AddListener(OnLandscapeRouteSelected);
@@ -138,17 +150,17 @@ public sealed class DesignSceneRoot : MonoBehaviour, ISceneModule<DesignRequest,
 
     private void OnClassicRouteSelected()
     {
-        if (_classicRoute != null)
+        if (_firstDesign != null)
         {
-            TryComplete(DesignResult.Succeeded(_classicRoute));
+            TryComplete(DesignResult.Confirmed(_firstDesign.DesignId, 100));
         }
     }
 
     private void OnLandscapeRouteSelected()
     {
-        if (_landscapeRoute != null)
+        if (_secondDesign != null)
         {
-            TryComplete(DesignResult.Succeeded(_landscapeRoute));
+            TryComplete(DesignResult.Confirmed(_secondDesign.DesignId, 100));
         }
     }
 
@@ -170,17 +182,6 @@ public sealed class DesignSceneRoot : MonoBehaviour, ISceneModule<DesignRequest,
             _landscapeRouteButton!.interactable = false;
             _returnButton!.interactable = false;
         }
-    }
-
-    private void RequireRoutes()
-    {
-        if (DesignRouteCatalog.All.Count != 2)
-        {
-            throw new InvalidOperationException("The Design MVP requires exactly two routes.");
-        }
-
-        _classicRoute = DesignRouteCatalog.All[0];
-        _landscapeRoute = DesignRouteCatalog.All[1];
     }
 
     private void RequireViewReferences()
@@ -208,10 +209,10 @@ public sealed class DesignSceneRoot : MonoBehaviour, ISceneModule<DesignRequest,
         }
     }
 
-    private static void PresentRoute(DesignRoute route, Text nameText, Text descriptionText)
+    private static void PresentDesign(DesignOptionSnapshot design, Text nameText, Text descriptionText)
     {
-        nameText.text = route.DisplayName;
-        descriptionText.text = route.Description;
+        nameText.text = design.DisplayName;
+        descriptionText.text = design.Description;
     }
 }
 }

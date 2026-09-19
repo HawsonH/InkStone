@@ -25,7 +25,7 @@ public sealed class ShopSceneRoot : MonoBehaviour, ISceneModule<ShopRequest, Sho
     private readonly List<ShopFinishedInkstoneRowView> _rows = new();
     private SceneModuleContext? _context;
     private ShopRequest? _request;
-    private ShopFinishedInkstoneSnapshot? _selectedInkstone;
+    private ShopItemSnapshot? _selectedItem;
     private CancellationTokenRegistration _cancellationRegistration;
     private bool _initialized;
     private bool _started;
@@ -73,15 +73,15 @@ public sealed class ShopSceneRoot : MonoBehaviour, ISceneModule<ShopRequest, Sho
         _started = true;
         _inkstoneRowTemplate!.gameObject.SetActive(false);
         _emptyInkstonesText!.text = "No finished inkstones available for sale.";
-        _emptyInkstonesText.gameObject.SetActive(_request.SellableFinishedInkstones.Count == 0);
+        _emptyInkstonesText.gameObject.SetActive(_request.SellableInkstones.Count == 0);
         _selectedInkstoneText!.text = "Selected Inkstone: None";
         _feedbackText!.text = "Select a finished inkstone, then confirm the sale request.";
 
-        foreach (var inkstone in _request.SellableFinishedInkstones)
+        foreach (var item in _request.SellableInkstones)
         {
             var row = Instantiate(_inkstoneRowTemplate, _inkstonesContainer);
-            row.name = $"FinishedInkstoneRow-{inkstone.Id}";
-            row.Bind(inkstone, () => SelectInkstone(inkstone));
+            row.name = $"FinishedInkstoneRow-{item.Inkstone.InkstoneId}";
+            row.Bind(item, () => SelectInkstone(item));
             row.gameObject.SetActive(true);
             _rows.Add(row);
         }
@@ -121,17 +121,18 @@ public sealed class ShopSceneRoot : MonoBehaviour, ISceneModule<ShopRequest, Sho
         }
     }
 
-    private void SelectInkstone(ShopFinishedInkstoneSnapshot inkstone)
+    private void SelectInkstone(ShopItemSnapshot item)
     {
         if (!CanInteract())
         {
             return;
         }
 
-        _selectedInkstone = inkstone;
+        _selectedItem = item;
+        var inkstone = item.Inkstone;
         _selectedInkstoneText!.text =
-            $"Selected Inkstone: {inkstone.DisplayName} | Route: {inkstone.RouteDisplayName} | " +
-            $"Total Score: {inkstone.TotalScore} | Sale Price: {inkstone.SalePrice} {inkstone.CurrencyDisplayName}";
+            $"Selected Inkstone: {inkstone.DisplayName} | Design: {inkstone.DesignDisplayName} | " +
+            $"Total Score: {inkstone.TotalScore} | Sale Price: {item.SalePrice} coins";
         _feedbackText!.text = "Finished inkstone selected. Confirm to submit a sale request.";
     }
 
@@ -142,13 +143,13 @@ public sealed class ShopSceneRoot : MonoBehaviour, ISceneModule<ShopRequest, Sho
             return;
         }
 
-        if (_selectedInkstone == null)
+        if (_selectedItem == null)
         {
             _feedbackText!.text = "Select a finished inkstone first.";
             return;
         }
 
-        if (TryComplete(ShopResult.SaleRequested(_selectedInkstone)))
+        if (TryComplete(ShopResult.SaleRequested(_selectedItem.Inkstone.InkstoneId)))
         {
             _feedbackText!.text = "Sale request submitted.";
         }

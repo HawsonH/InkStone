@@ -76,7 +76,7 @@ public sealed class QuarrySceneRoot : MonoBehaviour, ISceneModule<QuarryRequest,
 
         RequireViewReferences();
         _started = true;
-        _staminaText!.text = $"Stamina: {_request.CurrentStamina}";
+        _staminaText!.text = $"Stamina: {_request.CurrentStamina} / Cost: {_request.StaminaCost}";
         _feedbackText!.text = "Select Quarry to obtain a stone, or Return to cancel.";
         _quarryButton!.interactable = true;
         _quarryButton.onClick.AddListener(OnQuarryRequested);
@@ -112,13 +112,14 @@ public sealed class QuarrySceneRoot : MonoBehaviour, ISceneModule<QuarryRequest,
             return;
         }
 
-        if (!_rules.CanQuarry(_request.CurrentStamina))
+        if (!_rules.CanQuarry(_request))
         {
-            TryComplete(QuarryResult.InsufficientStamina());
+            _feedbackText!.text = "Not enough stamina to quarry at this location.";
+            _quarryButton!.interactable = false;
             return;
         }
 
-        TryComplete(QuarryResult.Succeeded(_rules.CreateStone(), QuarryRules.StaminaCost));
+        TryComplete(QuarryResult.Succeeded(_rules.CreateStone(_request)));
     }
 
     private void OnCancelRequested()

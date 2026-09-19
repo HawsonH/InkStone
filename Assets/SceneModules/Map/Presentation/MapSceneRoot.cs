@@ -78,8 +78,9 @@ public sealed class MapSceneRoot : MonoBehaviour, ISceneModule<MapRequest, MapRe
         {
             MapSelectionRules.EnsureValid(location);
             var row = Instantiate(_locationRowTemplate, _locationsContainer);
-            row.name = $"LocationRow-{location.Id}";
+            row.name = $"LocationRow-{location.LocationId}";
             row.Bind(location, () => OnLocationSelected(location));
+            row.SetInteractable(location.IsUnlocked && _request.CurrentStamina >= location.StaminaCost);
             row.gameObject.SetActive(true);
             _rows.Add(row);
         }
@@ -120,7 +121,7 @@ public sealed class MapSceneRoot : MonoBehaviour, ISceneModule<MapRequest, MapRe
         }
 
         MapSelectionRules.EnsureSelectable(_request, location);
-        if (TryComplete(MapResult.Selected(location)))
+        if (TryComplete(MapResult.TravelRequested(location.LocationId)))
         {
             _feedbackText!.text = $"Selected: {location.DisplayName}";
         }

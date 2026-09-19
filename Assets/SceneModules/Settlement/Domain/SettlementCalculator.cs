@@ -9,14 +9,14 @@ namespace InkStone.SceneModules.Settlement
 /// </summary>
 public static class SettlementCalculator
 {
-    public static FinishedInkstone Settle(SettlementRequest request, string finishedInkstoneId)
+    public static int CalculateTotal(SettlementRequest request)
     {
         if (request == null)
         {
             throw new ArgumentNullException(nameof(request));
         }
 
-        var totalScore = request.StoneBaseScore;
+        var totalScore = request.SourceStone.BaseScore;
         checked
         {
             foreach (var processScore in request.ProcessScores)
@@ -25,14 +25,7 @@ public static class SettlementCalculator
             }
         }
 
-        return new FinishedInkstone(
-            finishedInkstoneId,
-            request.RouteDisplayName,
-            request.RouteId,
-            request.RouteDisplayName,
-            request.StoneBaseScore,
-            request.ProcessScores,
-            totalScore);
+        return totalScore;
     }
 }
 }

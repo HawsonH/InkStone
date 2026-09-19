@@ -77,7 +77,7 @@ public sealed class WarehouseSceneRoot : MonoBehaviour, ISceneModule<WarehouseRe
         foreach (var item in _request.Items)
         {
             var row = Instantiate(_itemRowTemplate, _itemsContainer);
-            row.name = $"ItemRow-{item.Id}";
+            row.name = $"ItemRow-{item.ItemId}";
             row.Bind(item, () => OnItemSelected(item));
             row.gameObject.SetActive(true);
             _rows.Add(row);
@@ -119,7 +119,7 @@ public sealed class WarehouseSceneRoot : MonoBehaviour, ISceneModule<WarehouseRe
         }
 
         WarehouseSelectionRules.EnsureSelectable(_request, item);
-        if (TryComplete(WarehouseResult.Selected(item)))
+        if (TryComplete(WarehouseResult.ItemSelected(item.ItemId, item.Kind)))
         {
             _feedbackText!.text = $"Selected: {item.DisplayName}";
         }

@@ -1,16 +1,14 @@
 # Settlement Scene Module
 
-`module.settlement` is an atomic settlement MVP. It receives module-owned snapshots, calculates and displays a finished inkstone result, and returns that result without navigating to another scene or persisting it.
+`module.settlement` 显示制作上下文、各工序得分与总分，接收玩家确认或取消；它不自行导航或持久化。
 
 ## Public contract
 
-- Input: `SettlementRequest` with route id/display name, stone base score (`0..100`), and an immutable copied list of `SettlementProcessScoreSnapshot` values.
-- Process snapshot: process name and score (`0..100`).
-- Output: `SettlementResult`, either `Succeeded` with a `FinishedInkstone` or `Cancelled` with `FinishedInkstone == null`.
-- Finished product: id, display name, route data, stone base score, copied process scores, and total score.
+- Input: `SettlementRequest`，包含完整制作上下文、各工序得分和总分。
+- Output: `SettlementResult`，为确认或取消；成品身份由流程层在确认后创建。
 - Scene id: `module.settlement`.
 
-The Contracts assembly references only `InkStone.Global.Contracts`, has no Unity engine references, and does not reference Quarry, Design, Carving, or PolishingWaxing. A future GameSystem owns mapping results from those modules into `SettlementRequest` and handing the returned `FinishedInkstone` to a warehouse system.
+集中 Contracts 只引用 `InkStone.Global.Contracts`，不含 UnityEngine 或模块间依赖。`GameFlow` 构造 Request；确认后由 `GameFlowOperations` 创建成品、移除在制品并更新仓库。
 
 This module does **not** save to a warehouse, fulfill orders, sell goods, modify currency, or open any other scene.
 
@@ -22,11 +20,6 @@ TotalScore = StoneBaseScore + sum(ProcessScores.Score)
 
 The score is intentionally not clamped: every input component is constrained to `0..100`, while the total represents their sum.
 
-## Editor setup
+## 接入约束
 
-Run these menus in order:
-
-1. `InkStone/Build Settlement Scene`
-2. `InkStone/Configure Settlement Demo Bootstrap`
-
-The first menu generates the UI scene and appends it to Build Settings without removing existing scenes. The second preserves existing installers, removes duplicate Settlement installers, and appends one `SettlementDemoInstaller` so Settlement becomes the current independent demo entry point. Both operations are safe to repeat.
+`SettlementSceneRoot` 只完成 `SettlementResult`。它不保存仓库、不履行订单、不出售成品、不修改货币，也不打开其他场景。
