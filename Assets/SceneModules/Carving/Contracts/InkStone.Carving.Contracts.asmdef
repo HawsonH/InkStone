@@ -1,0 +1,16 @@
+{
+  "name": "InkStone.Carving.Contracts",
+  "rootNamespace": "InkStone.SceneModules.Carving.Contracts",
+  "references": [
+    "InkStone.Global.Contracts"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

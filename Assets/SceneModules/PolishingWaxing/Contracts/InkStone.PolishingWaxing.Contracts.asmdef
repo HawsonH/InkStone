@@ -1,0 +1,16 @@
+{
+  "name": "InkStone.PolishingWaxing.Contracts",
+  "rootNamespace": "InkStone.SceneModules.PolishingWaxing.Contracts",
+  "references": [
+    "InkStone.Global.Contracts"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

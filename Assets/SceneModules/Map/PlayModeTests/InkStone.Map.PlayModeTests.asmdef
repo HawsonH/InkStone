@@ -1,0 +1,19 @@
+{
+  "name": "InkStone.Map.PlayModeTests",
+  "rootNamespace": "InkStone.SceneModules.Map.PlayModeTests",
+  "references": [
+    "InkStone.Bootstrap",
+    "InkStone.Map",
+    "Unity.ugui"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": ["TestAssemblies"]
+}

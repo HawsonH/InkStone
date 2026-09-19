@@ -1,0 +1,20 @@
+{
+  "name": "InkStone.Shop.PlayModeTests",
+  "rootNamespace": "InkStone.SceneModules.Shop.PlayModeTests",
+  "references": [
+    "InkStone.Bootstrap",
+    "InkStone.Shop.Contracts",
+    "InkStone.Shop",
+    "Unity.ugui"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

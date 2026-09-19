@@ -1,0 +1,18 @@
+{
+  "name": "InkStone.Map",
+  "rootNamespace": "InkStone.SceneModules.Map",
+  "references": [
+    "InkStone.Global.Contracts",
+    "InkStone.Map.Contracts",
+    "Unity.ugui"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

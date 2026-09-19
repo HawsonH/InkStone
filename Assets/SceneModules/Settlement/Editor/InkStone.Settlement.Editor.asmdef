@@ -1,0 +1,20 @@
+{
+  "name": "InkStone.Settlement.Editor",
+  "rootNamespace": "InkStone.SceneModules.Settlement.Editor",
+  "references": [
+    "InkStone.Settlement",
+    "Unity.ugui",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

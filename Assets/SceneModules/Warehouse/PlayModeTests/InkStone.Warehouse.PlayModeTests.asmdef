@@ -1,0 +1,21 @@
+{
+  "name": "InkStone.Warehouse.PlayModeTests",
+  "rootNamespace": "InkStone.SceneModules.Warehouse.PlayModeTests",
+  "references": [
+    "InkStone.Bootstrap",
+    "InkStone.Warehouse",
+    "Unity.ugui"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

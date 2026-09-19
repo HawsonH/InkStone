@@ -1,0 +1,18 @@
+{
+  "name": "InkStone.Carving",
+  "rootNamespace": "InkStone.SceneModules.Carving",
+  "references": [
+    "InkStone.Global.Contracts",
+    "InkStone.Carving.Contracts",
+    "Unity.ugui"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
