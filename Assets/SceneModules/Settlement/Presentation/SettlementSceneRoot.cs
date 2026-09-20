@@ -73,7 +73,6 @@ namespace InkStone.SceneModules.Settlement
 
         [Header("成品信息")]
         [SerializeField] private Text inkstoneNameText;
-        [SerializeField] private Text qualityBadgeText;
         [SerializeField] private Text descriptionText;
         [SerializeField] private Text draftNameText;
         [SerializeField] private Text mineNameText;
@@ -97,7 +96,7 @@ namespace InkStone.SceneModules.Settlement
         [SerializeField] private Text priceMultiplierText;
         [SerializeField] private Text finalNormalPriceText;
 
-        [Header("操作与黑盒提示")]
+        [Header("操作与状态提示")]
         [SerializeField] private Button storeButton;
         [SerializeField] private CanvasGroup feedbackPanel;
         [SerializeField] private Text feedbackText;
@@ -258,7 +257,6 @@ namespace InkStone.SceneModules.Settlement
         {
             var qualityName = GetQualityDisplayName(calculation.Quality);
             inkstoneNameText.text = demoData.InkstoneName;
-            qualityBadgeText.text = qualityName;
             descriptionText.text = demoData.Description;
             draftNameText.text = demoData.DesignDraftName;
             mineNameText.text = demoData.MineDisplayName;

@@ -73,18 +73,12 @@ namespace InkStone.SceneModules.Map
         [SerializeField] private Text feedbackText;
         [SerializeField] private Button feedbackCloseButton;
 
-        private readonly Color idleRegionColor = new Color(0.13f, 0.29f, 0.27f, 1f);
         private readonly Color selectedColor = new Color(0.67f, 0.14f, 0.11f, 1f);
-        private readonly Color idleMineColor = new Color(0.88f, 0.84f, 0.72f, 0.97f);
-        private readonly Color selectedMineColor = new Color(0.78f, 0.66f, 0.43f, 1f);
-
-        private const int InitialDemoCopper = 2000;
-        private const int QuarryCost = 100;
+        private readonly List<Sprite> runtimeArtSprites = new List<Sprite>();
 
         private RegionData[] regions;
         private int selectedRegionIndex = -1;
         private int selectedMineIndex = -1;
-        private int demoCopper;
         private bool isEnterMineProcessing;
         private Coroutine transitionRoutine;
         private Coroutine feedbackRoutine;
@@ -116,10 +110,10 @@ namespace InkStone.SceneModules.Map
 
         private void Awake()
         {
-            demoCopper = InitialDemoCopper;
             isEnterMineProcessing = false;
             BuildLocalData();
             ApplyChineseFontFallback();
+            ApplyStaticUiArt();
             BindInteractions();
             ShowInitialState();
         }
@@ -172,6 +166,16 @@ namespace InkStone.SceneModules.Map
             {
                 Destroy(runtimeChineseFont);
             }
+
+            foreach (var sprite in runtimeArtSprites)
+            {
+                if (sprite != null)
+                {
+                    Destroy(sprite);
+                }
+            }
+
+            runtimeArtSprites.Clear();
         }
 
         private void BuildLocalData()
@@ -210,6 +214,210 @@ namespace InkStone.SceneModules.Map
             {
                 label.font = runtimeChineseFont;
             }
+        }
+
+        private void ApplyStaticUiArt()
+        {
+            ApplyImageArt("InkBackground", "MapBackground");
+            HideMapPaperIllustrations();
+            ApplyFramedPanel("MapDescriptionPanel", "MapUI/MapOverview/cards/card_back_landscape");
+            ApplyFramedPanel("MineField", "MapUI/MapOverview/cards/card_back_landscape");
+            ApplyFramedPanel("MineDescriptionPanel", "MapUI/MapOverview/cards/card_back_landscape");
+            foreach (var mineCard in mineCardImages)
+            {
+                ApplyFramedPanel(mineCard, "MapUI/MapOverview/cards/card_back_landscape");
+            }
+
+            ApplyTitleFrames();
+
+            ApplyButtonArt(regionButtons, new[]
+            {
+                "MapUI/MapOverview/buttons/btn_qixingyan",
+                "MapUI/MapOverview/buttons/btn_beiling",
+                "MapUI/MapOverview/buttons/btn_duanxi"
+            });
+            ApplyButtonArt(openMinesButton, "MapUI/MapOverview/buttons/btn_enter");
+            ApplyButtonArt(returnButton, "MapUI/MapOverview/buttons/btn_return");
+            ApplyButtonArt(returnMapButton, "MapUI/MapOverview/buttons/btn_return");
+            ApplyButtonArt(enterMineButton, "MapUI/MapOverview/buttons/btn_enter");
+        }
+
+        private void ApplyTitleFrames()
+        {
+            foreach (var titleArea in FindObjectsByType<RectTransform>(FindObjectsInactive.Include))
+            {
+                if (titleArea.name != "TitleArea")
+                {
+                    continue;
+                }
+
+                var frame = titleArea.GetComponent<Image>();
+                if (frame == null)
+                {
+                    frame = titleArea.gameObject.AddComponent<Image>();
+                }
+
+                frame.raycastTarget = false;
+                ApplySprite(frame, "MapUI/MapOverview/cards/card_back_landscape", false, true);
+                foreach (var label in titleArea.GetComponentsInChildren<Text>(true))
+                {
+                    label.color = label.name == "Title"
+                        ? new Color(.20f, .14f, .09f, 1f)
+                        : new Color(.48f, .30f, .12f, 1f);
+                }
+            }
+        }
+
+        private void HideMapPaperIllustrations()
+        {
+            var mapPaper = FindDescendant(mapPage == null ? null : mapPage.transform, "MapPaper");
+            if (mapPaper == null)
+            {
+                return;
+            }
+
+            var paperImage = mapPaper.GetComponent<Image>();
+            if (paperImage != null)
+            {
+                paperImage.enabled = false;
+            }
+
+            for (var i = 0; i < mapPaper.childCount; i++)
+            {
+                var child = mapPaper.GetChild(i);
+                if (child.name.EndsWith("RegionButton", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                child.gameObject.SetActive(false);
+            }
+        }
+
+        private static Transform FindDescendant(Transform parent, string objectName)
+        {
+            if (parent == null)
+            {
+                return null;
+            }
+
+            if (parent.name == objectName)
+            {
+                return parent;
+            }
+
+            for (var i = 0; i < parent.childCount; i++)
+            {
+                var found = FindDescendant(parent.GetChild(i), objectName);
+                if (found != null)
+                {
+                    return found;
+                }
+            }
+
+            return null;
+        }
+
+        private void ApplyButtonArt(Button[] buttons, string[] resourcePaths)
+        {
+            var count = Mathf.Min(buttons.Length, resourcePaths.Length);
+            for (var i = 0; i < count; i++)
+            {
+                ApplyButtonArt(buttons[i], resourcePaths[i]);
+            }
+        }
+
+        private void ApplyButtonArt(Button button, string resourcePath)
+        {
+            if (button == null)
+            {
+                return;
+            }
+
+            ApplySprite(button.GetComponent<Image>(), resourcePath, true, false);
+            foreach (var label in button.GetComponentsInChildren<Text>(true))
+            {
+                label.enabled = false;
+            }
+        }
+
+        private void ApplyImageArt(string objectName, string resourcePath)
+        {
+            foreach (var image in FindObjectsByType<Image>(FindObjectsInactive.Include))
+            {
+                if (image.name == objectName)
+                {
+                    ApplySprite(image, resourcePath, false, true);
+                    return;
+                }
+            }
+        }
+
+        private void ApplyFramedPanel(string objectName, string resourcePath)
+        {
+            foreach (var image in FindObjectsByType<Image>(FindObjectsInactive.Include))
+            {
+                if (image.name == objectName)
+                {
+                    ApplyFramedPanel(image, resourcePath);
+                    return;
+                }
+            }
+        }
+
+        private void ApplyFramedPanel(Image image, string resourcePath)
+        {
+            ApplySprite(image, resourcePath, false, true);
+            // The artwork itself supplies the parchment centre; remove only the legacy solid overlay.
+            image.fillCenter = true;
+            HideSolidSurfaceChildren(image.transform);
+        }
+
+        private static void HideSolidSurfaceChildren(Transform root)
+        {
+            foreach (var image in root.GetComponentsInChildren<Image>(true))
+            {
+                if (image.transform != root && image.name == "Surface")
+                {
+                    image.gameObject.SetActive(false);
+                }
+            }
+        }
+
+        private void ApplySprite(Image image, string resourcePath, bool preserveAspect, bool sliced)
+        {
+            if (image == null)
+            {
+                return;
+            }
+
+            var texture = Resources.Load<Texture2D>(resourcePath);
+            if (texture == null)
+            {
+                Debug.LogWarning($"Map UI art was not found: {resourcePath}");
+                return;
+            }
+
+            var sprite = Sprite.Create(
+                texture,
+                new Rect(0f, 0f, texture.width, texture.height),
+                new Vector2(.5f, .5f),
+                100f,
+                0u,
+                SpriteMeshType.FullRect,
+                GetFrameBorder(resourcePath));
+            runtimeArtSprites.Add(sprite);
+            image.sprite = sprite;
+            image.type = sliced ? Image.Type.Sliced : Image.Type.Simple;
+            image.preserveAspect = preserveAspect;
+            image.color = Color.white;
+        }
+
+        private static Vector4 GetFrameBorder(string resourcePath)
+        {
+            return resourcePath.Contains("card_frame_portrait", StringComparison.Ordinal)
+                ? new Vector4(108f, 108f, 108f, 108f)
+                : new Vector4(130f, 130f, 130f, 130f);
         }
 
         private void BindInteractions()
@@ -328,16 +536,8 @@ namespace InkStone.SceneModules.Map
                 return;
             }
 
-            if (demoCopper < QuarryCost)
-            {
-                ShowFeedback("铜钱不足，无法开始采石。\n开始采石需要 100 铜钱。");
-                return;
-            }
-
-            demoCopper -= QuarryCost;
-            RefreshDemoCopperText();
             var mine = regions[selectedRegionIndex].Mines[selectedMineIndex];
-            ShowFeedback($"已支付 100 铜钱。\n即将进入 {mine.Name} 开始采石。\n当前尚未接入正式采石场景。");
+            ShowFeedback($"即将进入 {mine.Name} 开始采石。\n体力消耗与原石入库将由正式流程结算。");
             Pulse(mineButtons[selectedMineIndex].transform, 1.08f);
             Press(enterMineButton.transform);
 
@@ -419,7 +619,7 @@ namespace InkStone.SceneModules.Map
         {
             if (demoCopperText != null)
             {
-                demoCopperText.text = $"演示铜钱：{demoCopper} 铜钱";
+                demoCopperText.gameObject.SetActive(false);
             }
         }
 
@@ -434,7 +634,7 @@ namespace InkStone.SceneModules.Map
             enterMineButton.interactable = hasSelection && !isEnterMineProcessing;
             if (enterMineButtonText != null)
             {
-                enterMineButtonText.text = hasSelection ? "开始采石 · 100 铜钱" : "请选择矿坑";
+                enterMineButtonText.text = hasSelection ? "进入采石" : "请选择矿坑";
             }
         }
 
@@ -449,7 +649,7 @@ namespace InkStone.SceneModules.Map
             for (var i = 0; i < regionMarks.Length; i++)
             {
                 var selected = i == selectedRegionIndex;
-                regionMarks[i].color = selected ? selectedColor : idleRegionColor;
+                regionMarks[i].color = selected ? new Color(1f, .82f, .78f, 1f) : Color.white;
                 regionButtons[i].transform.localScale = selected ? Vector3.one * 1.08f : Vector3.one;
                 var outline = regionMarks[i].GetComponent<Outline>();
                 if (outline != null)
@@ -470,7 +670,7 @@ namespace InkStone.SceneModules.Map
             for (var i = 0; i < mineCardImages.Length; i++)
             {
                 var selected = i == selectedMineIndex;
-                mineCardImages[i].color = selected ? selectedMineColor : idleMineColor;
+                mineCardImages[i].color = selected ? new Color(1f, .86f, .76f, 1f) : Color.white;
                 mineButtons[i].transform.localScale = selected ? Vector3.one * 1.05f : Vector3.one;
                 var outline = mineCardImages[i].GetComponent<Outline>();
                 if (outline != null)

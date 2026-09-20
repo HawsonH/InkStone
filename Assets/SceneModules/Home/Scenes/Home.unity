@@ -10087,7 +10087,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 002071c9eb8e32a40b55efc8d9472eca, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: InkStone.Home::InkStone.SceneModules.Home.HomeHubBlackBoxController
+  m_EditorClassIdentifier: InkStone.Home::InkStone.SceneModules.Home.HomeSceneRoot
   settingsButton: {fileID: 1429148289}
   warehouseButton: {fileID: 867857304}
   mapButton: {fileID: 2138198884}

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using InkStone.Global.Contracts.Navigation;
+using InkStone.SceneModules.Contracts.Common;
 using InkStone.SceneModules.Order.Contracts;
 using UnityEngine;
 using UnityEngine.UI;
@@ -20,10 +21,12 @@ namespace InkStone.SceneModules.Order
         private sealed class DemoOrderData
         {
             public string Id;
+            public string DisplayName;
             public DemoOrderType Type;
             public DemoStoneRank RequiredRank;
             public int MinimumScore;
             public decimal Multiplier;
+            public int RewardCoins;
             public DateTime AcceptedAtUtc;
             public DateTime ExpiresAtUtc;
             public bool Accepted;
@@ -65,7 +68,7 @@ namespace InkStone.SceneModules.Order
         private const int BusinessDayResetHour = 4;
         private const int DurationHours = 72;
 
-        [Header("黑盒配置（不向玩家显示）")]
+        [Header("可选订单内容配置")]
         [SerializeField] private bool specialCollectionOrderEnabled = false;
 
         [Header("页面状态")]
@@ -125,6 +128,10 @@ namespace InkStone.SceneModules.Order
         private readonly DemoOrderData[] candidateSlots = new DemoOrderData[CandidateCapacity];
         private readonly List<DemoFinishedWorkData> works = new List<DemoFinishedWorkData>();
         private readonly List<DemoFinishedWorkData> visibleMatches = new List<DemoFinishedWorkData>();
+        private readonly Dictionary<string, OrderOfferSnapshot> authoritativeOrders =
+            new Dictionary<string, OrderOfferSnapshot>(StringComparer.Ordinal);
+        private readonly Dictionary<string, FinishedInkstoneSnapshot> authoritativeInkstones =
+            new Dictionary<string, FinishedInkstoneSnapshot>(StringComparer.Ordinal);
 
         private int demoCoins;
         private int freeRefreshRemaining;
@@ -148,6 +155,7 @@ namespace InkStone.SceneModules.Order
         private bool initialized;
         private bool started;
         private bool disposed;
+        private bool formalSession;
 
         public SceneId Id => OrderSceneId.Value;
         public Task<OrderResult> Completion => completion.Task;
@@ -155,14 +163,11 @@ namespace InkStone.SceneModules.Order
         private void Awake()
         {
             ReplaceFontsForChineseText();
-            CreateDemoWorks();
             RegisterListeners();
-            ResetSessionState();
             SetWindowImmediate(detailWindow, false);
             SetWindowImmediate(matchingWindow, false);
             SetWindowImmediate(abandonWindow, false);
             SetWindowImmediate(feedbackWindow, false);
-            RefreshAllViews();
             BindLegacyReturnButton();
         }
 
@@ -187,7 +192,70 @@ namespace InkStone.SceneModules.Order
             if (!initialized || context == null || request == null) throw new InvalidOperationException("The order scene must be initialized before Start().");
             if (started) throw new InvalidOperationException("The order scene can only be started once.");
             started = true;
+            PopulateFromRequest();
+            RefreshAllViews();
             cancellationRegistration = context.CancellationToken.Register(Dispose);
+        }
+
+        private void PopulateFromRequest()
+        {
+            acceptedOrders.Clear();
+            works.Clear();
+            visibleMatches.Clear();
+            authoritativeOrders.Clear();
+            authoritativeInkstones.Clear();
+            Array.Clear(candidateSlots, 0, candidateSlots.Length);
+            demoCoins = 0;
+            freeRefreshRemaining = 0;
+            paidRefreshCount = 0;
+            currentBusinessDay = GetBusinessDay(DateTime.Now);
+            formalSession = true;
+            refreshButton.gameObject.SetActive(false);
+
+            var now = DateTime.UtcNow;
+            foreach (var order in request.Orders)
+            {
+                authoritativeOrders.Add(order.OrderId, order);
+                acceptedOrders.Add(new DemoOrderData
+                {
+                    Id = order.OrderId,
+                    DisplayName = order.DisplayName,
+                    Type = DemoOrderType.Ordinary,
+                    RequiredRank = ToRank(order.Requirement.GradeId),
+                    MinimumScore = order.Requirement.MinimumTotalScore.GetValueOrDefault(),
+                    Multiplier = 1m,
+                    RewardCoins = order.RewardCoins,
+                    Accepted = true,
+                    AcceptedAtUtc = now,
+                    ExpiresAtUtc = now.AddYears(10)
+                });
+            }
+
+            foreach (var inkstone in request.FinishedInkstones)
+            {
+                authoritativeInkstones.Add(inkstone.InkstoneId, inkstone);
+                works.Add(new DemoFinishedWorkData
+                {
+                    Id = inkstone.InkstoneId,
+                    Name = inkstone.DisplayName,
+                    StoneRank = ToRank(inkstone.SourceStone.GradeId),
+                    FinalScore = inkstone.TotalScore,
+                    FinalNormalPrice = inkstone.TotalScore,
+                    ObtainedAtUtc = now,
+                    IsAppraised = true,
+                    IsWarehouseFinished = true
+                });
+            }
+        }
+
+        private static DemoStoneRank ToRank(string gradeId)
+        {
+            var normalized = gradeId?.ToLowerInvariant() ?? string.Empty;
+            if (normalized.Contains("supreme") || normalized.Contains("special")) return DemoStoneRank.Supreme;
+            if (normalized.Contains("rare")) return DemoStoneRank.Rare;
+            if (normalized.Contains("superior") || normalized.Contains("first")) return DemoStoneRank.Superior;
+            if (normalized.Contains("fine") || normalized.Contains("second")) return DemoStoneRank.Fine;
+            return DemoStoneRank.Ordinary;
         }
 
         private void Update()
@@ -311,6 +379,12 @@ namespace InkStone.SceneModules.Order
 
         private void RefreshCandidatePool()
         {
+            if (formalSession)
+            {
+                ShowFeedback("订单内容由正式订单系统提供，当前不能在场景内刷新。");
+                return;
+            }
+
             if (refreshHandling) return;
             var cost = GetNextRefreshCost();
             if (cost > demoCoins)
@@ -556,16 +630,17 @@ namespace InkStone.SceneModules.Order
         {
             if (!TryGetAccepted(index, out var order)) return;
             detailOrder = order;
-            detailTitleText.text = GetTypeName(order.Type) + " · 订单详情";
+            detailTitleText.text = GetOrderLabel(order) + " · 订单详情";
             detailBodyText.text =
-                $"最低原石品级：{GetRankName(order.RequiredRank)}\n" +
-                $"最低最终得分：{order.MinimumScore} 分\n" +
-                $"奖励倍率：×{order.Multiplier:0.00}\n" +
+                GetRequirementText(order) + "\n" +
+                GetRewardText(order) + "\n" +
                 $"失败罚款：{GetPenalty(order.Type)} 铜钱\n" +
                 $"接取时间：{order.AcceptedAtUtc.ToLocalTime():MM-dd HH:mm}\n" +
                 $"截止时间：{order.ExpiresAtUtc.ToLocalTime():MM-dd HH:mm}\n" +
                 $"当前状态：{(GetMatchingWorks(order).Count > 0 ? "可交付" : "缺少符合砚台")}\n\n" +
-                "仅同时满足品级与最终得分，且处于有效仓库成品状态的已鉴定作品可以交付。";
+                (formalSession
+                    ? "只有满足订单列出的材质、器型、品级、设计与分数条件，且处于有效仓库成品状态的作品可以交付。"
+                    : "仅同时满足品级与最终得分，且处于有效仓库成品状态的已鉴定作品可以交付。");
             SetWindowImmediate(detailWindow, true);
         }
 
@@ -581,7 +656,7 @@ namespace InkStone.SceneModules.Order
             selectedWork = null;
             visibleMatches.Clear();
             visibleMatches.AddRange(GetMatchingWorks(order));
-            matchingTitleText.text = $"匹配作品 · {GetTypeName(order.Type)}";
+            matchingTitleText.text = $"匹配作品 · {GetOrderLabel(order)}";
             for (var i = 0; i < matchingRowObjects.Length; i++)
             {
                 var visible = i < visibleMatches.Count;
@@ -603,11 +678,17 @@ namespace InkStone.SceneModules.Order
             return result;
         }
 
-        private static bool CanDeliver(DemoFinishedWorkData work, DemoOrderData order)
+        private bool CanDeliver(DemoFinishedWorkData work, DemoOrderData order)
         {
+            if (!authoritativeOrders.TryGetValue(order.Id, out var offer) ||
+                !authoritativeInkstones.TryGetValue(work.Id, out var inkstone))
+            {
+                return false;
+            }
+
             return work.IsAppraised && work.IsWarehouseFinished && !work.IsInShop && !work.IsBoundToOtherOrder &&
                    !work.IsSettled && !work.IsDelivered && (int)work.StoneRank >= (int)order.RequiredRank &&
-                   work.FinalScore >= order.MinimumScore;
+                   work.FinalScore >= order.MinimumScore && OrderMatchingRules.IsMatch(offer, inkstone);
         }
 
         private static int CompareWaste(DemoFinishedWorkData a, DemoFinishedWorkData b, DemoOrderData order)
@@ -624,9 +705,10 @@ namespace InkStone.SceneModules.Order
         {
             if (index < 0 || index >= visibleMatches.Count || matchingOrder == null) return;
             selectedWork = visibleMatches[index];
-            var reward = CalculateReward(selectedWork.FinalNormalPrice, matchingOrder.Multiplier);
-            selectedRewardText.text =
-                $"已选：{selectedWork.Name}\n{selectedWork.FinalNormalPrice} × {matchingOrder.Multiplier:0.00} = {reward} 铜钱";
+            var reward = GetDisplayedReward(matchingOrder, selectedWork);
+            selectedRewardText.text = formalSession
+                ? $"已选：{selectedWork.Name}\n订单奖励：{reward} 铜钱"
+                : $"已选：{selectedWork.Name}\n{selectedWork.FinalNormalPrice} × {matchingOrder.Multiplier:0.00} = {reward} 铜钱";
             submitButton.interactable = true;
         }
 
@@ -652,18 +734,21 @@ namespace InkStone.SceneModules.Order
                 return;
             }
 
-            var reward = CalculateReward(selectedWork.FinalNormalPrice, matchingOrder.Multiplier);
+            var reward = GetDisplayedReward(matchingOrder, selectedWork);
             selectedWork.IsDelivered = true;
             selectedWork.IsWarehouseFinished = false;
             acceptedOrders.Remove(matchingOrder);
-            demoCoins += reward;
             var workName = selectedWork.Name;
             var orderId = matchingOrder.Id;
             var workId = selectedWork.Id;
             CloseMatchingWindow();
             submitHandling = false;
             RefreshAllViews();
-            ShowFeedback($"交付成功：{workName}\n奖励 {reward} 铜钱；演示铜钱现为 {demoCoins}。\n奖励未写入真实货币或存档。");
+            if (!formalSession)
+            {
+                demoCoins += reward;
+                ShowFeedback($"交付成功：{workName}\n奖励 {reward} 铜钱；演示铜钱现为 {demoCoins}。\n奖励未写入真实货币或存档。");
+            }
             completion.TrySetResult(OrderResult.DeliveryRequested(orderId, workId));
         }
 
@@ -677,6 +762,16 @@ namespace InkStone.SceneModules.Order
         private static int CalculateReward(int normalPrice, decimal multiplier)
         {
             return decimal.ToInt32(decimal.Round(normalPrice * multiplier, 0, MidpointRounding.AwayFromZero));
+        }
+
+        private int GetDisplayedReward(DemoOrderData order, DemoFinishedWorkData work)
+        {
+            if (formalSession && authoritativeOrders.TryGetValue(order.Id, out var offer))
+            {
+                return offer.RewardCoins;
+            }
+
+            return CalculateReward(work.FinalNormalPrice, order.Multiplier);
         }
 
         private void OpenAbandonConfirmation(int index)
@@ -733,6 +828,7 @@ namespace InkStone.SceneModules.Order
 
         private void HandleBusinessDayChange()
         {
+            if (formalSession) return;
             var businessDay = GetBusinessDay(DateTime.Now);
             if (businessDay == currentBusinessDay) return;
             currentBusinessDay = businessDay;
@@ -751,7 +847,7 @@ namespace InkStone.SceneModules.Order
 
         private void RefreshAllViews()
         {
-            demoCoinText.text = $"演示铜钱  {demoCoins}";
+            demoCoinText.text = formalSession ? "正式订单" : $"演示铜钱  {demoCoins}";
             RefreshAcceptedViews();
             RefreshCandidateViews();
             RefreshRefreshView();
@@ -766,7 +862,7 @@ namespace InkStone.SceneModules.Order
                 acceptedCardObjects[i].SetActive(true);
                 acceptedCardButtons[i].interactable = occupied;
                 deliverButtons[i].gameObject.SetActive(occupied);
-                abandonButtons[i].gameObject.SetActive(occupied);
+                abandonButtons[i].gameObject.SetActive(occupied && !formalSession);
                 if (!occupied)
                 {
                     acceptedTypeTexts[i].text = "空订单槽位";
@@ -777,15 +873,50 @@ namespace InkStone.SceneModules.Order
                     continue;
                 }
                 var order = acceptedOrders[i];
-                acceptedTypeTexts[i].text = GetTypeName(order.Type);
-                acceptedRequirementTexts[i].text = $"最低 {GetRankName(order.RequiredRank)}  ·  最终得分 ≥ {order.MinimumScore}";
-                acceptedMultiplierTexts[i].text = $"奖励 ×{order.Multiplier:0.00}";
+                acceptedTypeTexts[i].text = GetOrderLabel(order);
+                acceptedRequirementTexts[i].text = GetRequirementText(order);
+                acceptedMultiplierTexts[i].text = GetRewardText(order);
                 acceptedTimeTexts[i].text = "剩余 " + FormatRemaining(order.ExpiresAtUtc - DateTime.UtcNow);
                 var matchCount = GetMatchingWorks(order).Count;
                 acceptedMatchTexts[i].text = matchCount > 0 ? $"可交付 · {matchCount} 件匹配" : "缺少符合砚台";
                 deliverButtons[i].interactable = matchCount > 0 && DateTime.UtcNow < order.ExpiresAtUtc;
             }
             RefreshCandidateButtonAvailability();
+        }
+
+        private string GetOrderLabel(DemoOrderData order)
+        {
+            return formalSession && !string.IsNullOrWhiteSpace(order.DisplayName)
+                ? order.DisplayName
+                : GetTypeName(order.Type);
+        }
+
+        private string GetRequirementText(DemoOrderData order)
+        {
+            if (!formalSession || !authoritativeOrders.TryGetValue(order.Id, out var offer))
+            {
+                return $"最低 {GetRankName(order.RequiredRank)}  ·  最终得分 ≥ {order.MinimumScore}";
+            }
+
+            var requirement = offer.Requirement;
+            var parts = new List<string>();
+            if (requirement.ShapeDisplayName != null) parts.Add($"器型：{requirement.ShapeDisplayName}");
+            if (requirement.MaterialDisplayName != null) parts.Add($"材质：{requirement.MaterialDisplayName}");
+            if (requirement.GradeDisplayName != null) parts.Add($"品级：{requirement.GradeDisplayName}");
+            if (requirement.DesignDisplayName != null) parts.Add($"设计：{requirement.DesignDisplayName}");
+            if (requirement.MinimumTotalScore.HasValue) parts.Add($"得分 ≥ {requirement.MinimumTotalScore.Value}");
+            if (requirement.MaximumTotalScore.HasValue) parts.Add($"得分 ≤ {requirement.MaximumTotalScore.Value}");
+            return parts.Count == 0 ? "无额外筛选条件" : string.Join(" · ", parts);
+        }
+
+        private string GetRewardText(DemoOrderData order)
+        {
+            if (formalSession && authoritativeOrders.TryGetValue(order.Id, out var offer))
+            {
+                return $"订单奖励：{offer.RewardCoins} 铜钱";
+            }
+
+            return $"奖励 ×{order.Multiplier:0.00}";
         }
 
         private void RefreshCandidateViews()

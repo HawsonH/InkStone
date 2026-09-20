@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace InkStone.SceneModules.Home
 {
     /// <summary>
-    /// 端砚作坊首页的竖屏黑盒展示层，同时实现既有 Home 模块的显式导航生命周期。
+    /// 端砚作坊首页的竖屏展示层，同时实现 Home 模块的显式导航生命周期。
     /// 设置和展示数据仅存在于当前场景内存中。
     /// </summary>
     public sealed class HomeSceneRoot : MonoBehaviour, ISceneModule<HomeRequest, HomeResult>

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using InkStone.Global.Contracts.Navigation;
+using InkStone.SceneModules.Contracts.Common;
 using InkStone.SceneModules.Warehouse.Contracts;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,7 +15,7 @@ namespace InkStone.SceneModules.Warehouse
     {
         private enum ItemType { RawStone, InProgressInkstone, FinishedInkstone }
         private enum StoneGrade { Ordinary, Fine, Superior, Rare, Supreme }
-        private enum ProcessState { RawStone, DraftSelected, Carving, PolishingAndWaxing, Finished }
+        private enum ProcessState { RawStone, DraftSelected, Carving, PolishingAndWaxing, Finished, Settlement }
         private enum PrimaryCategory { All, ByGrade, ByProcess, FinishedGoods }
 
         [Serializable]
@@ -81,7 +82,7 @@ namespace InkStone.SceneModules.Warehouse
         [SerializeField] private Button productionButton;
         [SerializeField] private Text productionButtonText;
 
-        [Header("黑盒提示")]
+        [Header("状态提示")]
         [SerializeField] private CanvasGroup feedbackWindow;
         [SerializeField] private Text feedbackText;
         [SerializeField] private Button feedbackCloseButton;
@@ -112,7 +113,6 @@ namespace InkStone.SceneModules.Warehouse
         private void Awake()
         {
             ReplaceFontsForChineseText();
-            CreateDemoItems();
             RegisterListeners();
             SetWindowImmediate(detailWindow, false);
             SetWindowImmediate(feedbackWindow, false);
@@ -140,8 +140,77 @@ namespace InkStone.SceneModules.Warehouse
             if (!initialized || context == null || request == null) throw new InvalidOperationException("The warehouse scene must be initialized before Start().");
             if (started) throw new InvalidOperationException("The warehouse scene can only be started once.");
             started = true;
+            PopulateFromRequest();
+            SelectPrimaryCategory(PrimaryCategory.All);
             cancellationRegistration = context.CancellationToken.Register(Dispose);
         }
+
+        private void PopulateFromRequest()
+        {
+            items.Clear();
+            selectedItem = null;
+
+            foreach (var source in request.Items)
+            {
+                items.Add(CreateRequestItem(source));
+            }
+        }
+
+        private static WarehouseItemData CreateRequestItem(WarehouseItemSnapshot source)
+        {
+            var process = source.Kind switch
+            {
+                WarehouseItemKind.Stone => ProcessState.RawStone,
+                WarehouseItemKind.FinishedInkstone => ProcessState.Finished,
+                WarehouseItemKind.InProgressInkstone => ToProcessState(source.CurrentStep.Value),
+                _ => throw new ArgumentOutOfRangeException(nameof(source.Kind), source.Kind, null)
+            };
+
+            var isFinished = source.Kind == WarehouseItemKind.FinishedInkstone;
+            var score = source.TotalScore.GetValueOrDefault();
+            return new WarehouseItemData
+            {
+                ItemId = source.ItemId,
+                DisplayName = source.DisplayName,
+                ItemType = ToItemType(source.Kind),
+                StoneGrade = StoneGrade.Fine,
+                StoneScore = 0f,
+                StoneColor = "待鉴定",
+                MineDisplayName = "正式仓库记录",
+                Description = isFinished
+                    ? "已完成结算的端砚成品，可交付订单或在集市出售。"
+                    : "该物品由正式流程管理；选择后可继续对应工序。",
+                ProcessState = process,
+                DesignDraftName = process == ProcessState.RawStone ? "尚未选择" : "流程已记录",
+                IsFinished = isFinished,
+                IsAppraised = isFinished,
+                FinishedVisualId = source.ItemId,
+                FinalScore = score,
+                DisplayedFinalScore = score,
+                Quality = isFinished ? GetQualityName(score) : string.Empty,
+                QualityBasePrice = isFinished ? GetQualityBasePrice(score) : 0,
+                ValueMultiplier = 1f,
+                FinalNormalPrice = score
+            };
+        }
+
+        private static ItemType ToItemType(WarehouseItemKind kind) => kind switch
+        {
+            WarehouseItemKind.Stone => ItemType.RawStone,
+            WarehouseItemKind.InProgressInkstone => ItemType.InProgressInkstone,
+            WarehouseItemKind.FinishedInkstone => ItemType.FinishedInkstone,
+            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)
+        };
+
+        private static ProcessState ToProcessState(ProductionStep step) => step switch
+        {
+            ProductionStep.Design => ProcessState.RawStone,
+            ProductionStep.Carving => ProcessState.DraftSelected,
+            ProductionStep.Polishing => ProcessState.PolishingAndWaxing,
+            ProductionStep.Waxing => ProcessState.PolishingAndWaxing,
+            ProductionStep.Settlement => ProcessState.Settlement,
+            _ => throw new ArgumentOutOfRangeException(nameof(step), step, null)
+        };
 
         private void CreateDemoItems()
         {
@@ -425,6 +494,7 @@ namespace InkStone.SceneModules.Warehouse
                 case ProcessState.DraftSelected: return "已选设计稿";
                 case ProcessState.Carving: return "雕刻中";
                 case ProcessState.PolishingAndWaxing: return "打磨与上蜡中";
+                case ProcessState.Settlement: return "等待结算";
                 case ProcessState.Finished: return "已完成";
                 default: throw new ArgumentOutOfRangeException(nameof(state), state, null);
             }
@@ -438,6 +508,7 @@ namespace InkStone.SceneModules.Warehouse
                 case ProcessState.DraftSelected: return "开始雕刻";
                 case ProcessState.Carving: return "继续雕刻";
                 case ProcessState.PolishingAndWaxing: return "继续打磨与上蜡";
+                case ProcessState.Settlement: return "进行结算";
                 default: return string.Empty;
             }
         }
