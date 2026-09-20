@@ -18,7 +18,7 @@ public sealed class OrderInkstoneRowView : MonoBehaviour, IDisposable
     public Button SelectButton => _selectButton ??
         throw new InvalidOperationException("Order inkstone row requires a Select Inkstone button.");
 
-    public void Bind(OrderFinishedInkstoneSnapshot inkstone, Action onSelected)
+    public void Bind(InkStone.SceneModules.Contracts.Common.FinishedInkstoneSnapshot inkstone, Action onSelected)
     {
         if (inkstone == null)
         {
@@ -28,8 +28,8 @@ public sealed class OrderInkstoneRowView : MonoBehaviour, IDisposable
         RequireViewReferences();
         Dispose();
         _nameText!.text = inkstone.DisplayName;
-        _routeText!.text = $"Route: {inkstone.RouteDisplayName}";
-        _scoreText!.text = $"Total Score: {inkstone.TotalScore}";
+        _routeText!.text = $"设计：{inkstone.DesignDisplayName}";
+        _scoreText!.text = $"总评分：{inkstone.TotalScore}";
         _onSelected = onSelected ?? throw new ArgumentNullException(nameof(onSelected));
         _selectButton!.interactable = true;
         _selectButton.onClick.AddListener(NotifySelected);

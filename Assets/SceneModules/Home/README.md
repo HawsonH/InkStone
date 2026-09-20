@@ -1,20 +1,15 @@
 # Home Scene Module
 
-`module.home` is an atomic home-screen module. It displays caller-provided title and subtitle text and returns one player intent as `HomeAction`.
+`module.home` 是首页场景模块。它显示 GameFlow 提供的体力、货币和待处理订单快照，并返回一个 `HomeAction`。
 
 ## Public contract
 
-- Input: immutable `HomeRequest.Title` and `HomeRequest.Subtitle` values. Both are trimmed and must contain non-whitespace text.
-- Output: `HomeResult` with one action: `OpenMap`, `OpenWarehouse`, or `QuitRequested`.
+- Input: immutable `HomeRequest`，包含当前/最大体力、货币与待处理订单数。
+- Output: `HomeResult` with one action: `OpenMap`、`OpenWarehouse`、`OpenOrders`、`OpenShop` 或 `QuitRequested`。
 - Scene id: `module.home`.
 
-The result deliberately contains no destination `SceneId`. Home does not open another scene and does not exit the application. A future GameSystem owns mapping the returned action to navigation or platform behavior.
+Result 不包含目标 `SceneId`。Home 不打开其他场景也不退出应用；`GameFlowController` 负责把 Action 映射为路由或平台退出行为。
 
-## Editor setup
+## 接入约束
 
-Run these menus in order:
-
-1. `InkStone/Build Home Scene`
-2. `InkStone/Configure Home Demo Bootstrap`
-
-The first command creates and binds all UI, adds an Input System event module, preserves the existing eight Build Settings scenes, removes duplicate paths, and appends Home. The second preserves all existing installers, removes duplicate Home installers, and appends the unique `HomeDemoInstaller` as the current independent demo entry point. No Inspector reference wiring is required.
+`HomeSceneRoot` 是唯一的 `ISceneModule<HomeRequest, HomeResult>` 入口。场景内部只处理 UI 与交互；不得使用 Demo Bootstrap、直接导航、持久化或修改业务系统。

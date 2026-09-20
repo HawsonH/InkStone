@@ -7554,7 +7554,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b4d05f98e4a660b4abcd9388b34f4f49, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: InkStone.Quarry::InkStone.SceneModules.Quarry.QuarryMiningBlackBoxController
+  m_EditorClassIdentifier: InkStone.Quarry::InkStone.SceneModules.Quarry.QuarrySceneRoot
   progressText: {fileID: 1640086445}
   progressFill: {fileID: 387403204}
   strikeGainText: {fileID: 1072454041}

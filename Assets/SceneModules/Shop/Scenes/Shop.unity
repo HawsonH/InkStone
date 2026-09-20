@@ -2124,7 +2124,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3322a0682d409ed4caa3f88d632e5cd9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InkStone.BlackBoxScenes.InkstoneShop.InkstoneShopBlackBoxController
+  m_EditorClassIdentifier: InkStone.Shop::InkStone.SceneModules.Shop.ShopSceneRoot
   demoCoinText: {fileID: 1106777823}
   shelfUsageText: {fileID: 1322998473}
   pendingSettlementText: {fileID: 1894124794}

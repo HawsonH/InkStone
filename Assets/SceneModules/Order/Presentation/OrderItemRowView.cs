@@ -31,8 +31,8 @@ public sealed class OrderItemRowView : MonoBehaviour, IDisposable
         _nameText!.text = order.DisplayName;
         _descriptionText!.text = order.Description;
         _requirementText!.text =
-            $"Route: {order.Requirement.RequiredRouteDisplayName} | Minimum Score: {order.Requirement.MinimumScore}";
-        _rewardText!.text = $"Reward: {order.RewardCurrency} {order.RewardCurrencyDisplayName}";
+            $"品级：{order.Requirement.GradeDisplayName ?? "不限"} | 最低评分：{order.Requirement.MinimumTotalScore?.ToString() ?? "不限"}";
+        _rewardText!.text = $"报酬：{order.RewardCoins} 铜钱";
         _onSelected = onSelected ?? throw new ArgumentNullException(nameof(onSelected));
         _selectButton!.interactable = true;
         _selectButton.onClick.AddListener(NotifySelected);

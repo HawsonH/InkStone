@@ -4727,7 +4727,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 74ee27ee56e29424199d070577a10a04, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: InkStone.Design::InkStone.SceneModules.Design.DesignDraftBlackBoxController
+  m_EditorClassIdentifier: InkStone.Design::InkStone.SceneModules.Design.DesignSceneRoot
   gradeButtons:
   - {fileID: 1858107127}
   - {fileID: 1723761755}

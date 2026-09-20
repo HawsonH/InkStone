@@ -3,7 +3,7 @@
   "rootNamespace": "InkStone.SceneModules.Design.Tests",
   "references": [
     "InkStone.Global.Contracts",
-    "InkStone.Design.Contracts",
+    "InkStone.SceneModules.Contracts",
     "InkStone.Design"
   ],
   "includePlatforms": [

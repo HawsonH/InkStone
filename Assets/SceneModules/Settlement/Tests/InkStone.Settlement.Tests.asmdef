@@ -3,7 +3,7 @@
   "rootNamespace": "InkStone.SceneModules.Settlement.Tests",
   "references": [
     "InkStone.Global.Contracts",
-    "InkStone.Settlement.Contracts",
+    "InkStone.SceneModules.Contracts",
     "InkStone.Settlement",
     "InkStone.Bootstrap"
   ],

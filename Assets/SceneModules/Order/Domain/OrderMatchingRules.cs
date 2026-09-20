@@ -5,7 +5,7 @@ namespace InkStone.SceneModules.Order.Contracts
 
 public static class OrderMatchingRules
 {
-    public static bool IsMatch(OrderOfferSnapshot order, OrderFinishedInkstoneSnapshot inkstone)
+    public static bool IsMatch(OrderOfferSnapshot order, InkStone.SceneModules.Contracts.Common.FinishedInkstoneSnapshot inkstone)
     {
         if (order == null)
         {
@@ -17,11 +17,10 @@ public static class OrderMatchingRules
             throw new ArgumentNullException(nameof(inkstone));
         }
 
-        return string.Equals(
-                   order.Requirement.RequiredRouteId,
-                   inkstone.RouteId,
-                   StringComparison.Ordinal) &&
-               inkstone.TotalScore >= order.Requirement.MinimumScore;
+        var requirement = order.Requirement;
+        return (!requirement.MinimumTotalScore.HasValue || inkstone.TotalScore >= requirement.MinimumTotalScore.Value) &&
+               (!requirement.MaximumTotalScore.HasValue || inkstone.TotalScore <= requirement.MaximumTotalScore.Value) &&
+               (requirement.DesignId == null || string.Equals(requirement.DesignId, inkstone.DesignId, StringComparison.Ordinal));
     }
 }
 }

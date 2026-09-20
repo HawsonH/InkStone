@@ -18,7 +18,7 @@ public sealed class QuarryRules
         return currentStamina >= StaminaCost;
     }
 
-    public Stone CreateStone() =>
-        new(StoneShape.Rectangular, StoneMaterial.DuanStone, StoneGrade.Common);
+    public QuarriedStoneSnapshot CreateStone() =>
+        new("raw-stone.material.duan.rectangle", "shape.rectangle", "矩形", "material.duan", "端石", "grade.common", "普通石", 12);
 }
 }

@@ -4228,7 +4228,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 49a3ba6c82e4d9e4bbcabf04f87dbd78, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: InkStone.Order::InkStone.SceneModules.Order.OrderBoardBlackBoxController
+  m_EditorClassIdentifier: InkStone.Order::InkStone.SceneModules.Order.OrderSceneRoot
   specialCollectionOrderEnabled: 0
   demoCoinText: {fileID: 2097585190}
   acceptedHeaderText: {fileID: 114814788}

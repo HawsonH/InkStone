@@ -3,7 +3,7 @@
   "rootNamespace": "InkStone.SceneModules.Order.PlayModeTests",
   "references": [
     "InkStone.Bootstrap",
-    "InkStone.Order.Contracts",
+    "InkStone.SceneModules.Contracts",
     "InkStone.Order",
     "Unity.ugui"
   ],

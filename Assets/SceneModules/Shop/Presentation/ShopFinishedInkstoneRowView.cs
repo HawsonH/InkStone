@@ -19,19 +19,20 @@ public sealed class ShopFinishedInkstoneRowView : MonoBehaviour, IDisposable
     public Button SelectButton => _selectButton ??
         throw new InvalidOperationException("Shop finished inkstone row requires a Select button.");
 
-    public void Bind(ShopFinishedInkstoneSnapshot inkstone, Action onSelected)
+    public void Bind(ShopItemSnapshot item, Action onSelected)
     {
-        if (inkstone == null)
+        if (item == null)
         {
-            throw new ArgumentNullException(nameof(inkstone));
+            throw new ArgumentNullException(nameof(item));
         }
 
         RequireViewReferences();
         Dispose();
+        var inkstone = item.Inkstone;
         _nameText!.text = inkstone.DisplayName;
-        _routeText!.text = $"Route: {inkstone.RouteDisplayName}";
-        _totalScoreText!.text = $"Total Score: {inkstone.TotalScore}";
-        _salePriceText!.text = $"Sale Price: {inkstone.SalePrice} {inkstone.CurrencyDisplayName}";
+        _routeText!.text = $"设计：{inkstone.DesignDisplayName}";
+        _totalScoreText!.text = $"总评分：{inkstone.TotalScore}";
+        _salePriceText!.text = $"售价：{item.SalePrice} 铜钱";
         _onSelected = onSelected ?? throw new ArgumentNullException(nameof(onSelected));
         _selectButton!.interactable = true;
         _selectButton.onClick.AddListener(NotifySelected);

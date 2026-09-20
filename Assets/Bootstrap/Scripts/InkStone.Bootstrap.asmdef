@@ -4,16 +4,7 @@
   "references": [
     "InkStone.Global.Contracts",
     "InkStone.Global.Runtime",
-    "InkStone.Quarry.Contracts",
-    "InkStone.Design.Contracts",
-    "InkStone.Carving.Contracts",
-    "InkStone.PolishingWaxing.Contracts",
-    "InkStone.Settlement.Contracts",
-    "InkStone.Warehouse.Contracts",
-    "InkStone.Map.Contracts",
-    "InkStone.Home.Contracts",
-    "InkStone.Order.Contracts",
-    "InkStone.Shop.Contracts"
+    "InkStone.SceneModules.Contracts"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

@@ -1,8 +1,9 @@
 using System.Collections;
-using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
-using InkStone.Bootstrap;
+using System.Threading.Tasks;
+using InkStone.Global.Contracts.Navigation;
+using InkStone.Global.Runtime.Navigation;
+using InkStone.SceneModules.Home.Contracts;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -18,126 +19,81 @@ public sealed class HomeDemoFlowTests
     private const int TimeoutFrames = 600;
 
     [UnityTest]
-    public IEnumerator EnterMap_LoadsThroughNavigatorReturnsIntentAndUnloads()
-    {
-        yield return RunAction(
-            "EnterMapButton",
-            "Home selected action 'OpenMap'. A future GameSystem will map this action to a destination scene.");
-    }
+    public IEnumerator EnterMap_NavigatesThroughRealSceneRootAndReturnsResult() =>
+        RunAction("EnterMapButton", HomeAction.OpenMap);
 
     [UnityTest]
-    public IEnumerator OpenWarehouse_LoadsThroughNavigatorReturnsIntentAndUnloads()
-    {
-        yield return RunAction(
-            "OpenWarehouseButton",
-            "Home selected action 'OpenWarehouse'. A future GameSystem will map this action to a destination scene.");
-    }
+    public IEnumerator OpenWarehouse_NavigatesThroughRealSceneRootAndReturnsResult() =>
+        RunAction("OpenWarehouseButton", HomeAction.OpenWarehouse);
 
     [UnityTest]
-    public IEnumerator ExitGame_LoadsThroughNavigatorReturnsIntentAndUnloads()
+    public IEnumerator ExitGame_NavigatesThroughRealSceneRootAndReturnsResult() =>
+        RunAction("ExitGameButton", HomeAction.QuitRequested);
+
+    private static IEnumerator RunAction(
+        string buttonName,
+        HomeAction expectedAction)
     {
-        yield return RunAction(
-            "ExitGameButton",
-            "Home selected action 'QuitRequested'. A future GameSystem will decide whether to exit the application.");
+        var navigation = Navigate(new HomeRequest(12, 20, 88, 3));
+        yield return WaitForSceneRoot();
+
+        var scene = SceneManager.GetSceneByPath(HomePath);
+        Assert.That(Find<Text>(scene, "TitleText").text, Is.EqualTo("InkStone"));
+        Assert.That(Find<Text>(scene, "SubtitleText").text,
+            Is.EqualTo("体力：12/20　铜钱：88　待办订单：3"));
+        Find<Button>(scene, buttonName).onClick.Invoke();
+
+        yield return WaitForTask(navigation);
+        Assert.That(navigation.IsFaulted, Is.False, navigation.Exception?.ToString());
+        Assert.That(navigation.Result.Action, Is.EqualTo(expectedAction));
+        AssertSceneUnloaded();
     }
 
     [UnityTearDown]
     public IEnumerator TearDown()
     {
-        foreach (var bootstrapper in Object.FindObjectsByType<Bootstrapper>())
-        {
-            Object.Destroy(bootstrapper.gameObject);
-        }
-
-        yield return null;
-    }
-
-    private static IEnumerator RunAction(string buttonName, string expectedLog)
-    {
-        yield return LoadBootstrapAndWaitForHome();
         var scene = SceneManager.GetSceneByPath(HomePath);
-        Assert.That(Find<Text>(scene, "TitleText").text, Is.EqualTo("InkStone"));
-        Assert.That(Find<Text>(scene, "SubtitleText").text,
-            Is.EqualTo("从一块原石开始，完成属于你的端砚。"));
-        Assert.That(Find<Text>(scene, "InstructionsText").text,
-            Is.EqualTo("Choose what you want to do next."));
-        yield return ClickAndWaitForLogAndUnload(Find<Button>(scene, buttonName), expectedLog);
+        if (scene.IsValid() && scene.isLoaded) yield return SceneManager.UnloadSceneAsync(scene);
     }
 
-    private static IEnumerator LoadBootstrapAndWaitForHome()
+    private static Task<HomeResult> Navigate(HomeRequest request)
     {
-        StartIsolatedDemo<HomeDemoInstaller>();
+        var registrations = new SceneRegistrationRegistry();
+        registrations.Register(new SceneRegistration(HomeSceneId.Value, HomePath));
+        var logger = new UnitySceneModuleLogger();
+        var navigator = new SceneNavigator(registrations, new SceneManagerSceneLoader(),
+            new DefaultSceneModuleScopeFactory(logger), logger);
+        return navigator.NavigateAsync<HomeRequest, HomeResult>(HomeSceneId.Value, request);
+    }
+
+    private static IEnumerator WaitForSceneRoot()
+    {
         for (var frame = 0; frame < TimeoutFrames; frame++)
         {
             var scene = SceneManager.GetSceneByPath(HomePath);
             if (scene.IsValid() && scene.isLoaded)
             {
-                var roots = scene.GetRootGameObjects()
-                    .SelectMany(root => root.GetComponentsInChildren<HomeSceneRoot>(true)).ToArray();
                 var title = scene.GetRootGameObjects()
                     .SelectMany(root => root.GetComponentsInChildren<Text>(true))
                     .SingleOrDefault(text => text.gameObject.name == "TitleText");
-                if (roots.Length == 1 && title != null && title.text == "InkStone")
-                {
-                    yield break;
-                }
+                if (title != null && title.text == "InkStone") yield break;
             }
-
             yield return null;
         }
-
-        Assert.Fail("Home scene was not additively loaded by Navigator within the timeout.");
+        Assert.Fail("Home scene was not initialized through SceneNavigator within the timeout.");
     }
 
-    private static void StartIsolatedDemo<TInstaller>() where TInstaller : MonoBehaviour
+    private static IEnumerator WaitForTask(Task task)
     {
-        var host = new GameObject($"Isolated{typeof(TInstaller).Name}");
-        host.SetActive(false);
-        var installer = host.AddComponent<TInstaller>();
-        var bootstrapper = host.AddComponent<Bootstrapper>();
-        typeof(Bootstrapper).GetField("_installers", BindingFlags.Instance | BindingFlags.NonPublic)!
-            .SetValue(bootstrapper, new List<MonoBehaviour> { installer });
-        host.SetActive(true);
+        for (var frame = 0; frame < TimeoutFrames && !task.IsCompleted; frame++) yield return null;
+        Assert.That(task.IsCompleted, Is.True, "Navigation did not complete within the timeout.");
     }
 
-    private static IEnumerator ClickAndWaitForLogAndUnload(Button button, string expectedLog)
+    private static void AssertSceneUnloaded()
     {
-        var received = false;
-        void Capture(string condition, string stackTrace, LogType type)
-        {
-            if (type == LogType.Log && condition == expectedLog)
-            {
-                received = true;
-            }
-        }
-
-        Application.logMessageReceived += Capture;
-        try
-        {
-            button.onClick.Invoke();
-            for (var frame = 0; frame < TimeoutFrames && !received; frame++)
-            {
-                yield return null;
-            }
-        }
-        finally
-        {
-            Application.logMessageReceived -= Capture;
-        }
-
-        Assert.That(received, Is.True, expectedLog);
-        for (var frame = 0; frame < TimeoutFrames; frame++)
-        {
-            var scene = SceneManager.GetSceneByPath(HomePath);
-            if (!scene.IsValid() || !scene.isLoaded)
-            {
-                yield break;
-            }
-
-            yield return null;
-        }
-
-        Assert.Fail("Home scene was not unloaded by Navigator within the timeout.");
+        var scene = SceneManager.GetSceneByPath(HomePath);
+        Assert.That(!scene.IsValid() || !scene.isLoaded, Is.True,
+            "SceneNavigator must unload Home after receiving its result.");
     }
 
     private static T Find<T>(Scene scene, string name) where T : Component => scene.GetRootGameObjects()

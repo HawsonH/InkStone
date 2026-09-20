@@ -3,7 +3,7 @@
   "rootNamespace": "InkStone.SceneModules.Quarry",
   "references": [
     "InkStone.Global.Contracts",
-    "InkStone.Quarry.Contracts",
+    "InkStone.SceneModules.Contracts",
     "Unity.ugui"
   ],
   "includePlatforms": [],

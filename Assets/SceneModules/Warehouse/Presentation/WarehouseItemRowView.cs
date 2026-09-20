@@ -28,9 +28,9 @@ public sealed class WarehouseItemRowView : MonoBehaviour, IDisposable
         RequireViewReferences();
         Dispose();
         _nameText!.text = item.DisplayName;
-        _stateText!.text = $"State: {item.State}";
-        _scoreText!.gameObject.SetActive(item.Score.HasValue);
-        _scoreText.text = item.Score.HasValue ? $"Score: {item.Score.Value}" : string.Empty;
+        _stateText!.text = item.CurrentStep.HasValue ? $"工序：{item.CurrentStep.Value}" : "状态：可用";
+        _scoreText!.gameObject.SetActive(item.TotalScore.HasValue);
+        _scoreText.text = item.TotalScore.HasValue ? $"评分：{item.TotalScore.Value}" : string.Empty;
         _onSelected = onSelected ?? throw new ArgumentNullException(nameof(onSelected));
         _selectButton!.interactable = true;
         _selectButton.onClick.AddListener(NotifySelected);

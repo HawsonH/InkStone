@@ -20,7 +20,7 @@ public static class WarehouseSelectionRules
 
         foreach (var candidate in request.Items)
         {
-            if (ReferenceEquals(candidate, item))
+            if (string.Equals(candidate.ItemId, item.ItemId, StringComparison.Ordinal))
             {
                 return;
             }

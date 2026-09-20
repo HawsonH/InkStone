@@ -1356,7 +1356,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ccf6bbaae3024234989dc6abfcae034f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: InkStone.Carving::InkStone.SceneModules.Carving.CarvingTraceBlackBoxController
+  m_EditorClassIdentifier: InkStone.Carving::InkStone.SceneModules.Carving.CarvingSceneRoot
   stoneNameText: {fileID: 1477670423}
   stoneGradeText: {fileID: 1950261050}
   draftNameText: {fileID: 1317394975}

@@ -4934,7 +4934,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 36a2fcea4b40dac4ba676c05e7fcaa75, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: InkStone.PolishingWaxing::InkStone.SceneModules.PolishingWaxing.PolishingWaxingBlackBoxController
+  m_EditorClassIdentifier: InkStone.PolishingWaxing::InkStone.SceneModules.PolishingWaxing.PolishingWaxingSceneRoot
   completionRatio: 0.95
   coarseScoreTimes:
   - 4

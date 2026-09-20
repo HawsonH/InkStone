@@ -1324,7 +1324,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b4aac64d3ca12ab4fa709128116c66a8, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: InkStone.Settlement::InkStone.SceneModules.Settlement.SettlementBlackBoxController
+  m_EditorClassIdentifier: InkStone.Settlement::InkStone.SceneModules.Settlement.SettlementSceneRoot
   inkstoneNameText: {fileID: 780446476}
   qualityBadgeText: {fileID: 755202131}
   descriptionText: {fileID: 754537361}

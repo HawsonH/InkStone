@@ -1,6 +1,6 @@
 # Warehouse Scene Module
 
-`module.warehouse` is an atomic item-selection scene. It renders the item snapshots supplied by its caller and returns the selected snapshot or a cancellation result.
+`module.warehouse` 是物品选择场景模块。它渲染调用方提供的物品快照，返回所选项目或取消。
 
 ## Public contract
 
@@ -11,17 +11,12 @@
 - Output: `WarehouseResult.Selected(item)` or `WarehouseResult.Cancelled()`.
 - Scene id: `module.warehouse`.
 
-The snapshot deliberately does not reference `FinishedInkstone`, `Stone`, or any other module type. An upper-level GameSystem maps source objects into module-owned snapshots before navigation.
+快照刻意不引用 `FinishedInkstone`、`Stone` 或其他模块类型。`GameFlow` 在导航前把权威对象映射为模块快照。
 
 ## Explicit non-responsibilities
 
-This scene does not own inventory data, modify a collection, save data, open another scene, or choose the next gameplay step. Those responsibilities belong to upper-level systems and the global navigator.
+本场景不拥有库存数据、不修改集合、不保存数据、不打开其他场景也不选择下一步骤。这些职责属于 `GameFlow`、业务系统与全局导航器。
 
-## Editor setup
+## 接入约束
 
-Run these menus in order:
-
-1. `InkStone/Build Warehouse Scene`
-2. `InkStone/Configure Warehouse Demo Bootstrap`
-
-The first command creates the dynamic selection UI and appends the scene without removing existing Build Settings entries. The second preserves existing installers, removes duplicate Warehouse installers, and appends the unique `WarehouseDemoInstaller`. Both commands are safe to repeat.
+`WarehouseSceneRoot` 只能通过 `WarehouseResult` 返回玩家选择。`GameFlow` 重新查询项目及阶段后，决定继续设计、雕刻、打磨上蜡、结算或进入商店；模块不得自行导航或使用 Demo Bootstrap。

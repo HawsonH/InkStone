@@ -1,6 +1,6 @@
 # 场景 Request / Result 契约
 
-本程序集仅定义场景边界，不引用 UnityEngine，也不直接修改仓库、体力、货币或订单。
+`InkStone.SceneModules.Contracts` 是十个 SceneModule 唯一共享的场景边界程序集。它不引用 UnityEngine、具体 SceneModule 或 GameFlow 实现，也不直接修改仓库、体力、货币或订单。
 
 ## 统一规则
 
@@ -9,6 +9,7 @@
 - 场景返回的稳定 ID 必须由流程层重新查询并校验，不能直接视为业务提交成功。
 - `StoneId`、`ProductionId`、`InkstoneId` 等持久 ID 均由流程层生成。
 - HUD 不属于本契约范围。
+- 模块内不得重新创建 `InkStone.<Module>.Contracts` 私有程序集；新增或演进跨场景字段时，在此集中契约中完成，并同步由 `SceneModuleGameFlowGateway` 映射。
 
 ## 场景矩阵
 
