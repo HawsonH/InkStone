@@ -7,7 +7,7 @@ namespace InkStone.GameSystems.Order.Contracts
 /// <summary>一份可供玩家交付成品端砚的订单。</summary>
 public sealed class OrderData
 {
-    public OrderData(string orderId, FinishedInkstoneFilter filter, int price)
+    public OrderData(string orderId, FinishedInkstoneFilter filter, int price, string definitionId = null)
     {
         if (string.IsNullOrWhiteSpace(orderId))
         {
@@ -20,11 +20,14 @@ public sealed class OrderData
         }
 
         OrderId = orderId.Trim();
+        DefinitionId = string.IsNullOrWhiteSpace(definitionId) ? OrderId : definitionId.Trim();
         Filter = filter ?? throw new ArgumentNullException(nameof(filter));
         Price = price;
     }
 
     public string OrderId { get; }
+
+    public string DefinitionId { get; }
 
     public FinishedInkstoneFilter Filter { get; }
 

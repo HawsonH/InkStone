@@ -16,8 +16,8 @@ public static class ShopSceneAssetBuilder
 {
     public const string ScenePath = "Assets/SceneModules/Shop/Scenes/Shop.unity";
 
-    [MenuItem("InkStone/Build Shop Scene")]
-    public static void Build()
+    [MenuItem("InkStone/Build Shop Scene (Legacy)")]
+    public static void BuildLegacy()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(ScenePath)!);
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);

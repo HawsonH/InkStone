@@ -21,22 +21,38 @@ public sealed class ShopItemSnapshot
     }
 
     public FinishedInkstoneSnapshot Inkstone { get; }
-    public int SalePrice => Inkstone.TotalScore;
+    public int SalePrice => Inkstone.Value;
 }
 
 public sealed class ShopRequest : SceneRequest
 {
     private readonly IReadOnlyList<ShopItemSnapshot> _sellableInkstones;
 
-    public ShopRequest(IEnumerable<ShopItemSnapshot> sellableInkstones, int currentCoins)
+    public ShopRequest(
+        IEnumerable<ShopItemSnapshot> sellableInkstones,
+        int currentCoins,
+        int currentStamina = 0,
+        int maximumStamina = 1,
+        string feedbackMessage = null)
     {
         _sellableInkstones = ContractGuards.CopyNotNull(sellableInkstones, nameof(sellableInkstones));
         ContractGuards.EnsureNonNegative(currentCoins, nameof(currentCoins));
+        ContractGuards.EnsureNonNegative(currentStamina, nameof(currentStamina));
+        if (maximumStamina <= 0 || currentStamina > maximumStamina)
+        {
+            throw new System.ArgumentOutOfRangeException(nameof(maximumStamina));
+        }
         CurrentCoins = currentCoins;
+        CurrentStamina = currentStamina;
+        MaximumStamina = maximumStamina;
+        FeedbackMessage = ContractGuards.OptionalText(feedbackMessage);
     }
 
     public IReadOnlyList<ShopItemSnapshot> SellableInkstones => _sellableInkstones;
     public int CurrentCoins { get; }
+    public int CurrentStamina { get; }
+    public int MaximumStamina { get; }
+    public string FeedbackMessage { get; }
 }
 
 public enum ShopOutcome

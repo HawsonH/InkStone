@@ -31,7 +31,7 @@ public sealed class ShopFinishedInkstoneRowView : MonoBehaviour, IDisposable
         var inkstone = item.Inkstone;
         _nameText!.text = inkstone.DisplayName;
         _routeText!.text = $"设计：{inkstone.DesignDisplayName}";
-        _totalScoreText!.text = $"总评分：{inkstone.TotalScore}";
+        _totalScoreText!.text = $"品级：{inkstone.QualityDisplayName} · 总评分：{inkstone.TotalScore}";
         _salePriceText!.text = $"售价：{item.SalePrice} 铜钱";
         _onSelected = onSelected ?? throw new ArgumentNullException(nameof(onSelected));
         _selectButton!.interactable = true;

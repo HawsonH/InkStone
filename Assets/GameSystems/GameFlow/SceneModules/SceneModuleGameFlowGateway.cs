@@ -33,7 +33,8 @@ public sealed class SceneModuleGameFlowGateway : IGameFlowSceneGateway
     private readonly IWarehouseSystem _warehouse;
     private readonly IOrderSystem _orders;
     private readonly IGameFlowContentCatalog _content;
-    private readonly IInkstoneScoreCalculator _scores;
+    private readonly IOrderPoolService _orderPool;
+    private readonly IInkstoneSettlementCalculator _settlementCalculator;
 
     public SceneModuleGameFlowGateway(
         ISceneNavigator navigator,
@@ -42,19 +43,22 @@ public sealed class SceneModuleGameFlowGateway : IGameFlowSceneGateway
         IWarehouseSystem warehouse,
         IOrderSystem orders,
         IGameFlowContentCatalog content,
-        IInkstoneScoreCalculator scores = null)
+        IOrderPoolService orderPool = null,
+        IInkstoneSettlementCalculator settlementCalculator = null)
     {
         _navigator = navigator ?? throw new ArgumentNullException(nameof(navigator));
         _currency = currency ?? throw new ArgumentNullException(nameof(currency));
         _stamina = stamina ?? throw new ArgumentNullException(nameof(stamina));
         _warehouse = warehouse ?? throw new ArgumentNullException(nameof(warehouse));
         _orders = orders ?? throw new ArgumentNullException(nameof(orders));
+        _orderPool = orderPool;
         _content = content ?? throw new ArgumentNullException(nameof(content));
-        _scores = scores ?? new AdditiveInkstoneScoreCalculator();
+        _settlementCalculator = settlementCalculator ?? new InkstoneSettlementCalculator();
     }
 
     public async Task<HomeIntent> ShowHomeAsync(CancellationToken cancellationToken)
     {
+        _orderPool?.EnsureActiveOrders();
         var stamina = _stamina.CaptureSnapshot();
         var result = await _navigator.NavigateAsync<HomeRequest, HomeResult>(
             HomeSceneId.Value,
@@ -143,11 +147,8 @@ public sealed class SceneModuleGameFlowGateway : IGameFlowSceneGateway
         foreach (var stone in snapshot.Stones)
         {
             requestItems.Add(new WarehouseItemSnapshot(
-                stone.StoneId,
-                _content.GetStoneDisplayName(stone),
-                WarehouseItemKind.Stone,
-                null,
-                null));
+                stone.StoneId, _content.GetStoneDisplayName(stone), WarehouseItemKind.Stone,
+                null, null, ToStoneSnapshot(stone), null, null, null, null));
             selectionKinds[stone.StoneId] = WarehouseSelectionKind.Stone;
         }
 
@@ -155,38 +156,27 @@ public sealed class SceneModuleGameFlowGateway : IGameFlowSceneGateway
         {
             var kind = ToSelectionKind(inkstone.CurrentStage);
             requestItems.Add(new WarehouseItemSnapshot(
-                inkstone.ProductionId,
-                $"在制端砚 {inkstone.ProductionId}",
-                WarehouseItemKind.InProgressInkstone,
-                ToProductionStep(inkstone.CurrentStage),
-                null));
+                inkstone.ProductionId, _content.GetDesignDisplayName(inkstone.DesignId),
+                WarehouseItemKind.InProgressInkstone, ToProductionStep(inkstone.CurrentStage), null,
+                ToStoneSnapshot(inkstone.SourceStone), inkstone.DesignId,
+                _content.GetDesignDisplayName(inkstone.DesignId), null, null));
             selectionKinds[inkstone.ProductionId] = kind;
         }
 
         foreach (var inkstone in snapshot.FinishedInkstones)
         {
             requestItems.Add(new WarehouseItemSnapshot(
-                inkstone.InkstoneId,
-                $"成品端砚 {inkstone.InkstoneId}",
-                WarehouseItemKind.FinishedInkstone,
-                null,
-                inkstone.TotalScore));
+                inkstone.InkstoneId, _content.GetDesignDisplayName(inkstone.DesignId),
+                WarehouseItemKind.FinishedInkstone, null, inkstone.TotalScore,
+                ToStoneSnapshot(inkstone.SourceStone), inkstone.DesignId,
+                _content.GetDesignDisplayName(inkstone.DesignId), ToQualityDisplayName(inkstone.Quality), inkstone.Value));
             selectionKinds[inkstone.InkstoneId] = WarehouseSelectionKind.FinishedInkstone;
         }
 
         var result = await _navigator.NavigateAsync<WarehouseRequest, WarehouseResult>(
-            WarehouseSceneId.Value,
-            new WarehouseRequest(requestItems),
-            cancellationToken);
-        if (result.Outcome == WarehouseOutcome.Cancelled)
-        {
-            return WarehouseIntent.Cancelled();
-        }
-
-        if (result.Outcome != WarehouseOutcome.ItemSelected)
-        {
-            throw UnknownValue(result.Outcome);
-        }
+            WarehouseSceneId.Value, new WarehouseRequest(requestItems), cancellationToken);
+        if (result.Outcome == WarehouseOutcome.Cancelled) return WarehouseIntent.Cancelled();
+        if (result.Outcome != WarehouseOutcome.ItemSelected) throw UnknownValue(result.Outcome);
 
         if (!selectionKinds.TryGetValue(result.ItemId, out var selectionKind))
         {
@@ -201,7 +191,6 @@ public sealed class SceneModuleGameFlowGateway : IGameFlowSceneGateway
 
         return WarehouseIntent.ItemSelected(result.ItemId, selectionKind);
     }
-
     public async Task<DesignIntent> ShowDesignAsync(
         string stoneId,
         CancellationToken cancellationToken)
@@ -300,6 +289,7 @@ public sealed class SceneModuleGameFlowGateway : IGameFlowSceneGateway
         CancellationToken cancellationToken)
     {
         var inkstone = GetInProgress(productionId, ProductionStage.Settlement);
+        var quote = _settlementCalculator.Calculate(inkstone.SourceStone, inkstone.ProcessScores);
         var result = await _navigator.NavigateAsync<SettlementRequest, SettlementResult>(
             SettlementSceneId.Value,
             new SettlementRequest(
@@ -308,7 +298,9 @@ public sealed class SceneModuleGameFlowGateway : IGameFlowSceneGateway
                 inkstone.DesignId,
                 _content.GetDesignDisplayName(inkstone.DesignId),
                 ToScoreSnapshots(inkstone.ProcessScores),
-                _scores.CalculateTotal(inkstone.SourceStone, inkstone.ProcessScores)),
+                quote.TotalScore,
+                ToQualityDisplayName(quote.Quality),
+                quote.Value),
             cancellationToken);
         return result.Outcome switch
         {
@@ -320,14 +312,22 @@ public sealed class SceneModuleGameFlowGateway : IGameFlowSceneGateway
 
     public async Task<OrderIntent> ShowOrderAsync(CancellationToken cancellationToken)
     {
+        _orderPool?.EnsureActiveOrders();
         var offers = new List<OrderOfferSnapshot>();
         foreach (var order in _orders.CaptureSnapshot().Orders)
         {
             var filter = order.Filter;
+            var orderDisplayName = _content.GetOrderDisplayName(order.DefinitionId);
+            var orderDescription = _content.GetOrderDescription(order.DefinitionId);
+            if (_orderPool != null && _orderPool.TryGetDefinition(order.DefinitionId, out var definition))
+            {
+                orderDisplayName = definition.DisplayName;
+                orderDescription = definition.Description;
+            }
             offers.Add(new OrderOfferSnapshot(
                 order.OrderId,
-                _content.GetOrderDisplayName(order.OrderId),
-                _content.GetOrderDescription(order.OrderId),
+                orderDisplayName,
+                orderDescription,
                 new OrderRequirementSnapshot(
                     filter.ShapeId,
                     DisplayOrNull(filter.ShapeId, _content.GetShapeDisplayName),
@@ -348,9 +348,25 @@ public sealed class SceneModuleGameFlowGateway : IGameFlowSceneGateway
             finished.Add(ToFinishedSnapshot(inkstone));
         }
 
+
+        var completedRecords = new List<OrderCompletionRecordSnapshot>();
+        foreach (var record in _orders.CaptureSnapshot().CompletedRecords)
+        {
+            var displayName = _content.GetOrderDisplayName(record.DefinitionId);
+            if (_orderPool != null && _orderPool.TryGetDefinition(record.DefinitionId, out var definition))
+            {
+                displayName = definition.DisplayName;
+            }
+            completedRecords.Add(new OrderCompletionRecordSnapshot(
+                displayName, _content.GetDesignDisplayName(record.DesignId),
+                ToQualityDisplayName(record.Quality), record.TotalScore,
+                record.RewardCoins, record.CompletedAtUtc));
+        }
+
         var result = await _navigator.NavigateAsync<OrderRequest, OrderResult>(
             OrderSceneId.Value,
-            new OrderRequest(offers, finished),
+            new OrderRequest(offers, finished, _stamina.Current, _stamina.Maximum,
+                _currency.Coins, completedRecords),
             cancellationToken);
         return result.Outcome switch
         {
@@ -374,7 +390,7 @@ public sealed class SceneModuleGameFlowGateway : IGameFlowSceneGateway
 
         var result = await _navigator.NavigateAsync<ShopRequest, ShopResult>(
             ShopSceneId.Value,
-            new ShopRequest(items, _currency.Coins),
+            new ShopRequest(items, _currency.Coins, _stamina.Current, _stamina.Maximum),
             cancellationToken);
         return result.Outcome switch
         {
@@ -420,12 +436,14 @@ public sealed class SceneModuleGameFlowGateway : IGameFlowSceneGateway
     private FinishedInkstoneSnapshot ToFinishedSnapshot(FinishedInkstoneData inkstone) =>
         new FinishedInkstoneSnapshot(
             inkstone.InkstoneId,
-            $"成品端砚 {inkstone.InkstoneId}",
+             $"{_content.GetDesignDisplayName(inkstone.DesignId)} · {ToQualityDisplayName(inkstone.Quality)} · {inkstone.Value} 铜钱",
             ToStoneSnapshot(inkstone.SourceStone),
             inkstone.DesignId,
             _content.GetDesignDisplayName(inkstone.DesignId),
             ToScoreSnapshots(inkstone.ProcessScores),
-            inkstone.TotalScore);
+            inkstone.TotalScore,
+            ToQualityDisplayName(inkstone.Quality),
+            inkstone.Value);
 
     private static IReadOnlyList<ProcessScoreSnapshot> ToScoreSnapshots(
         IReadOnlyList<ProcessScore> scores)
@@ -452,6 +470,16 @@ public sealed class SceneModuleGameFlowGateway : IGameFlowSceneGateway
         _ => throw UnknownValue(stage)
     };
 
+    private static string ToQualityDisplayName(InkstoneQuality quality) => quality switch
+    {
+        InkstoneQuality.Defective => "残品",
+        InkstoneQuality.Ordinary => "凡品",
+        InkstoneQuality.Good => "良品",
+        InkstoneQuality.Superior => "上品",
+        InkstoneQuality.Treasure => "珍品",
+        InkstoneQuality.Masterpiece => "绝品",
+        _ => throw UnknownValue(quality)
+    };
     private static WarehouseSelectionKind ToSelectionKind(ProductionStage stage) => stage switch
     {
         ProductionStage.Design => WarehouseSelectionKind.Stone,

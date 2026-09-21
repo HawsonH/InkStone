@@ -20,6 +20,7 @@ internal sealed class FakeGameFlowSceneGateway : IGameFlowSceneGateway
     public Task<HomeIntent> ShowHomeAsync(CancellationToken cancellationToken) =>
         Next<HomeIntent>("Home", cancellationToken);
 
+
     public Task<MapIntent> ShowMapAsync(CancellationToken cancellationToken) =>
         Next<MapIntent>("Map", cancellationToken);
 

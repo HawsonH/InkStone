@@ -19,6 +19,8 @@ public interface IOrderSystem
 
     bool TryRemoveOrder(string orderId, out OrderData order);
 
+    bool TryCompleteOrder(string orderId, OrderCompletionRecord record, out OrderData order);
+
     /// <summary>按当前顺序返回给定成品满足的全部订单。</summary>
     IReadOnlyList<OrderData> FindMatchingOrders(FinishedInkstoneData inkstone);
 

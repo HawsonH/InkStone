@@ -109,21 +109,70 @@ public sealed class OrderOfferSnapshot
     public int RewardCoins { get; }
 }
 
+public sealed class OrderCompletionRecordSnapshot
+{
+    public OrderCompletionRecordSnapshot(
+        string orderDisplayName,
+        string inkstoneDisplayName,
+        string qualityDisplayName,
+        int totalScore,
+        int rewardCoins,
+        DateTimeOffset completedAtUtc)
+    {
+        OrderDisplayName = ContractGuards.RequireText(orderDisplayName, nameof(orderDisplayName));
+        InkstoneDisplayName = ContractGuards.RequireText(inkstoneDisplayName, nameof(inkstoneDisplayName));
+        QualityDisplayName = ContractGuards.RequireText(qualityDisplayName, nameof(qualityDisplayName));
+        ContractGuards.EnsureNonNegative(totalScore, nameof(totalScore));
+        if (rewardCoins <= 0) throw new ArgumentOutOfRangeException(nameof(rewardCoins));
+        TotalScore = totalScore;
+        RewardCoins = rewardCoins;
+        CompletedAtUtc = completedAtUtc.ToUniversalTime();
+    }
+
+    public string OrderDisplayName { get; }
+    public string InkstoneDisplayName { get; }
+    public string QualityDisplayName { get; }
+    public int TotalScore { get; }
+    public int RewardCoins { get; }
+    public DateTimeOffset CompletedAtUtc { get; }
+}
+
 public sealed class OrderRequest : SceneRequest
 {
     private readonly IReadOnlyList<OrderOfferSnapshot> _orders;
     private readonly IReadOnlyList<FinishedInkstoneSnapshot> _finishedInkstones;
+    private readonly IReadOnlyList<OrderCompletionRecordSnapshot> _completedRecords;
 
     public OrderRequest(
         IEnumerable<OrderOfferSnapshot> orders,
-        IEnumerable<FinishedInkstoneSnapshot> finishedInkstones)
+        IEnumerable<FinishedInkstoneSnapshot> finishedInkstones,
+        int currentStamina = 0,
+        int maximumStamina = 1,
+        int currentCoins = 0,
+        IEnumerable<OrderCompletionRecordSnapshot> completedRecords = null,
+        string feedbackMessage = null)
     {
         _orders = ContractGuards.CopyNotNull(orders, nameof(orders));
         _finishedInkstones = ContractGuards.CopyNotNull(finishedInkstones, nameof(finishedInkstones));
+        ContractGuards.EnsureNonNegative(currentStamina, nameof(currentStamina));
+        if (maximumStamina <= 0 || currentStamina > maximumStamina) throw new ArgumentOutOfRangeException(nameof(maximumStamina));
+        ContractGuards.EnsureNonNegative(currentCoins, nameof(currentCoins));
+        _completedRecords = ContractGuards.CopyNotNull(
+            completedRecords ?? Array.Empty<OrderCompletionRecordSnapshot>(),
+            nameof(completedRecords));
+        CurrentStamina = currentStamina;
+        MaximumStamina = maximumStamina;
+        CurrentCoins = currentCoins;
+        FeedbackMessage = ContractGuards.OptionalText(feedbackMessage);
     }
 
     public IReadOnlyList<OrderOfferSnapshot> Orders => _orders;
     public IReadOnlyList<FinishedInkstoneSnapshot> FinishedInkstones => _finishedInkstones;
+    public int CurrentStamina { get; }
+    public int MaximumStamina { get; }
+    public int CurrentCoins { get; }
+    public IReadOnlyList<OrderCompletionRecordSnapshot> CompletedRecords => _completedRecords;
+    public string FeedbackMessage { get; }
 }
 
 public enum OrderOutcome

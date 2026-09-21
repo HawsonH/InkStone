@@ -1,591 +1,313 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using InkStone.GameContent.Art;
 using InkStone.Global.Contracts.Navigation;
+using InkStone.SceneModules.Contracts.Common;
 using InkStone.SceneModules.Warehouse.Contracts;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace InkStone.SceneModules.Warehouse
 {
-    /// <summary>仓库场景根节点；选中的物品只作为 Result 交还给 GameFlow。</summary>
-    public sealed class WarehouseSceneRoot : MonoBehaviour, ISceneModule<WarehouseRequest, WarehouseResult>
+/// <summary>仓库仅呈现请求快照并返回用户选择；库存和路由由 GameFlow 处理。</summary>
+public sealed class WarehouseSceneRoot : MonoBehaviour, ISceneModule<WarehouseRequest, WarehouseResult>
+{
+    private const int ColumnCount = 3;
+    private const int MinimumSlots = 12;
+    [SerializeField] private Sprite backgroundSprite;
+    [SerializeField] private Sprite panelSprite;
+    [SerializeField] private Sprite slotSprite;
+    [SerializeField] private Sprite openIconSprite;
+    [SerializeField] private ArtSpriteCatalog artCatalog;
+
+    private readonly TaskCompletionSource<WarehouseResult> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly List<WarehouseItemSnapshot> visibleItems = new();
+    private SceneModuleContext context;
+    private WarehouseRequest request;
+    private CancellationTokenRegistration cancellationRegistration;
+    private Font chineseFont;
+    private WarehouseItemKind category = WarehouseItemKind.Stone;
+    private WarehouseItemSnapshot selectedItem;
+    private ScrollRect scrollRect;
+    private Button[] categoryButtons;
+    private Text[] categoryLabels;
+    private Text selectedSummary;
+    private Button openButton;
+    private bool completed;
+
+    public SceneId Id => WarehouseSceneId.Value;
+    public Task<WarehouseResult> Completion => completion.Task;
+
+    public void Initialize(SceneModuleContext sceneContext)
     {
-        private enum ItemType { RawStone, InProgressInkstone, FinishedInkstone }
-        private enum StoneGrade { Ordinary, Fine, Superior, Rare, Supreme }
-        private enum ProcessState { RawStone, DraftSelected, Carving, PolishingAndWaxing, Finished }
-        private enum PrimaryCategory { All, ByGrade, ByProcess, FinishedGoods }
+        context = sceneContext ?? throw new ArgumentNullException(nameof(sceneContext));
+        if (context.SceneId != Id) throw new ArgumentException("Warehouse scene id does not match its navigation context.", nameof(sceneContext));
+    }
 
-        [Serializable]
-        private sealed class WarehouseItemData
+    public void Initialize(SceneModuleContext sceneContext, WarehouseRequest sceneRequest)
+    {
+        if (!ReferenceEquals(context, sceneContext)) throw new InvalidOperationException("Initialize(context) must run before request initialization.");
+        request = sceneRequest ?? throw new ArgumentNullException(nameof(sceneRequest));
+    }
+
+    void ISceneModule.Start()
+    {
+        if (context == null || request == null) throw new InvalidOperationException("Warehouse must receive a request before it starts.");
+        BuildPage();
+        cancellationRegistration = context.CancellationToken.Register(Cancel);
+    }
+
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape) && !completed) Cancel();
+    }
+
+    private void BuildPage()
+    {
+        chineseFont = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei", "Noto Sans CJK SC", "PingFang SC" }, 28)
+            ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        var canvas = CreateCanvas();
+        var safeArea = new GameObject("SafeArea", typeof(RectTransform), typeof(WarehouseSafeArea));
+        safeArea.transform.SetParent(canvas.transform, false);
+        Stretch(safeArea.GetComponent<RectTransform>());
+
+        var background = CreateImage(canvas.transform, "WarehouseBackground", backgroundSprite, new Color(.22f, .15f, .09f, 1));
+        Stretch(background.rectTransform);
+        background.preserveAspect = false;
+        var dimmer = CreateImage(canvas.transform, "BackgroundDimmer", null, new Color(.08f, .05f, .025f, .34f));
+        Stretch(dimmer.rectTransform);
+
+        CreateText(safeArea.transform, "Title", "仓库", new Vector2(0, 800), new Vector2(470, 76), 48, FontStyle.Bold);
+        var panel = CreatePanel(safeArea.transform, "WarehousePanel", new Vector2(0, -25), new Vector2(960, 1580), new Color(1, 1, 1, .96f), panelSprite);
+        CreateCategoryTabs(panel.transform);
+        CreateInventoryGrid(panel.transform);
+        CreateFooter(panel.transform);
+        SelectInitialCategory();
+    }
+
+    private Canvas CreateCanvas()
+    {
+        var owner = new GameObject("WarehouseCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        var canvas = owner.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 30;
+        var scaler = owner.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1080, 1920);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+        scaler.matchWidthOrHeight = .65f;
+        return canvas;
+    }
+
+    private void CreateCategoryTabs(Transform parent)
+    {
+        categoryButtons = new Button[3];
+        categoryLabels = new Text[3];
+        var kinds = new[] { WarehouseItemKind.Stone, WarehouseItemKind.InProgressInkstone, WarehouseItemKind.FinishedInkstone };
+        for (var index = 0; index < kinds.Length; index++)
         {
-            public string ItemId;
-            public string DisplayName;
-            public ItemType ItemType;
-            public StoneGrade StoneGrade;
-            public float StoneScore;
-            public string StoneColor;
-            public string MineDisplayName;
-            public string Description;
-            public ProcessState ProcessState;
-            public string DesignDraftName;
-            public bool IsFinished;
-            public bool IsAppraised;
-            public string FinishedVisualId;
-            public float CarveRawScore;
-            public float GrindRawScore;
-            public float WaxRawScore;
-            public float CraftRawScore;
-            public float CraftContribution;
-            public float FinalScore;
-            public int DisplayedFinalScore;
-            public string Quality;
-            public int QualityBasePrice;
-            public float ValueMultiplier;
-            public int FinalNormalPrice;
-        }
-
-        [Header("一级与二级分类")]
-        [SerializeField] private Button[] primaryButtons;
-        [SerializeField] private Button[] gradeButtons;
-        [SerializeField] private Button[] processButtons;
-        [SerializeField] private GameObject gradeFilterBar;
-        [SerializeField] private GameObject processFilterBar;
-        [SerializeField] private Text currentCategoryText;
-
-        [Header("卡片网格")]
-        [SerializeField] private ScrollRect itemScrollRect;
-        [SerializeField] private GameObject[] cardObjects;
-        [SerializeField] private Button[] cardButtons;
-        [SerializeField] private Image[] cardBackgrounds;
-        [SerializeField] private Image[] cardVisuals;
-        [SerializeField] private Text[] cardNameTexts;
-        [SerializeField] private Text[] cardGradeTexts;
-        [SerializeField] private Text[] cardStateTexts;
-        [SerializeField] private Text[] cardFinishedTexts;
-        [SerializeField] private Text emptyCategoryText;
-
-        [Header("主页面操作")]
-        [SerializeField] private Button returnButton;
-
-        [Header("详情弹窗")]
-        [SerializeField] private CanvasGroup detailWindow;
-        [SerializeField] private ScrollRect detailScrollRect;
-        [SerializeField] private Button detailCloseButton;
-        [SerializeField] private Image detailVisual;
-        [SerializeField] private Text detailTitleText;
-        [SerializeField] private Text detailCommonText;
-        [SerializeField] private GameObject finishedDetailsSection;
-        [SerializeField] private Text finishedDetailsText;
-        [SerializeField] private Button productionButton;
-        [SerializeField] private Text productionButtonText;
-
-        [Header("黑盒提示")]
-        [SerializeField] private CanvasGroup feedbackWindow;
-        [SerializeField] private Text feedbackText;
-        [SerializeField] private Button feedbackCloseButton;
-
-        private readonly List<WarehouseItemData> items = new List<WarehouseItemData>();
-        private readonly List<WarehouseItemData> visibleItems = new List<WarehouseItemData>();
-        private PrimaryCategory category = PrimaryCategory.All;
-        private StoneGrade selectedGrade = StoneGrade.Ordinary;
-        private ProcessState selectedProcess = ProcessState.RawStone;
-        private WarehouseItemData selectedItem;
-        private Font runtimeChineseFont;
-        private readonly TaskCompletionSource<WarehouseResult> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        private SceneModuleContext context;
-        private WarehouseRequest request;
-        private CancellationTokenRegistration cancellationRegistration;
-        private bool initialized;
-        private bool started;
-        private bool disposed;
-
-        public SceneId Id => WarehouseSceneId.Value;
-        public Task<WarehouseResult> Completion => completion.Task;
-
-        private static readonly Color SelectedTab = new Color(.70f, .22f, .14f, 1f);
-        private static readonly Color NormalTab = new Color(.16f, .25f, .23f, 1f);
-        private static readonly Color SelectedFilter = new Color(.65f, .52f, .27f, 1f);
-        private static readonly Color NormalFilter = new Color(.22f, .31f, .29f, 1f);
-
-        private void Awake()
-        {
-            ReplaceFontsForChineseText();
-            CreateDemoItems();
-            RegisterListeners();
-            SetWindowImmediate(detailWindow, false);
-            SetWindowImmediate(feedbackWindow, false);
-            SelectPrimaryCategory(PrimaryCategory.All);
-        }
-
-        public void Initialize(SceneModuleContext sceneContext)
-        {
-            ThrowIfDisposed();
-            context = sceneContext ?? throw new ArgumentNullException(nameof(sceneContext));
-            if (context.SceneId != Id) throw new ArgumentException("Warehouse scene id does not match its navigation context.", nameof(sceneContext));
-        }
-
-        public void Initialize(SceneModuleContext sceneContext, WarehouseRequest warehouseRequest)
-        {
-            ThrowIfDisposed();
-            if (!ReferenceEquals(context, sceneContext)) throw new InvalidOperationException("Initialize(context) must run before request initialization.");
-            request = warehouseRequest ?? throw new ArgumentNullException(nameof(warehouseRequest));
-            initialized = true;
-        }
-
-        void ISceneModule.Start()
-        {
-            ThrowIfDisposed();
-            if (!initialized || context == null || request == null) throw new InvalidOperationException("The warehouse scene must be initialized before Start().");
-            if (started) throw new InvalidOperationException("The warehouse scene can only be started once.");
-            started = true;
-            cancellationRegistration = context.CancellationToken.Register(Dispose);
-        }
-
-        private void CreateDemoItems()
-        {
-            items.Add(new WarehouseItemData
-            {
-                ItemId = "finished-cloud-dragon-001", DisplayName = "云龙淌池砚", ItemType = ItemType.FinishedInkstone,
-                StoneGrade = StoneGrade.Rare, StoneScore = 18f, StoneColor = "紫青色", MineDisplayName = "端溪 · 坑仔岩",
-                Description = "砚堂开阔，云龙纹饰清晰，石色沉静，发墨细腻。", ProcessState = ProcessState.Finished,
-                DesignDraftName = "云龙淌池式", IsFinished = true, IsAppraised = true, FinishedVisualId = "cloud-dragon-finished",
-                CarveRawScore = 38f, GrindRawScore = 33f, WaxRawScore = 23f, CraftRawScore = 94f,
-                CraftContribution = 75.2f, FinalScore = 93.2f, DisplayedFinalScore = 93, Quality = "珍品",
-                QualityBasePrice = 850, ValueMultiplier = 1.70f, FinalNormalPrice = 1445
-            });
-            items.Add(new WarehouseItemData
-            {
-                ItemId = "finished-classic-001", DisplayName = "经典矩形端砚", ItemType = ItemType.FinishedInkstone,
-                StoneGrade = StoneGrade.Superior, StoneScore = 16f, StoneColor = "青紫色", MineDisplayName = "端溪 · 老坑",
-                Description = "砚面平整，边饰清晰，墨池温润。", ProcessState = ProcessState.Finished,
-                DesignDraftName = "经典矩形式", IsFinished = true, IsAppraised = true, FinishedVisualId = "classic-rectangle-finished",
-                CarveRawScore = 36f, GrindRawScore = 31f, WaxRawScore = 22f, CraftRawScore = 89f,
-                CraftContribution = 71.2f, FinalScore = 87.2f, DisplayedFinalScore = 87, Quality = "上品",
-                QualityBasePrice = 560, ValueMultiplier = 1.35f, FinalNormalPrice = 756
-            });
-            items.Add(new WarehouseItemData
-            {
-                ItemId = "wip-jade-tablet-001", DisplayName = "翡翠平板砚坯", ItemType = ItemType.InProgressInkstone,
-                StoneGrade = StoneGrade.Supreme, StoneScore = 20f, StoneColor = "翠绿色", MineDisplayName = "端溪 · 水岩",
-                Description = "石质极细，主体雕刻已经完成，正在进行砚面打磨与上蜡。", ProcessState = ProcessState.PolishingAndWaxing,
-                DesignDraftName = "平板砚式", IsFinished = false, IsAppraised = false, FinishedVisualId = "jade-tablet-wip", ValueMultiplier = 2.20f
-            });
-            items.Add(new WarehouseItemData
-            {
-                ItemId = "wip-gold-cloud-001", DisplayName = "金线云纹砚坯", ItemType = ItemType.InProgressInkstone,
-                StoneGrade = StoneGrade.Rare, StoneScore = 18f, StoneColor = "紫褐色带金线", MineDisplayName = "端溪 · 麻子坑",
-                Description = "天然金线纹理沿砚侧展开，云纹轮廓正在雕刻。", ProcessState = ProcessState.Carving,
-                DesignDraftName = "金线云纹式", IsFinished = false, IsAppraised = false, FinishedVisualId = "gold-cloud-wip", ValueMultiplier = 1.70f
-            });
-            items.Add(new WarehouseItemData
-            {
-                ItemId = "wip-blue-flower-001", DisplayName = "青花方池砚坯", ItemType = ItemType.InProgressInkstone,
-                StoneGrade = StoneGrade.Superior, StoneScore = 16f, StoneColor = "青灰色带青花", MineDisplayName = "端溪 · 宋坑",
-                Description = "青花纹理集中在砚首，已经选定方池设计稿，尚未开始雕刻。", ProcessState = ProcessState.DraftSelected,
-                DesignDraftName = "青花方池式", IsFinished = false, IsAppraised = false, FinishedVisualId = "blue-flower-draft", ValueMultiplier = 1.35f
-            });
-            items.Add(new WarehouseItemData
-            {
-                ItemId = "stone-purple-cloud-001", DisplayName = "紫云坑原石", ItemType = ItemType.RawStone,
-                StoneGrade = StoneGrade.Fine, StoneScore = 14f, StoneColor = "紫灰色", MineDisplayName = "端溪 · 宣德岩",
-                Description = "石皮完整，局部可见柔和紫晕，适合中型砚式。", ProcessState = ProcessState.RawStone,
-                DesignDraftName = "尚未选择", IsFinished = false, IsAppraised = false, FinishedVisualId = "purple-cloud-raw", ValueMultiplier = 1.15f
-            });
-            items.Add(new WarehouseItemData
-            {
-                ItemId = "stone-grey-stream-001", DisplayName = "青灰溪石", ItemType = ItemType.RawStone,
-                StoneGrade = StoneGrade.Ordinary, StoneScore = 12f, StoneColor = "青灰色", MineDisplayName = "端溪 · 溪涧料场",
-                Description = "常见端溪石料，形制规整，可用于练习基础设计与雕刻。", ProcessState = ProcessState.RawStone,
-                DesignDraftName = "尚未选择", IsFinished = false, IsAppraised = false, FinishedVisualId = "grey-stream-raw", ValueMultiplier = 1.00f
-            });
-
-            AddCurrentProductionItem();
-        }
-
-        private void AddCurrentProductionItem()
-        {
-            // 正式仓库内容由 Gateway 的 WarehouseRequest 提供，禁止读取静态 Session。
-        }
-
-        private void RegisterListeners()
-        {
-            for (var i = 0; i < primaryButtons.Length; i++)
-            {
-                var index = i;
-                primaryButtons[i].onClick.AddListener(() => SelectPrimaryCategory((PrimaryCategory)index));
-            }
-            for (var i = 0; i < gradeButtons.Length; i++)
-            {
-                var index = i;
-                gradeButtons[i].onClick.AddListener(() => SelectGrade((StoneGrade)index));
-            }
-            for (var i = 0; i < processButtons.Length; i++)
-            {
-                var index = i;
-                processButtons[i].onClick.AddListener(() => SelectProcess((ProcessState)index));
-            }
-            for (var i = 0; i < cardButtons.Length; i++)
-            {
-                var index = i;
-                cardButtons[i].onClick.AddListener(() => OpenCardAt(index));
-            }
-            detailCloseButton.onClick.AddListener(CloseDetail);
-            productionButton.onClick.AddListener(ContinueProduction);
-            feedbackCloseButton.onClick.AddListener(CloseFeedback);
-            returnButton.onClick.AddListener(ShowReturnFeedback);
-        }
-
-        private void SelectPrimaryCategory(PrimaryCategory value)
-        {
-            category = value;
-            gradeFilterBar.SetActive(value == PrimaryCategory.ByGrade);
-            processFilterBar.SetActive(value == PrimaryCategory.ByProcess);
-            RefreshSelectionColors();
-            RefreshCards(true);
-        }
-
-        private void SelectGrade(StoneGrade value)
-        {
-            selectedGrade = value;
-            RefreshSelectionColors();
-            RefreshCards(true);
-        }
-
-        private void SelectProcess(ProcessState value)
-        {
-            selectedProcess = value;
-            RefreshSelectionColors();
-            RefreshCards(true);
-        }
-
-        private void RefreshCards(bool resetScroll)
-        {
-            visibleItems.Clear();
-            foreach (var item in items)
-            {
-                if (MatchesCurrentFilter(item)) visibleItems.Add(item);
-            }
-
-            for (var i = 0; i < cardObjects.Length; i++)
-            {
-                var visible = i < visibleItems.Count;
-                cardObjects[i].SetActive(visible);
-                if (visible) BindCard(i, visibleItems[i]);
-            }
-            emptyCategoryText.gameObject.SetActive(visibleItems.Count == 0);
-            currentCategoryText.text = $"{GetCurrentCategoryName()} · {visibleItems.Count} 件";
-            if (resetScroll)
-            {
-                Canvas.ForceUpdateCanvases();
-                itemScrollRect.verticalNormalizedPosition = 1f;
-            }
-        }
-
-        private bool MatchesCurrentFilter(WarehouseItemData item)
-        {
-            switch (category)
-            {
-                case PrimaryCategory.All: return true;
-                case PrimaryCategory.ByGrade: return item.StoneGrade == selectedGrade;
-                case PrimaryCategory.ByProcess: return item.ProcessState == selectedProcess;
-                case PrimaryCategory.FinishedGoods: return item.IsFinished && item.IsAppraised;
-                default: throw new ArgumentOutOfRangeException();
-            }
-        }
-
-        private void BindCard(int index, WarehouseItemData item)
-        {
-            cardNameTexts[index].text = item.DisplayName;
-            cardGradeTexts[index].text = GetGradeName(item.StoneGrade);
-            cardStateTexts[index].text = GetProcessName(item.ProcessState);
-            cardVisuals[index].color = GetStoneColor(item.StoneGrade);
-            cardBackgrounds[index].color = item.IsFinished ? new Color(.19f, .28f, .25f, 1f) : new Color(.12f, .19f, .18f, 1f);
-            cardFinishedTexts[index].gameObject.SetActive(item.IsFinished);
-            cardFinishedTexts[index].text = item.IsFinished
-                ? category == PrimaryCategory.FinishedGoods
-                    ? $"{item.Quality} · {item.DisplayedFinalScore} 分\n估价 {item.FinalNormalPrice} 铜钱"
-                    : $"{item.Quality} · 最终分 {item.DisplayedFinalScore}"
-                : string.Empty;
-        }
-
-        private void OpenCardAt(int index)
-        {
-            if (index < 0 || index >= visibleItems.Count) return;
-            selectedItem = visibleItems[index];
-            detailTitleText.text = selectedItem.DisplayName;
-            detailVisual.color = GetStoneColor(selectedItem.StoneGrade);
-            detailCommonText.text =
-                $"品级：{GetGradeName(selectedItem.StoneGrade)}\n" +
-                $"石质分：{selectedItem.StoneScore:0.#} / 20\n" +
-                $"石头颜色：{selectedItem.StoneColor}\n" +
-                $"出处矿坑：{selectedItem.MineDisplayName}\n" +
-                $"当前工序：{GetProcessName(selectedItem.ProcessState)}\n" +
-                $"设计稿名称：{selectedItem.DesignDraftName}\n\n" +
-                $"信息介绍：{selectedItem.Description}";
-
-            finishedDetailsSection.SetActive(selectedItem.IsFinished);
-            productionButton.gameObject.SetActive(!selectedItem.IsFinished);
-            if (selectedItem.IsFinished)
-            {
-                finishedDetailsText.text =
-                    $"雕刻原始分：{selectedItem.CarveRawScore:0.#} / 40\n" +
-                    $"打磨原始分：{selectedItem.GrindRawScore:0.#} / 35\n" +
-                    $"上蜡原始分：{selectedItem.WaxRawScore:0.#} / 25\n" +
-                    $"工艺原始分：{selectedItem.CraftRawScore:0.#} / 100\n" +
-                    $"工艺贡献：{selectedItem.CraftContribution:0.#} / 80\n" +
-                    $"石质分：{selectedItem.StoneScore:0.#} / 20\n" +
-                    $"最终总评分：{selectedItem.DisplayedFinalScore} / 100（结算值 {selectedItem.FinalScore:0.#}）\n" +
-                    $"成品品质：{selectedItem.Quality}\n" +
-                    $"普通出售估价：{selectedItem.FinalNormalPrice} 铜钱";
-            }
-            else
-            {
-                productionButtonText.text = GetProductionButtonLabel(selectedItem.ProcessState);
-            }
-
-            detailScrollRect.verticalNormalizedPosition = 1f;
-            SetWindowImmediate(detailWindow, true);
-            detailWindow.transform.SetAsLastSibling();
-        }
-
-        private void CloseDetail()
-        {
-            SetWindowImmediate(detailWindow, false);
-            selectedItem = null;
-        }
-
-        private void ContinueProduction()
-        {
-            if (selectedItem == null || selectedItem.IsFinished) return;
-            CloseDetail();
-            completion.TrySetResult(WarehouseResult.ItemSelected(selectedItem.ItemId, ToResultKind(selectedItem.ItemType)));
-        }
-
-        private void ShowReturnFeedback()
-        {
-            if (started)
-            {
-                completion.TrySetResult(WarehouseResult.Cancelled());
-                return;
-            }
-
-            completion.TrySetResult(WarehouseResult.Cancelled());
-        }
-
-        private void OpenFeedback()
-        {
-            SetWindowImmediate(feedbackWindow, true);
-            feedbackWindow.transform.SetAsLastSibling();
-        }
-
-        private void CloseFeedback()
-        {
-            SetWindowImmediate(feedbackWindow, false);
-        }
-
-        private void RefreshSelectionColors()
-        {
-            for (var i = 0; i < primaryButtons.Length; i++) primaryButtons[i].targetGraphic.color = i == (int)category ? SelectedTab : NormalTab;
-            for (var i = 0; i < gradeButtons.Length; i++) gradeButtons[i].targetGraphic.color = i == (int)selectedGrade ? SelectedFilter : NormalFilter;
-            for (var i = 0; i < processButtons.Length; i++) processButtons[i].targetGraphic.color = i == (int)selectedProcess ? SelectedFilter : NormalFilter;
-        }
-
-        private string GetCurrentCategoryName()
-        {
-            switch (category)
-            {
-                case PrimaryCategory.All: return "全部";
-                case PrimaryCategory.ByGrade: return $"按品级 · {GetGradeName(selectedGrade)}";
-                case PrimaryCategory.ByProcess: return $"按工序 · {GetProcessName(selectedProcess)}";
-                case PrimaryCategory.FinishedGoods: return "成品商品";
-                default: throw new ArgumentOutOfRangeException();
-            }
-        }
-
-        private static string GetGradeName(StoneGrade grade)
-        {
-            switch (grade)
-            {
-                case StoneGrade.Ordinary: return "普通石";
-                case StoneGrade.Fine: return "良质石";
-                case StoneGrade.Superior: return "上质石";
-                case StoneGrade.Rare: return "珍稀石";
-                case StoneGrade.Supreme: return "极品石";
-                default: throw new ArgumentOutOfRangeException(nameof(grade), grade, null);
-            }
-        }
-
-        private static string GetProcessName(ProcessState state)
-        {
-            switch (state)
-            {
-                case ProcessState.RawStone: return "原石";
-                case ProcessState.DraftSelected: return "已选设计稿";
-                case ProcessState.Carving: return "雕刻中";
-                case ProcessState.PolishingAndWaxing: return "打磨与上蜡中";
-                case ProcessState.Finished: return "已完成";
-                default: throw new ArgumentOutOfRangeException(nameof(state), state, null);
-            }
-        }
-
-        private static string GetProductionButtonLabel(ProcessState state)
-        {
-            switch (state)
-            {
-                case ProcessState.RawStone: return "开始设计";
-                case ProcessState.DraftSelected: return "开始雕刻";
-                case ProcessState.Carving: return "继续雕刻";
-                case ProcessState.PolishingAndWaxing: return "继续打磨与上蜡";
-                default: return string.Empty;
-            }
-        }
-
-        private static string GetTargetProcessName(ProcessState state)
-        {
-            switch (state)
-            {
-                case ProcessState.RawStone: return "设计工序";
-                case ProcessState.DraftSelected:
-                case ProcessState.Carving: return "雕刻工序";
-                case ProcessState.PolishingAndWaxing: return "打磨与上蜡工序";
-                default: return "对应工序";
-            }
-        }
-
-        private static Color GetStoneColor(StoneGrade grade)
-        {
-            switch (grade)
-            {
-                case StoneGrade.Ordinary: return new Color(.34f, .43f, .42f, 1f);
-                case StoneGrade.Fine: return new Color(.40f, .35f, .49f, 1f);
-                case StoneGrade.Superior: return new Color(.24f, .42f, .43f, 1f);
-                case StoneGrade.Rare: return new Color(.35f, .25f, .45f, 1f);
-                case StoneGrade.Supreme: return new Color(.20f, .50f, .39f, 1f);
-                default: return Color.gray;
-            }
-        }
-
-        private static void SetWindowImmediate(CanvasGroup group, bool visible)
-        {
-            group.alpha = visible ? 1f : 0f;
-            group.interactable = visible;
-            group.blocksRaycasts = visible;
-            group.gameObject.SetActive(visible);
-        }
-
-        private void ReplaceFontsForChineseText()
-        {
-            runtimeChineseFont = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei", "SimHei", "Arial Unicode MS" }, 30);
-            if (runtimeChineseFont == null) return;
-            foreach (var text in GetComponentsInChildren<Text>(true)) text.font = runtimeChineseFont;
-        }
-
-        private void OnDestroy()
-        {
-            Dispose();
-            if (runtimeChineseFont != null) Destroy(runtimeChineseFont);
-        }
-
-        private static string GetTargetScene(ProcessState state)
-        {
-            switch (state)
-            {
-                case ProcessState.RawStone:
-                    return "Assets/SceneModules/Design/Scenes/Design.unity";
-                case ProcessState.DraftSelected:
-                case ProcessState.Carving:
-                    return "Assets/SceneModules/Carving/Scenes/Carving.unity";
-                case ProcessState.PolishingAndWaxing:
-                    return "Assets/SceneModules/PolishingWaxing/Scenes/PolishingWaxing.unity";
-                default:
-                    return null;
-            }
-        }
-
-        private static WarehouseItemKind ToResultKind(ItemType itemType) => itemType switch
-        {
-            ItemType.RawStone => WarehouseItemKind.Stone,
-            ItemType.InProgressInkstone => WarehouseItemKind.InProgressInkstone,
-            ItemType.FinishedInkstone => WarehouseItemKind.FinishedInkstone,
-            _ => throw new ArgumentOutOfRangeException(nameof(itemType), itemType, null)
-        };
-
-        private static string GetDesignGrade(StoneGrade grade)
-        {
-            switch (grade)
-            {
-                case StoneGrade.Rare:
-                case StoneGrade.Supreme:
-                    return "特级";
-                case StoneGrade.Fine:
-                case StoneGrade.Superior:
-                    return "一级";
-                default:
-                    return "二级";
-            }
-        }
-
-        private static void LoadSelectedItemIntoSession(WarehouseItemData item)
-        {
-            // 正式流程不写静态跨场景状态。
-        }
-
-        private static StoneGrade GetSessionStoneGrade(string grade)
-        {
-            switch (grade)
-            {
-                case "极品石": return StoneGrade.Supreme;
-                case "珍稀石": return StoneGrade.Rare;
-                case "上质石": return StoneGrade.Superior;
-                case "良质石": return StoneGrade.Fine;
-                default: return StoneGrade.Ordinary;
-            }
-        }
-
-        private static ProcessState GetSessionProcessState(string stage)
-        {
-            switch (stage)
-            {
-                case "Carving": return ProcessState.Carving;
-                case "PolishingAndWaxing": return ProcessState.PolishingAndWaxing;
-                case "Finished": return ProcessState.Finished;
-                case "RawStone": return ProcessState.RawStone;
-                default: return ProcessState.DraftSelected;
-            }
-        }
-
-        private static string GetQualityName(float finalScore)
-        {
-            if (finalScore < 60f) return "残品";
-            if (finalScore < 70f) return "凡品";
-            if (finalScore < 80f) return "良品";
-            if (finalScore < 90f) return "上品";
-            if (finalScore < 95f) return "珍品";
-            return "绝品";
-        }
-
-        private static int GetQualityBasePrice(float finalScore)
-        {
-            if (finalScore < 60f) return 150;
-            if (finalScore < 70f) return 240;
-            if (finalScore < 80f) return 360;
-            if (finalScore < 90f) return 560;
-            if (finalScore < 95f) return 850;
-            return 1300;
-        }
-
-        public void Dispose()
-        {
-            if (disposed) return;
-            disposed = true;
-            cancellationRegistration.Dispose();
-        }
-
-        private void ThrowIfDisposed()
-        {
-            if (disposed) throw new ObjectDisposedException(nameof(WarehouseSceneRoot));
+            var kind = kinds[index];
+            var button = CreateButton(parent, "Category_" + kind, string.Empty, new Vector2(-310 + index * 310, 640), new Vector2(280, 108), new Color(.64f, .56f, .43f, .96f), panelSprite);
+            var label = button.GetComponentInChildren<Text>();
+            categoryButtons[index] = button;
+            categoryLabels[index] = label;
+            button.onClick.AddListener(() => SelectCategory(kind));
         }
     }
+
+    private void CreateInventoryGrid(Transform parent)
+    {
+        var viewport = CreatePanel(parent, "GridViewport", new Vector2(0, 40), new Vector2(852, 1100), new Color(0.21f, 0.15f, 0.09f, .24f));
+        viewport.AddComponent<Mask>().showMaskGraphic = false;
+        var scroll = viewport.AddComponent<ScrollRect>();
+        scroll.horizontal = false;
+        scroll.vertical = true;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+
+        var content = new GameObject("GridContent", typeof(RectTransform), typeof(GridLayoutGroup));
+        content.transform.SetParent(viewport.transform, false);
+        var contentRect = content.GetComponent<RectTransform>();
+        contentRect.anchorMin = new Vector2(.5f, 1); contentRect.anchorMax = new Vector2(.5f, 1); contentRect.pivot = new Vector2(.5f, 1);
+        var grid = content.GetComponent<GridLayoutGroup>();
+        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        grid.constraintCount = ColumnCount;
+        grid.cellSize = new Vector2(260, 254);
+        grid.spacing = new Vector2(20, 20);
+        grid.padding = new RectOffset(16, 16, 16, 16);
+        scroll.viewport = viewport.GetComponent<RectTransform>();
+        scroll.content = contentRect;
+        scrollRect = scroll;
+    }
+
+    private void CreateFooter(Transform parent)
+    {
+        selectedSummary = CreateText(parent, "SelectedSummary", "请选择一件物品。", new Vector2(0, -570), new Vector2(760, 86), 25, FontStyle.Normal);
+        var back = CreateButton(parent, "ReturnButton", "返回", new Vector2(-225, -695), new Vector2(360, 112), new Color(.50f, .43f, .34f, .98f), panelSprite);
+        back.onClick.AddListener(Cancel);
+        openButton = CreateButton(parent, "OpenButton", "打开", new Vector2(225, -695), new Vector2(360, 112), new Color(.61f, .35f, .25f, .98f), panelSprite);
+        openButton.onClick.AddListener(OpenSelected);
+        if (openIconSprite != null)
+        {
+            var icon = CreateImage(openButton.transform, "OpenIcon", openIconSprite, Color.white);
+            Place(icon.rectTransform, new Vector2(-110, 0), new Vector2(45, 45)); icon.preserveAspect = true;
+        }
+    }
+
+    private void SelectInitialCategory()
+    {
+        if (Count(WarehouseItemKind.Stone) == 0)
+        {
+            category = Count(WarehouseItemKind.InProgressInkstone) > 0 ? WarehouseItemKind.InProgressInkstone : WarehouseItemKind.FinishedInkstone;
+        }
+        RefreshCategory();
+    }
+
+    private void SelectCategory(WarehouseItemKind value)
+    {
+        if (completed || category == value) return;
+        category = value;
+        selectedItem = null;
+        RefreshCategory();
+    }
+
+    private void RefreshCategory()
+    {
+        visibleItems.Clear();
+        visibleItems.AddRange(request.Items.Where(item => item.Kind == category));
+        visibleItems.Sort(CompareItems);
+        UpdateTabs();
+        RebuildGrid();
+        RefreshSelection();
+        Canvas.ForceUpdateCanvases();
+        if (scrollRect != null) scrollRect.verticalNormalizedPosition = 1f;
+    }
+
+    private void UpdateTabs()
+    {
+        var kinds = new[] { WarehouseItemKind.Stone, WarehouseItemKind.InProgressInkstone, WarehouseItemKind.FinishedInkstone };
+        for (var index = 0; index < kinds.Length; index++)
+        {
+            var active = kinds[index] == category;
+            categoryButtons[index].GetComponent<Image>().color = active ? new Color(.70f, .35f, .20f, 1) : new Color(.54f, .48f, .37f, .96f);
+            categoryLabels[index].text = $"{CategoryName(kinds[index])}\n{Count(kinds[index])} 件";
+        }
+    }
+
+    private void RebuildGrid()
+    {
+        var content = scrollRect.content;
+        for (var index = content.childCount - 1; index >= 0; index--) Destroy(content.GetChild(index).gameObject);
+        var slotCount = Math.Max(MinimumSlots, visibleItems.Count);
+        for (var index = 0; index < slotCount; index++) CreateSlot(content, index < visibleItems.Count ? visibleItems[index] : null);
+        var rows = Mathf.CeilToInt(slotCount / (float)ColumnCount);
+        content.sizeDelta = new Vector2(0, rows * 254 + Math.Max(0, rows - 1) * 20 + 32);
+    }
+
+    private void CreateSlot(Transform parent, WarehouseItemSnapshot item)
+    {
+        var card = CreatePanel(parent, item == null ? "EmptySlot" : "Item_" + item.ItemId, Vector2.zero, new Vector2(260, 254), Color.white, slotSprite);
+        var image = card.GetComponent<Image>(); image.type = slotSprite == null ? Image.Type.Simple : Image.Type.Sliced;
+        if (item == null) { image.color = new Color(1, 1, 1, .52f); return; }
+        var button = card.AddComponent<Button>(); button.targetGraphic = image;
+        var visual = CreateImage(card.transform, "Visual", WarehouseItemVisualResolver.Resolve(artCatalog, item), Color.white);
+        Place(visual.rectTransform, new Vector2(0, 42), new Vector2(190, 130)); visual.preserveAspect = true;
+        CreateText(card.transform, "Name", ItemPrimaryText(item), new Vector2(0, -62), new Vector2(224, 40), 20, FontStyle.Bold);
+        CreateText(card.transform, "Detail", ItemSecondaryText(item), new Vector2(0, -103), new Vector2(224, 32), 18, FontStyle.Normal, TextAnchor.MiddleCenter, new Color(.29f, .20f, .14f));
+        var highlight = CreateImage(card.transform, "Selection", null, new Color(.84f, .47f, .16f, .52f));
+        Stretch(highlight.rectTransform); highlight.raycastTarget = false; highlight.gameObject.SetActive(ReferenceEquals(item, selectedItem));
+        button.onClick.AddListener(() => { selectedItem = item; RefreshCategory(); });
+    }
+
+    private void RefreshSelection()
+    {
+        if (selectedItem == null)
+        {
+            selectedSummary.text = visibleItems.Count == 0 ? $"{CategoryName(category)}为空。" : "请选择一件物品。";
+            openButton.interactable = false;
+            return;
+        }
+
+        selectedSummary.text = selectedItem.Kind switch
+        {
+            WarehouseItemKind.Stone => $"已选择：{selectedItem.DisplayName} · {selectedItem.SourceStone?.GradeDisplayName}",
+            WarehouseItemKind.InProgressInkstone => $"已选择：{selectedItem.DesignDisplayName} · {StepName(selectedItem.CurrentStep.Value)}",
+            WarehouseItemKind.FinishedInkstone => $"已选择：{selectedItem.DesignDisplayName} · {selectedItem.QualityDisplayName} · {selectedItem.TotalScore}/100",
+            _ => string.Empty
+        };
+        openButton.interactable = true;
+    }
+
+    private void OpenSelected()
+    {
+        if (completed || selectedItem == null) return;
+        Complete(WarehouseResult.ItemSelected(selectedItem.ItemId, selectedItem.Kind));
+    }
+
+    private int Count(WarehouseItemKind kind) => request.Items.Count(item => item.Kind == kind);
+    private static string CategoryName(WarehouseItemKind kind) => kind switch
+    {
+        WarehouseItemKind.Stone => "原石",
+        WarehouseItemKind.InProgressInkstone => "在制砚",
+        WarehouseItemKind.FinishedInkstone => "成品砚",
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)
+    };
+    private static string ItemPrimaryText(WarehouseItemSnapshot item) => item.Kind == WarehouseItemKind.Stone ? item.DisplayName : item.DesignDisplayName;
+    private static string ItemSecondaryText(WarehouseItemSnapshot item) => item.Kind switch
+    {
+        WarehouseItemKind.Stone => item.SourceStone?.GradeDisplayName ?? "原石",
+        WarehouseItemKind.InProgressInkstone => StepName(item.CurrentStep.Value),
+        WarehouseItemKind.FinishedInkstone => $"{item.QualityDisplayName} · {item.TotalScore}/100",
+        _ => string.Empty
+    };
+    private static string StepName(ProductionStep step) => step switch
+    {
+        ProductionStep.Design => "待设计",
+        ProductionStep.Carving => "雕刻",
+        ProductionStep.Polishing => "打磨",
+        ProductionStep.Waxing => "上蜡",
+        ProductionStep.Settlement => "待结算",
+        _ => throw new ArgumentOutOfRangeException(nameof(step), step, null)
+    };
+    private static int CompareItems(WarehouseItemSnapshot left, WarehouseItemSnapshot right)
+    {
+        var difference = left.Kind switch
+        {
+            WarehouseItemKind.Stone => (right.SourceStone?.BaseScore ?? 0).CompareTo(left.SourceStone?.BaseScore ?? 0),
+            WarehouseItemKind.InProgressInkstone => (right.CurrentStep.Value).CompareTo(left.CurrentStep.Value),
+            WarehouseItemKind.FinishedInkstone => (right.TotalScore ?? 0).CompareTo(left.TotalScore ?? 0),
+            _ => 0
+        };
+        return difference != 0 ? difference : string.CompareOrdinal(left.ItemId, right.ItemId);
+    }
+
+    private Image CreateImage(Transform parent, string name, Sprite sprite, Color color)
+    {
+        var owner = new GameObject(name, typeof(RectTransform), typeof(Image)); owner.transform.SetParent(parent, false);
+        var image = owner.GetComponent<Image>(); image.sprite = sprite; image.color = color; return image;
+    }
+    private GameObject CreatePanel(Transform parent, string name, Vector2 position, Vector2 size, Color color, Sprite sprite = null)
+    {
+        var image = CreateImage(parent, name, sprite, color); Place(image.rectTransform, position, size); return image.gameObject;
+    }
+    private Text CreateText(Transform parent, string name, string value, Vector2 position, Vector2 size, int fontSize, FontStyle style = FontStyle.Normal, TextAnchor alignment = TextAnchor.MiddleCenter, Color? color = null)
+    {
+        var owner = new GameObject(name, typeof(RectTransform), typeof(Text)); owner.transform.SetParent(parent, false);
+        var text = owner.GetComponent<Text>(); text.font = chineseFont; text.text = value; text.fontSize = fontSize; text.fontStyle = style; text.alignment = alignment;
+        text.color = color ?? new Color(.18f, .13f, .09f); text.horizontalOverflow = HorizontalWrapMode.Wrap; text.verticalOverflow = VerticalWrapMode.Truncate; Place(text.rectTransform, position, size); return text;
+    }
+    private Button CreateButton(Transform parent, string name, string label, Vector2 position, Vector2 size, Color color, Sprite sprite = null)
+    {
+        var panel = CreatePanel(parent, name, position, size, color, sprite); var image = panel.GetComponent<Image>(); if (sprite != null) image.type = Image.Type.Sliced;
+        var button = panel.AddComponent<Button>(); button.targetGraphic = image; var text = CreateText(panel.transform, "Label", label, Vector2.zero, size, 28, FontStyle.Bold); Stretch(text.rectTransform); return button;
+    }
+    private static void Place(RectTransform rect, Vector2 position, Vector2 size) { rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f); rect.pivot = new Vector2(.5f, .5f); rect.sizeDelta = size; rect.anchoredPosition = position; }
+    private static void Stretch(RectTransform rect) { rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one; rect.offsetMin = rect.offsetMax = Vector2.zero; }
+    private void Cancel() => Complete(WarehouseResult.Cancelled());
+    private void Complete(WarehouseResult result) { if (completed) return; completed = true; cancellationRegistration.Dispose(); completion.TrySetResult(result); }
+    public void Dispose() => Cancel();
+    private void OnDestroy() { cancellationRegistration.Dispose(); if (!completed) completion.TrySetResult(WarehouseResult.Cancelled()); if (chineseFont != null) Destroy(chineseFont); }
+}
 }

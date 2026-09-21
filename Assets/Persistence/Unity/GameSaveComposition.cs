@@ -19,7 +19,8 @@ public static class GameSaveComposition
         IWarehouseSystem warehouse,
         IOrderSystem orders,
         string saveDirectory,
-        string slot = "autosave")
+        string slot = "autosave",
+        IInkstoneSettlementCalculator settlementCalculator = null)
     {
         if (currency == null) throw new ArgumentNullException(nameof(currency));
         if (stamina == null) throw new ArgumentNullException(nameof(stamina));
@@ -30,7 +31,7 @@ public static class GameSaveComposition
         {
             new CurrencySaveParticipant(currency),
             new StaminaSaveParticipant(stamina),
-            new WarehouseSaveParticipant(warehouse),
+            new WarehouseSaveParticipant(warehouse, settlementCalculator),
             new OrderSaveParticipant(orders)
         };
 

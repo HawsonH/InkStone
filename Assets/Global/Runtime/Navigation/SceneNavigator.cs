@@ -13,13 +13,14 @@ namespace InkStone.Global.Runtime.Navigation
 /// Executes the technical lifetime of a single additive scene module.
 /// It intentionally contains no gameplay flow decisions.
 /// </summary>
-public sealed class SceneNavigator : ISceneNavigator
+public sealed class SceneNavigator : ISceneNavigator, ISceneOverlayNavigator
 {
     private readonly SceneRegistrationRegistry _registrations;
     private readonly ISceneLoader _sceneLoader;
     private readonly ISceneModuleScopeFactory _scopeFactory;
     private readonly ISceneModuleLogger _logger;
     private int _isNavigating;
+    private int _isOverlayNavigating;
 
     public SceneNavigator(
         SceneRegistrationRegistry registrations,
@@ -61,6 +62,33 @@ public sealed class SceneNavigator : ISceneNavigator
         }
     }
 
+    public async Task<TResult> NavigateOverlayAsync<TRequest, TResult>(
+        SceneId destination,
+        TRequest request,
+        CancellationToken cancellationToken = default)
+        where TRequest : SceneRequest
+        where TResult : SceneResult
+    {
+        if (request == null)
+        {
+            throw new ArgumentNullException(nameof(request));
+        }
+
+        if (Interlocked.CompareExchange(ref _isOverlayNavigating, 1, 0) != 0)
+        {
+            throw new InvalidOperationException(
+                $"Cannot open overlay '{destination}' while another overlay is active.");
+        }
+
+        try
+        {
+            return await NavigateCoreAsync<TRequest, TResult>(destination, request, cancellationToken);
+        }
+        finally
+        {
+            Volatile.Write(ref _isOverlayNavigating, 0);
+        }
+    }
     private async Task<TResult> NavigateCoreAsync<TRequest, TResult>(
         SceneId destination,
         TRequest request,

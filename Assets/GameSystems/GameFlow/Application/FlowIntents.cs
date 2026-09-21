@@ -24,6 +24,7 @@ public sealed class HomeIntent
 
     public HomeIntentKind Kind { get; }
 
+
     public static HomeIntent OpenMap() => new HomeIntent(HomeIntentKind.OpenMap);
 
     public static HomeIntent OpenWarehouse() => new HomeIntent(HomeIntentKind.OpenWarehouse);

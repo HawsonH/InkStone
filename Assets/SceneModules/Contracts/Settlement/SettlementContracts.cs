@@ -20,15 +20,20 @@ public sealed class SettlementRequest : SceneRequest
         string designId,
         string designDisplayName,
         IEnumerable<ProcessScoreSnapshot> processScores,
-        int totalScore)
+        int totalScore,
+        string qualityDisplayName,
+        int value)
     {
         ProductionId = ContractGuards.RequireText(productionId, nameof(productionId));
         SourceStone = sourceStone ?? throw new ArgumentNullException(nameof(sourceStone));
         DesignId = ContractGuards.RequireText(designId, nameof(designId));
         DesignDisplayName = ContractGuards.RequireText(designDisplayName, nameof(designDisplayName));
         _processScores = ContractGuards.CopyNotNull(processScores, nameof(processScores));
-        ContractGuards.EnsureNonNegative(totalScore, nameof(totalScore));
+        if (totalScore < 0 || totalScore > 100) throw new ArgumentOutOfRangeException(nameof(totalScore));
+        if (value < 0) throw new ArgumentOutOfRangeException(nameof(value));
         TotalScore = totalScore;
+        QualityDisplayName = ContractGuards.RequireText(qualityDisplayName, nameof(qualityDisplayName));
+        Value = value;
     }
 
     public string ProductionId { get; }
@@ -37,20 +42,16 @@ public sealed class SettlementRequest : SceneRequest
     public string DesignDisplayName { get; }
     public IReadOnlyList<ProcessScoreSnapshot> ProcessScores => _processScores;
     public int TotalScore { get; }
+    public string QualityDisplayName { get; }
+    public int Value { get; }
 }
 
-public enum SettlementOutcome
-{
-    Confirmed,
-    Cancelled
-}
+public enum SettlementOutcome { Confirmed, Cancelled }
 
 public sealed class SettlementResult : SceneResult
 {
     private SettlementResult(SettlementOutcome outcome) => Outcome = outcome;
-
     public SettlementOutcome Outcome { get; }
-
     public static SettlementResult Confirmed() => new SettlementResult(SettlementOutcome.Confirmed);
     public static SettlementResult Cancelled() => new SettlementResult(SettlementOutcome.Cancelled);
 }

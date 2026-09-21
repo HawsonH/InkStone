@@ -177,6 +177,37 @@ public sealed class SceneNavigatorTests
         }
     }
 
+    [Test]
+    public async Task NavigateOverlayAsync_RejectsAConcurrentOverlay()
+    {
+        var scene = SceneManager.CreateScene("SceneOverlayConcurrency");
+        var rootObject = new GameObject("TestSceneRoot");
+        SceneManager.MoveGameObjectToScene(rootObject, scene);
+        var module = rootObject.AddComponent<TestSceneModule>();
+        module.Configure(TestSceneId, completeOnStart: false);
+        var navigator = CreateNavigator(new FakeSceneLoader(scene), new FakeScopeFactory());
+
+        try
+        {
+            var first = navigator.NavigateOverlayAsync<TestRequest, TestResult>(
+                TestSceneId,
+                new TestRequest("first"));
+            await Task.Yield();
+
+            Assert.That(
+                async () => await navigator.NavigateOverlayAsync<TestRequest, TestResult>(
+                    TestSceneId,
+                    new TestRequest("second")),
+                Throws.TypeOf<InvalidOperationException>());
+
+            module.Complete(new TestResult("completed"));
+            await first;
+        }
+        finally
+        {
+            await DestroyTestSceneAsync(scene, rootObject);
+        }
+    }
     private static SceneNavigator CreateNavigator(FakeSceneLoader loader, FakeScopeFactory scopeFactory)
     {
         var registry = new SceneRegistrationRegistry();

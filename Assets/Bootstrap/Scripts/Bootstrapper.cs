@@ -34,7 +34,7 @@ public sealed class Bootstrapper : MonoBehaviour
             new SceneManagerSceneLoader(),
             new DefaultSceneModuleScopeFactory(logger),
             logger);
-        _composition = new GameCompositionBuilder(navigator, registrations);
+        _composition = new GameCompositionBuilder(navigator, navigator, registrations);
 
         foreach (var installerComponent in _installers)
         {

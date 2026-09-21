@@ -3,53 +3,14 @@ using System.Collections.Generic;
 
 namespace InkStone.SceneModules.Contracts.Common
 {
-public enum ProductionStep
-{
-    Design = 0,
-    Carving = 1,
-    Polishing = 2,
-    Waxing = 3,
-    Settlement = 4
-}
+public enum ProductionStep { Design = 0, Carving = 1, Polishing = 2, Waxing = 3, Settlement = 4 }
 
 public sealed class StoneSnapshot
 {
-    /// <summary>兼容旧场景数据；新适配器应显式传递 rawStoneContentId。</summary>
-    public StoneSnapshot(
-        string stoneId,
-        string displayName,
-        string shapeId,
-        string shapeDisplayName,
-        string materialId,
-        string materialDisplayName,
-        string gradeId,
-        string gradeDisplayName,
-        int baseScore)
-        : this(
-            stoneId,
-            stoneId,
-            displayName,
-            shapeId,
-            shapeDisplayName,
-            materialId,
-            materialDisplayName,
-            gradeId,
-            gradeDisplayName,
-            baseScore)
-    {
-    }
+    public StoneSnapshot(string stoneId, string displayName, string shapeId, string shapeDisplayName, string materialId, string materialDisplayName, string gradeId, string gradeDisplayName, int baseScore)
+        : this(stoneId, stoneId, displayName, shapeId, shapeDisplayName, materialId, materialDisplayName, gradeId, gradeDisplayName, baseScore) { }
 
-    public StoneSnapshot(
-        string stoneId,
-        string rawStoneContentId,
-        string displayName,
-        string shapeId,
-        string shapeDisplayName,
-        string materialId,
-        string materialDisplayName,
-        string gradeId,
-        string gradeDisplayName,
-        int baseScore)
+    public StoneSnapshot(string stoneId, string rawStoneContentId, string displayName, string shapeId, string shapeDisplayName, string materialId, string materialDisplayName, string gradeId, string gradeDisplayName, int baseScore)
     {
         StoneId = ContractGuards.RequireText(stoneId, nameof(stoneId));
         RawStoneContentId = ContractGuards.RequireText(rawStoneContentId, nameof(rawStoneContentId));
@@ -63,7 +24,6 @@ public sealed class StoneSnapshot
         ContractGuards.EnsureNonNegative(baseScore, nameof(baseScore));
         BaseScore = baseScore;
     }
-
     public string StoneId { get; }
     public string RawStoneContentId { get; }
     public string DisplayName { get; }
@@ -86,7 +46,6 @@ public sealed class ProcessScoreSnapshot
         ContractGuards.EnsureScore(score, nameof(score));
         Score = score;
     }
-
     public ProductionStep Step { get; }
     public string DisplayName { get; }
     public int Score { get; }
@@ -100,7 +59,6 @@ public sealed class DesignOptionSnapshot
         DisplayName = ContractGuards.RequireText(displayName, nameof(displayName));
         Description = ContractGuards.RequireText(description, nameof(description));
     }
-
     public string DesignId { get; }
     public string DisplayName { get; }
     public string Description { get; }
@@ -109,15 +67,7 @@ public sealed class DesignOptionSnapshot
 public sealed class FinishedInkstoneSnapshot
 {
     private readonly IReadOnlyList<ProcessScoreSnapshot> _processScores;
-
-    public FinishedInkstoneSnapshot(
-        string inkstoneId,
-        string displayName,
-        StoneSnapshot sourceStone,
-        string designId,
-        string designDisplayName,
-        IEnumerable<ProcessScoreSnapshot> processScores,
-        int totalScore)
+    public FinishedInkstoneSnapshot(string inkstoneId, string displayName, StoneSnapshot sourceStone, string designId, string designDisplayName, IEnumerable<ProcessScoreSnapshot> processScores, int totalScore, string qualityDisplayName = "未知", int value = 0)
     {
         InkstoneId = ContractGuards.RequireText(inkstoneId, nameof(inkstoneId));
         DisplayName = ContractGuards.RequireText(displayName, nameof(displayName));
@@ -126,9 +76,11 @@ public sealed class FinishedInkstoneSnapshot
         DesignDisplayName = ContractGuards.RequireText(designDisplayName, nameof(designDisplayName));
         _processScores = ContractGuards.CopyNotNull(processScores, nameof(processScores));
         ContractGuards.EnsureNonNegative(totalScore, nameof(totalScore));
+        if (value < 0) throw new ArgumentOutOfRangeException(nameof(value));
         TotalScore = totalScore;
+        QualityDisplayName = ContractGuards.RequireText(qualityDisplayName, nameof(qualityDisplayName));
+        Value = value > 0 ? value : totalScore;
     }
-
     public string InkstoneId { get; }
     public string DisplayName { get; }
     public StoneSnapshot SourceStone { get; }
@@ -136,5 +88,7 @@ public sealed class FinishedInkstoneSnapshot
     public string DesignDisplayName { get; }
     public IReadOnlyList<ProcessScoreSnapshot> ProcessScores => _processScores;
     public int TotalScore { get; }
+    public string QualityDisplayName { get; }
+    public int Value { get; }
 }
 }

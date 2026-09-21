@@ -9,151 +9,137 @@ using UnityEngine.UI;
 
 namespace InkStone.SceneModules.Home.Tests
 {
-
-public sealed class HomeSceneRootTests
-{
-    private GameObject _owner = null!;
-    private HomeSceneRoot _root = null!;
-    private Text _title = null!;
-    private Text _subtitle = null!;
-    private Text _instructions = null!;
-    private Text _feedback = null!;
-    private Button _enterMap = null!;
-    private Button _openWarehouse = null!;
-    private Button _exitGame = null!;
-
-    [SetUp]
-    public void SetUp()
+    public sealed class HomeSceneRootTests
     {
-        _owner = new GameObject("HomeSceneRoot");
-        _root = _owner.AddComponent<HomeSceneRoot>();
-        _title = CreateText("TitleText");
-        _subtitle = CreateText("SubtitleText");
-        _instructions = CreateText("InstructionsText");
-        _feedback = CreateText("FeedbackText");
-        _enterMap = CreateButton("EnterMapButton");
-        _openWarehouse = CreateButton("OpenWarehouseButton");
-        _exitGame = CreateButton("ExitGameButton");
+        private GameObject owner = null!;
+        private HomeSceneRoot root = null!;
+        private Button settingsButton = null!;
+        private Button warehouseButton = null!;
+        private Button orderButton = null!;
+        private Button mapButton = null!;
+        private Button marketButton = null!;
+        private Text moneyValueText = null!;
+        private Text staminaValueText = null!;
 
-        var serialized = new SerializedObject(_root);
-        serialized.FindProperty("_titleText").objectReferenceValue = _title;
-        serialized.FindProperty("_subtitleText").objectReferenceValue = _subtitle;
-        serialized.FindProperty("_instructionsText").objectReferenceValue = _instructions;
-        serialized.FindProperty("_feedbackText").objectReferenceValue = _feedback;
-        serialized.FindProperty("_enterMapButton").objectReferenceValue = _enterMap;
-        serialized.FindProperty("_openWarehouseButton").objectReferenceValue = _openWarehouse;
-        serialized.FindProperty("_exitGameButton").objectReferenceValue = _exitGame;
-        serialized.ApplyModifiedPropertiesWithoutUndo();
-    }
-
-    [TearDown]
-    public void TearDown()
-    {
-        UnityEngine.Object.DestroyImmediate(_owner);
-    }
-
-    [Test]
-    public void Start_DisplaysAuthoritativeGameStateSnapshot()
-    {
-        StartModule(new HomeRequest(12, 20, 88, 3));
-
-        Assert.That(_title.text, Is.EqualTo("InkStone"));
-        Assert.That(_subtitle.text, Is.EqualTo("体力：12/20　铜钱：88　待办订单：3"));
-        Assert.That(_instructions.text, Is.EqualTo("选择接下来要进行的活动。"));
-    }
-
-    [TestCase("EnterMapButton", HomeAction.OpenMap, "Selected action: Open Map.")]
-    [TestCase("OpenWarehouseButton", HomeAction.OpenWarehouse, "Selected action: Open Warehouse.")]
-    [TestCase("ExitGameButton", HomeAction.QuitRequested, "Selected action: Quit Requested.")]
-    public void ActionButton_ReturnsExpectedResultAndDisablesEveryButton(
-        string buttonName,
-        HomeAction expectedAction,
-        string expectedFeedback)
-    {
-        StartModule(new HomeRequest(20, 20, 0, 0));
-
-        Button(buttonName).onClick.Invoke();
-        var result = _root.Completion.GetAwaiter().GetResult();
-
-        Assert.That(result.Action, Is.EqualTo(expectedAction));
-        Assert.That(_feedback.text, Is.EqualTo(expectedFeedback));
-        AssertAllButtonsDisabled();
-    }
-
-    [Test]
-    public void RepeatedClicks_DoNotReplaceTheFirstResultOrFeedback()
-    {
-        StartModule(new HomeRequest(20, 20, 0, 0));
-
-        _enterMap.onClick.Invoke();
-        _openWarehouse.onClick.Invoke();
-        _exitGame.onClick.Invoke();
-
-        Assert.That(_root.Completion.Result.Action, Is.EqualTo(HomeAction.OpenMap));
-        Assert.That(_feedback.text, Is.EqualTo("Selected action: Open Map."));
-        AssertAllButtonsDisabled();
-    }
-
-    [Test]
-    public void Dispose_RemovesEveryListenerAndIsIdempotent()
-    {
-        using var cancellation = new CancellationTokenSource();
-        StartModule(new HomeRequest(20, 20, 0, 0), cancellation.Token);
-
-        Assert.DoesNotThrow(() =>
+        [SetUp]
+        public void SetUp()
         {
-            _root.Dispose();
-            _root.Dispose();
-            cancellation.Cancel();
-        });
-        _enterMap.onClick.Invoke();
-        _openWarehouse.onClick.Invoke();
-        _exitGame.onClick.Invoke();
+            owner = new GameObject("HomeSceneRoot");
+            owner.SetActive(false);
+            root = owner.AddComponent<HomeSceneRoot>();
+            settingsButton = CreateButton("SettingsButton");
+            warehouseButton = CreateButton("WarehouseButton");
+            orderButton = CreateButton("OrderButton");
+            mapButton = CreateButton("MapButton");
+            marketButton = CreateButton("MarketButton");
+            moneyValueText = CreateText("MoneyValue");
+            staminaValueText = CreateText("StaminaValue");
 
-        Assert.That(_root.Completion.IsCompleted, Is.False);
+            var serialized = new SerializedObject(root);
+            serialized.FindProperty("settingsButton").objectReferenceValue = settingsButton;
+            serialized.FindProperty("warehouseButton").objectReferenceValue = warehouseButton;
+            serialized.FindProperty("orderButton").objectReferenceValue = orderButton;
+            serialized.FindProperty("mapButton").objectReferenceValue = mapButton;
+            serialized.FindProperty("marketButton").objectReferenceValue = marketButton;
+            serialized.FindProperty("moneyValueText").objectReferenceValue = moneyValueText;
+            serialized.FindProperty("staminaValueText").objectReferenceValue = staminaValueText;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            owner.SetActive(true);
+        }
+
+        [TearDown]
+        public void TearDown() => UnityEngine.Object.DestroyImmediate(owner);
+        [TestCase("WarehouseButton", HomeAction.OpenWarehouse)]
+        [TestCase("OrderButton", HomeAction.OpenOrders)]
+        [TestCase("MapButton", HomeAction.OpenMap)]
+        [TestCase("MarketButton", HomeAction.OpenShop)]
+        public void NavigationButton_ReturnsExpectedResultAndDisablesEveryNavigationButton(
+            string buttonName,
+            HomeAction expectedAction)
+        {
+            StartModule(new HomeRequest(12, 20, 88, 3));
+
+            Button(buttonName).onClick.Invoke();
+            var result = root.Completion.GetAwaiter().GetResult();
+
+            Assert.That(result.Action, Is.EqualTo(expectedAction));
+            AssertPrimaryNavigationButtonsDisabled();
+        }
+
+        [Test]
+        public void Initialize_DisplaysTheCurrentResourceSnapshot()
+        {
+            StartModule(new HomeRequest(12, 20, 1234, 3));
+
+            Assert.That(moneyValueText.text, Is.EqualTo("1,234"));
+            Assert.That(staminaValueText.text, Is.EqualTo("12 / 20"));
+        }
+
+        [Test]
+        public void Dispose_RemovesEveryListenerAndIsIdempotent()
+        {
+            using var cancellation = new CancellationTokenSource();
+            StartModule(new HomeRequest(20, 20, 0, 0), cancellation.Token);
+
+            Assert.DoesNotThrow(() =>
+            {
+                root.Dispose();
+                root.Dispose();
+                cancellation.Cancel();
+            });
+            settingsButton.onClick.Invoke();
+            warehouseButton.onClick.Invoke();
+            orderButton.onClick.Invoke();
+            mapButton.onClick.Invoke();
+            marketButton.onClick.Invoke();
+
+            Assert.That(root.Completion.IsCompleted, Is.False);
+        }
+
+        private void StartModule(HomeRequest request, CancellationToken cancellationToken = default)
+        {
+            var context = new SceneModuleContext(HomeSceneId.Value, cancellationToken, new SilentLogger());
+            root.Initialize(context);
+            root.Initialize(context, request);
+            ((ISceneModule)root).Start();
+        }
+
+        private Button CreateButton(string name)
+        {
+            var buttonOwner = new GameObject(name, typeof(RectTransform), typeof(Button));
+            buttonOwner.transform.SetParent(owner.transform);
+            return buttonOwner.GetComponent<Button>();
+        }
+
+        private Text CreateText(string name)
+        {
+            var textOwner = new GameObject(name, typeof(RectTransform), typeof(Text));
+            textOwner.transform.SetParent(owner.transform);
+            return textOwner.GetComponent<Text>();
+        }
+
+        private Button Button(string name) => name switch
+        {
+            "SettingsButton" => settingsButton,
+            "WarehouseButton" => warehouseButton,
+            "OrderButton" => orderButton,
+            "MapButton" => mapButton,
+            "MarketButton" => marketButton,
+            _ => throw new ArgumentOutOfRangeException(nameof(name), name, null)
+        };
+
+        private void AssertPrimaryNavigationButtonsDisabled()
+        {
+            Assert.That(warehouseButton.interactable, Is.False);
+            Assert.That(orderButton.interactable, Is.False);
+            Assert.That(mapButton.interactable, Is.False);
+            Assert.That(marketButton.interactable, Is.False);
+        }
+
+        private sealed class SilentLogger : ISceneModuleLogger
+        {
+            public void Info(SceneId sceneId, string message) { }
+            public void Error(SceneId sceneId, string message, Exception exception) { }
+        }
     }
-
-    private void StartModule(HomeRequest request, CancellationToken cancellationToken = default)
-    {
-        var context = new SceneModuleContext(HomeSceneId.Value, cancellationToken, new SilentLogger());
-        _root.Initialize(context);
-        _root.Initialize(context, request);
-        ((ISceneModule)_root).Start();
-    }
-
-    private Text CreateText(string name)
-    {
-        var owner = new GameObject(name, typeof(RectTransform), typeof(Text));
-        owner.transform.SetParent(_owner.transform);
-        return owner.GetComponent<Text>();
-    }
-
-    private Button CreateButton(string name)
-    {
-        var owner = new GameObject(name, typeof(RectTransform), typeof(Button));
-        owner.transform.SetParent(_owner.transform);
-        return owner.GetComponent<Button>();
-    }
-
-    private Button Button(string name) => name switch
-    {
-        "EnterMapButton" => _enterMap,
-        "OpenWarehouseButton" => _openWarehouse,
-        "ExitGameButton" => _exitGame,
-        _ => throw new ArgumentOutOfRangeException(nameof(name), name, null)
-    };
-
-    private void AssertAllButtonsDisabled()
-    {
-        Assert.That(_enterMap.interactable, Is.False);
-        Assert.That(_openWarehouse.interactable, Is.False);
-        Assert.That(_exitGame.interactable, Is.False);
-    }
-
-    private sealed class SilentLogger : ISceneModuleLogger
-    {
-        public void Info(SceneId sceneId, string message) { }
-        public void Error(SceneId sceneId, string message, Exception exception) { }
-    }
-}
 }

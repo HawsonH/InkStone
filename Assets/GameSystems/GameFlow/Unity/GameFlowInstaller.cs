@@ -10,6 +10,7 @@ using InkStone.GameSystems.GameFlow.SceneModules;
 using InkStone.GameSystems.Order.Domain;
 using InkStone.GameSystems.Stamina.Domain;
 using InkStone.GameSystems.Warehouse.Domain;
+using InkStone.GameSystems.Warehouse.Contracts;
 using InkStone.Global.Contracts.Composition;
 using InkStone.Global.Contracts.Navigation;
 using InkStone.Persistence.Contracts;
@@ -22,6 +23,7 @@ using InkStone.SceneModules.Order.Contracts;
 using InkStone.SceneModules.PolishingWaxing.Contracts;
 using InkStone.SceneModules.Quarry.Contracts;
 using InkStone.SceneModules.Settlement.Contracts;
+using InkStone.SceneModules.Settings.Contracts;
 using InkStone.SceneModules.Shop.Contracts;
 using InkStone.SceneModules.Warehouse.Contracts;
 using UnityEngine;
@@ -66,7 +68,12 @@ public sealed class GameFlowInstaller : MonoBehaviour, IGameInstaller
         var warehouse = new WarehouseSystem();
         var orders = new OrderSystem();
         var content = CreateContentCatalog();
-        var scoreCalculator = new AdditiveInkstoneScoreCalculator();
+        var orderPool = new OrderPoolService(orders, CreateOrderDefinitions());
+        var settlementCalculator = new InkstoneSettlementCalculator();
+        var settings = new PlayerPrefsGameSettingsService();
+        var settingsOverlay = gameObject.GetComponent<SettingsOverlayCoordinator>() ??
+            gameObject.AddComponent<SettingsOverlayCoordinator>();
+        settingsOverlay.Initialize(builder.OverlayNavigator, settings);
 
         var saveDirectory = Path.Combine(
             UnityEngine.Application.persistentDataPath,
@@ -77,7 +84,8 @@ public sealed class GameFlowInstaller : MonoBehaviour, IGameInstaller
             warehouse,
             orders,
             saveDirectory,
-            _saveSlot.Trim());
+            _saveSlot.Trim(),
+            settlementCalculator);
         _saveLifecycle = gameObject.AddComponent<GameSaveLifecycle>();
 
         var operations = new GameFlowOperations(
@@ -86,7 +94,7 @@ public sealed class GameFlowInstaller : MonoBehaviour, IGameInstaller
             warehouse,
             orders,
             content,
-            scores: scoreCalculator);
+            settlementCalculator: settlementCalculator);
         var gateway = new SceneModuleGameFlowGateway(
             builder.Navigator,
             currency,
@@ -94,7 +102,8 @@ public sealed class GameFlowInstaller : MonoBehaviour, IGameInstaller
             warehouse,
             orders,
             content,
-            scoreCalculator);
+            orderPool,
+            settlementCalculator);
 
         var controller = new GameFlowController(gateway, operations);
         builder.SetEntryPoint(new LoadSaveThenRunGameFlow(
@@ -107,6 +116,7 @@ public sealed class GameFlowInstaller : MonoBehaviour, IGameInstaller
     private void RegisterScenes(IGameCompositionBuilder builder)
     {
         builder.RegisterScene(new SceneRegistration(HomeSceneId.Value, _scenes.Home));
+        builder.RegisterScene(new SceneRegistration(SettingsSceneId.Value, _scenes.Settings));
         builder.RegisterScene(new SceneRegistration(MapSceneId.Value, _scenes.Map));
         builder.RegisterScene(new SceneRegistration(QuarrySceneId.Value, _scenes.Quarry));
         builder.RegisterScene(new SceneRegistration(WarehouseSceneId.Value, _scenes.Warehouse));
@@ -160,6 +170,19 @@ public sealed class GameFlowInstaller : MonoBehaviour, IGameInstaller
         return new InMemoryGameFlowContentCatalog(locations, designs, names);
     }
 
+    private static IReadOnlyList<FlowOrderDefinition> CreateOrderDefinitions()
+    {
+        return new List<FlowOrderDefinition>
+        {
+            new FlowOrderDefinition("order.common", "凡品委托", "需要一方得分在 60 至 69 的端砚。",
+                new InkStone.GameSystems.Order.Contracts.FinishedInkstoneFilter(minimumTotalScore: 60, maximumTotalScore: 69), 300),
+            new FlowOrderDefinition("order.elegant", "雅砚委托", "需要一方得分在 70 至 89 的端砚。",
+                new InkStone.GameSystems.Order.Contracts.FinishedInkstoneFilter(minimumTotalScore: 70, maximumTotalScore: 89), 700),
+            new FlowOrderDefinition("order.collector", "藏家珍品", "需要一方得分在 90 至 100 的端砚。",
+                new InkStone.GameSystems.Order.Contracts.FinishedInkstoneFilter(minimumTotalScore: 90, maximumTotalScore: 100), 1500)
+        };
+    }
+
     private void ValidateConfiguration()
     {
         if (_maximumStamina <= 0 || _initialStamina < 0 || _initialStamina > _maximumStamina)
@@ -187,6 +210,7 @@ public sealed class GameFlowInstaller : MonoBehaviour, IGameInstaller
     private sealed class SceneLocations
     {
         public string Home;
+        public string Settings;
         public string Map;
         public string Quarry;
         public string Warehouse;
@@ -200,6 +224,7 @@ public sealed class GameFlowInstaller : MonoBehaviour, IGameInstaller
         public void Validate()
         {
             Require(Home, nameof(Home));
+            Require(Settings, nameof(Settings));
             Require(Map, nameof(Map));
             Require(Quarry, nameof(Quarry));
             Require(Warehouse, nameof(Warehouse));

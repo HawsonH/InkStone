@@ -13,13 +13,19 @@ public sealed class GameCompositionBuilder : IGameCompositionBuilder
 {
     private readonly SceneRegistrationRegistry _registrations;
 
-    public GameCompositionBuilder(ISceneNavigator navigator, SceneRegistrationRegistry registrations)
+    public GameCompositionBuilder(
+        ISceneNavigator navigator,
+        ISceneOverlayNavigator overlayNavigator,
+        SceneRegistrationRegistry registrations)
     {
         Navigator = navigator ?? throw new ArgumentNullException(nameof(navigator));
+        OverlayNavigator = overlayNavigator ?? throw new ArgumentNullException(nameof(overlayNavigator));
         _registrations = registrations ?? throw new ArgumentNullException(nameof(registrations));
     }
 
     public ISceneNavigator Navigator { get; }
+
+    public ISceneOverlayNavigator OverlayNavigator { get; }
 
     public IGameEntryPoint? EntryPoint { get; private set; }
 

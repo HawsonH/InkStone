@@ -12,6 +12,8 @@ public interface IGameCompositionBuilder
 {
     ISceneNavigator Navigator { get; }
 
+    ISceneOverlayNavigator OverlayNavigator { get; }
+
     void RegisterScene(SceneRegistration registration);
 
     void SetEntryPoint(IGameEntryPoint entryPoint);

@@ -3,6 +3,7 @@
   "rootNamespace": "InkStone.SceneModules.Settlement.Editor",
   "references": [
     "InkStone.Settlement",
+    "InkStone.GameContent.Art",
     "Unity.ugui",
     "Unity.InputSystem"
   ],

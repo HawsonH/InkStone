@@ -4,6 +4,7 @@
   "references": [
     "InkStone.Global.Contracts",
     "InkStone.SceneModules.Contracts",
+    "InkStone.GameContent.Art",
     "Unity.ugui"
   ],
   "includePlatforms": [],

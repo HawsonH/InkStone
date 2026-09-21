@@ -1,0 +1,14 @@
+{
+  "name": "InkStone.GameSystems.GameFlow.Unity.Editor",
+  "rootNamespace": "InkStone.GameSystems.GameFlow.Unity.Editor",
+  "references": ["InkStone.GameSystems.GameFlow.Unity", "Unity.ugui"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

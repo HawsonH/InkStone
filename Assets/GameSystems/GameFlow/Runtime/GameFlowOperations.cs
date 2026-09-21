@@ -18,7 +18,7 @@ public sealed class GameFlowOperations : IGameFlowOperations
     private readonly IOrderSystem _orders;
     private readonly IGameFlowContentCatalog _content;
     private readonly IFlowEntityIdGenerator _ids;
-    private readonly IInkstoneScoreCalculator _scores;
+    private readonly IInkstoneSettlementCalculator _settlementCalculator;
 
     public GameFlowOperations(
         ICurrencySystem currency,
@@ -27,7 +27,7 @@ public sealed class GameFlowOperations : IGameFlowOperations
         IOrderSystem orders,
         IGameFlowContentCatalog content,
         IFlowEntityIdGenerator ids = null,
-        IInkstoneScoreCalculator scores = null)
+        IInkstoneSettlementCalculator settlementCalculator = null)
     {
         _currency = currency ?? throw new ArgumentNullException(nameof(currency));
         _stamina = stamina ?? throw new ArgumentNullException(nameof(stamina));
@@ -35,7 +35,7 @@ public sealed class GameFlowOperations : IGameFlowOperations
         _orders = orders ?? throw new ArgumentNullException(nameof(orders));
         _content = content ?? throw new ArgumentNullException(nameof(content));
         _ids = ids ?? new GuidFlowEntityIdGenerator();
-        _scores = scores ?? new AdditiveInkstoneScoreCalculator();
+        _settlementCalculator = settlementCalculator ?? new InkstoneSettlementCalculator();
     }
 
     public FlowEntityOperationResult CompleteQuarry(string locationId, QuarryIntent intent)
@@ -203,13 +203,13 @@ public sealed class GameFlowOperations : IGameFlowOperations
             }
 
             var finishedId = RequireNewId(_ids.NewFinishedInkstoneId(), "成品");
-            var total = _scores.CalculateTotal(inkstone.SourceStone, inkstone.ProcessScores);
+            var settlement = _settlementCalculator.Calculate(inkstone.SourceStone, inkstone.ProcessScores);
             _warehouse.AddFinishedInkstone(new FinishedInkstoneData(
                 finishedId,
                 inkstone.SourceStone,
                 inkstone.DesignId,
                 inkstone.ProcessScores,
-                total));
+                settlement));
             return FlowEntityOperationResult.Success(finishedId);
         }
         catch
@@ -237,8 +237,20 @@ public sealed class GameFlowOperations : IGameFlowOperations
         var currencyBefore = _currency.CaptureSnapshot();
         try
         {
+            var record = new OrderCompletionRecord(
+                order.OrderId,
+                order.DefinitionId,
+                inkstone.InkstoneId,
+                inkstone.SourceStone.RawStoneContentId,
+                inkstone.DesignId,
+                inkstone.Quality,
+                inkstone.TotalScore,
+                inkstone.Value,
+                order.Price,
+                DateTimeOffset.UtcNow);
+
             if (!_warehouse.TryTakeFinishedInkstone(inkstoneId, out _) ||
-                !_orders.TryRemoveOrder(orderId, out _))
+                !_orders.TryCompleteOrder(orderId, record, out _))
             {
                 RestoreDelivery(warehouseBefore, ordersBefore, currencyBefore);
                 return FlowOperationResult.Failed(FlowOperationFailure.Conflict);
@@ -261,7 +273,7 @@ public sealed class GameFlowOperations : IGameFlowOperations
             return FlowOperationResult.Failed(FlowOperationFailure.NotFound);
         }
 
-        if (inkstone.TotalScore <= 0)
+        if (inkstone.Value <= 0)
         {
             return FlowOperationResult.Failed(FlowOperationFailure.RequirementNotMet);
         }
@@ -275,7 +287,7 @@ public sealed class GameFlowOperations : IGameFlowOperations
                 return FlowOperationResult.Failed(FlowOperationFailure.Conflict);
             }
 
-            _currency.Add(inkstone.TotalScore);
+            _currency.Add(inkstone.Value);
             return FlowOperationResult.Success();
         }
         catch

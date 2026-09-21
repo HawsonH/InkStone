@@ -1,0 +1,15 @@
+{
+  "name": "InkStone.Settings.PlayModeTests",
+  "rootNamespace": "InkStone.SceneModules.Settings.PlayModeTests",
+  "references": ["InkStone.Settings", "InkStone.Global.Contracts", "InkStone.SceneModules.Contracts"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": ["TestAssemblies"]
+}

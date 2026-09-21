@@ -18,7 +18,6 @@ using NUnit.Framework;
 
 namespace InkStone.GameSystems.GameFlow.Tests
 {
-
 public sealed class SceneModuleGameFlowGatewayTests
 {
     [Test]
@@ -66,9 +65,7 @@ public sealed class SceneModuleGameFlowGatewayTests
     public async Task ShowMapAsync_UsesCatalogAndMapsTravelRequest()
     {
         var navigator = new FakeSceneNavigator();
-        navigator.Enqueue<MapRequest, MapResult>(
-            MapSceneId.Value,
-            MapResult.TravelRequested("quarry-1"));
+        navigator.Enqueue<MapRequest, MapResult>(MapSceneId.Value, MapResult.TravelRequested("quarry-1"));
         var gateway = CreateGateway(navigator, out _, out _, out _, out _);
 
         var intent = await gateway.ShowMapAsync(CancellationToken.None);
@@ -93,8 +90,7 @@ public sealed class SceneModuleGameFlowGatewayTests
         var content = new InMemoryGameFlowContentCatalog(
             new[]
             {
-                new FlowLocationDefinition(
-                    "quarry-1", "采石场", "测试地点", "material-1", "端石", 3)
+                new FlowLocationDefinition("quarry-1", "采石场", "测试地点", "material-1", "端石", 3)
             },
             new[] { new FlowDesignDefinition("design-1", "云纹", "测试设计") },
             new Dictionary<string, string>
@@ -104,13 +100,7 @@ public sealed class SceneModuleGameFlowGatewayTests
                 ["grade-1"] = "上品",
                 ["design-1"] = "云纹"
             });
-        return new SceneModuleGameFlowGateway(
-            navigator,
-            currency,
-            stamina,
-            warehouse,
-            orders,
-            content);
+        return new SceneModuleGameFlowGateway(navigator, currency, stamina, warehouse, orders, content);
     }
 }
 }

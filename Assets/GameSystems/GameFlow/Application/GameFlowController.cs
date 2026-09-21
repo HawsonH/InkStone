@@ -81,6 +81,7 @@ public sealed class GameFlowController : IGameEntryPoint
         };
     }
 
+
     private async Task<FlowRoute> ExecuteMapAsync(CancellationToken cancellationToken)
     {
         var intent = RequireIntent(await _scenes.ShowMapAsync(cancellationToken), "Map");

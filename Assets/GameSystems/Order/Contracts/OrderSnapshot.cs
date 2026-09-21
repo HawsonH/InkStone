@@ -8,8 +8,11 @@ namespace InkStone.GameSystems.Order.Contracts
 public sealed class OrderSnapshot
 {
     private readonly IReadOnlyList<OrderData> _orders;
+    private readonly IReadOnlyList<OrderCompletionRecord> _completedRecords;
 
-    public OrderSnapshot(IEnumerable<OrderData> orders)
+    public OrderSnapshot(
+        IEnumerable<OrderData> orders,
+        IEnumerable<OrderCompletionRecord> completedRecords = null)
     {
         if (orders == null)
         {
@@ -28,8 +31,20 @@ public sealed class OrderSnapshot
         }
 
         _orders = copy.AsReadOnly();
+
+        var recordCopy = new List<OrderCompletionRecord>();
+        if (completedRecords != null)
+        {
+            foreach (var record in completedRecords)
+            {
+                recordCopy.Add(record ?? throw new ArgumentException("Order records cannot contain null.", nameof(completedRecords)));
+            }
+        }
+
+        _completedRecords = recordCopy.AsReadOnly();
     }
 
     public IReadOnlyList<OrderData> Orders => _orders;
+    public IReadOnlyList<OrderCompletionRecord> CompletedRecords => _completedRecords;
 }
 }

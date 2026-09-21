@@ -17,8 +17,8 @@ public static class OrderSceneAssetBuilder
     private const string BootstrapScenePath = "Assets/Bootstrap/Scenes/Bootstrap.unity";
     public const string ScenePath = "Assets/SceneModules/Order/Scenes/Order.unity";
 
-    [MenuItem("InkStone/Build Order Scene")]
-    public static void Build()
+    [MenuItem("InkStone/Build Order Scene (Legacy)")]
+    public static void BuildLegacy()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(ScenePath)!);
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);

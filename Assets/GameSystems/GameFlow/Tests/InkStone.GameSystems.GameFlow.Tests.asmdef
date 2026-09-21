@@ -5,6 +5,7 @@
     "InkStone.GameSystems.GameFlow",
     "InkStone.GameSystems.GameFlow.Runtime",
     "InkStone.GameSystems.GameFlow.SceneModules",
+    "InkStone.GameSystems.GameFlow.Unity",
     "InkStone.Global.Contracts",
     "InkStone.SceneModules.Contracts",
     "InkStone.GameSystems.Currency.Contracts",

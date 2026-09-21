@@ -5,6 +5,7 @@
     "InkStone.Global.Contracts",
     "InkStone.SceneModules.Contracts",
     "InkStone.Warehouse",
+    "InkStone.GameContent.Art",
     "InkStone.Bootstrap",
     "Unity.ugui"
   ],

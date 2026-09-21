@@ -177,6 +177,7 @@ MonoBehaviour:
   _autoSaveIntervalSeconds: 120
   _scenes:
     Home: Assets/SceneModules/Home/Scenes/Home.unity
+    Settings: Assets/SceneModules/Settings/Scenes/Settings.unity
     Map: Assets/SceneModules/Map/Scenes/Map.unity
     Quarry: Assets/SceneModules/Quarry/Scenes/Quarry.unity
     Warehouse: Assets/SceneModules/Warehouse/Scenes/Warehouse.unity

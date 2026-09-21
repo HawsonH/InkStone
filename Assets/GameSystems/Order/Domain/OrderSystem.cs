@@ -10,6 +10,8 @@ namespace InkStone.GameSystems.Order.Domain
 public sealed class OrderSystem : IOrderSystem
 {
     private readonly List<OrderData> _orders = new List<OrderData>();
+    private const int CompletionRecordCapacity = 50;
+    private readonly List<OrderCompletionRecord> _completedRecords = new List<OrderCompletionRecord>();
     private readonly Dictionary<string, OrderData> _ordersById =
         new Dictionary<string, OrderData>(StringComparer.Ordinal);
 
@@ -52,6 +54,29 @@ public sealed class OrderSystem : IOrderSystem
         return true;
     }
 
+    public bool TryCompleteOrder(string orderId, OrderCompletionRecord record, out OrderData order)
+    {
+        EnsureId(orderId, nameof(orderId));
+        if (record == null) throw new ArgumentNullException(nameof(record));
+        if (!string.Equals(orderId, record.OrderId, StringComparison.Ordinal))
+        {
+            throw new ArgumentException("Completion record does not match order id.", nameof(record));
+        }
+        if (!_ordersById.TryGetValue(orderId, out order))
+        {
+            return false;
+        }
+        _ordersById.Remove(orderId);
+        _orders.Remove(order);
+        _completedRecords.Insert(0, record);
+        if (_completedRecords.Count > CompletionRecordCapacity)
+        {
+            _completedRecords.RemoveRange(CompletionRecordCapacity, _completedRecords.Count - CompletionRecordCapacity);
+        }
+        NotifyChanged();
+        return true;
+    }
+
     public IReadOnlyList<OrderData> FindMatchingOrders(FinishedInkstoneData inkstone)
     {
         if (inkstone == null)
@@ -71,7 +96,7 @@ public sealed class OrderSystem : IOrderSystem
         return matches.AsReadOnly();
     }
 
-    public OrderSnapshot CaptureSnapshot() => new OrderSnapshot(_orders);
+    public OrderSnapshot CaptureSnapshot() => new OrderSnapshot(_orders, _completedRecords);
 
     public void Restore(OrderSnapshot snapshot)
     {
@@ -93,7 +118,8 @@ public sealed class OrderSystem : IOrderSystem
             restoredById.Add(order.OrderId, order);
         }
 
-        if (HasSameOrders(restoredOrders))
+        var restoredRecords = new List<OrderCompletionRecord>(snapshot.CompletedRecords);
+        if (HasSameState(restoredOrders, restoredRecords))
         {
             return;
         }
@@ -105,11 +131,15 @@ public sealed class OrderSystem : IOrderSystem
         {
             _ordersById.Add(pair.Key, pair.Value);
         }
+        _completedRecords.Clear();
+        _completedRecords.AddRange(restoredRecords);
 
         NotifyChanged();
     }
 
-    private bool HasSameOrders(IReadOnlyList<OrderData> orders)
+    private bool HasSameState(
+        IReadOnlyList<OrderData> orders,
+        IReadOnlyList<OrderCompletionRecord> completedRecords)
     {
         if (_orders.Count != orders.Count)
         {
@@ -122,6 +152,12 @@ public sealed class OrderSystem : IOrderSystem
             {
                 return false;
             }
+        }
+
+        if (_completedRecords.Count != completedRecords.Count) return false;
+        for (var index = 0; index < _completedRecords.Count; index++)
+        {
+            if (!ReferenceEquals(_completedRecords[index], completedRecords[index])) return false;
         }
 
         return true;
