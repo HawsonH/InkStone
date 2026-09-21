@@ -348,7 +348,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.065, g: 0.2, b: 0.175, a: 1}
+  m_Color: {r: 0.065, g: 0.2, b: 0.175, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -376,7 +376,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 1079208170}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InkStone.BlackBoxScenes.PolishingWaxing.PolishingWaxingToolSwipeForwarder
+  m_EditorClassIdentifier: InkStone.PolishingWaxing::InkStone.SceneModules.PolishingWaxing.PolishingWaxingToolSwipeForwarder
   controller: {fileID: 2109544990}
 --- !u!222 &247154751
 CanvasRenderer:
@@ -481,7 +481,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.025, g: 0.07, b: 0.063, a: 1}
+  m_Color: {r: 0.025, g: 0.07, b: 0.063, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -792,7 +792,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.065, g: 0.2, b: 0.175, a: 1}
+  m_Color: {r: 0.065, g: 0.2, b: 0.175, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -820,7 +820,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 1079208170}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InkStone.BlackBoxScenes.PolishingWaxing.PolishingWaxingToolSwipeForwarder
+  m_EditorClassIdentifier: InkStone.PolishingWaxing::InkStone.SceneModules.PolishingWaxing.PolishingWaxingToolSwipeForwarder
   controller: {fileID: 2109544990}
 --- !u!222 &343282442
 CanvasRenderer:
@@ -1111,7 +1111,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.04, g: 0.13, b: 0.115, a: 0.98}
+  m_Color: {r: 0.04, g: 0.13, b: 0.115, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1480,7 +1480,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.04, g: 0.12, b: 0.105, a: 0.98}
+  m_Color: {r: 0.04, g: 0.12, b: 0.105, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1538,7 +1538,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.065, g: 0.2, b: 0.175, a: 1}
+  m_Color: {r: 0.065, g: 0.2, b: 0.175, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1566,7 +1566,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 1079208170}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InkStone.BlackBoxScenes.PolishingWaxing.PolishingWaxingToolSwipeForwarder
+  m_EditorClassIdentifier: InkStone.PolishingWaxing::InkStone.SceneModules.PolishingWaxing.PolishingWaxingToolSwipeForwarder
   controller: {fileID: 2109544990}
 --- !u!222 &751950631
 CanvasRenderer:
@@ -2040,7 +2040,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.07, g: 0.27, b: 0.23, a: 1}
+  m_Color: {r: 0.07, g: 0.27, b: 0.23, a: 0}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2098,7 +2098,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.065, g: 0.2, b: 0.175, a: 1}
+  m_Color: {r: 0.065, g: 0.2, b: 0.175, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2126,7 +2126,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 1079208170}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InkStone.BlackBoxScenes.PolishingWaxing.PolishingWaxingToolSwipeForwarder
+  m_EditorClassIdentifier: InkStone.PolishingWaxing::InkStone.SceneModules.PolishingWaxing.PolishingWaxingToolSwipeForwarder
   controller: {fileID: 2109544990}
 --- !u!222 &975188424
 CanvasRenderer:
@@ -2409,7 +2409,7 @@ MonoScript:
   m_Type: 0
   m_ExecutionOrder: 0
   m_ClassName: PolishingWaxingToolSwipeForwarder
-  m_Namespace: InkStone.BlackBoxScenes.PolishingWaxing
+  m_Namespace: InkStone.SceneModules.PolishingWaxing
   m_AssemblyName: Assembly-CSharp
 --- !u!1 &1129002223
 GameObject:
@@ -2640,7 +2640,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.065, g: 0.2, b: 0.175, a: 1}
+  m_Color: {r: 0.065, g: 0.2, b: 0.175, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2668,7 +2668,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 1079208170}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InkStone.BlackBoxScenes.PolishingWaxing.PolishingWaxingToolSwipeForwarder
+  m_EditorClassIdentifier: InkStone.PolishingWaxing::InkStone.SceneModules.PolishingWaxing.PolishingWaxingToolSwipeForwarder
   controller: {fileID: 2109544990}
 --- !u!222 &1160105141
 CanvasRenderer:
@@ -3408,7 +3408,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.025, g: 0.055, b: 0.052, a: 1}
+  m_Color: {r: 0.025, g: 0.055, b: 0.052, a: 0}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3929,7 +3929,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.065, g: 0.2, b: 0.175, a: 1}
+  m_Color: {r: 0.065, g: 0.2, b: 0.175, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4376,7 +4376,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.015, g: 0.038, b: 0.036, a: 1}
+  m_Color: {r: 0.015, g: 0.038, b: 0.036, a: 0}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4878,7 +4878,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.025, g: 0.07, b: 0.063, a: 0.98}
+  m_Color: {r: 0.025, g: 0.07, b: 0.063, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1

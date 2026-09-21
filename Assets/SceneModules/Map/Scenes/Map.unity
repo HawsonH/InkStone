@@ -5177,7 +5177,7 @@ GameObject:
   - component: {fileID: 1876769197}
   - component: {fileID: 1876769196}
   m_Layer: 0
-  m_Name: ZhaoqingMapBlackBoxRoot
+  m_Name: MapSceneRoot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5194,7 +5194,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ab8c5f885c0425e4588eecefe2dcb666, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: InkStone.Map::InkStone.SceneModules.Map.ZhaoqingMapBlackBoxController
+  m_EditorClassIdentifier: InkStone.Map::InkStone.SceneModules.Map.MapSceneRoot
   mapPage: {fileID: 735660282}
   minePage: {fileID: 1386427647}
   regionButtons:

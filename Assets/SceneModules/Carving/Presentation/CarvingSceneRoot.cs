@@ -83,12 +83,14 @@ namespace InkStone.SceneModules.Carving
         private float targetProgress;
         private float shownProgress;
         private float carveRawScore;
+        private int lastAppliedGuideStage = -1;
         private Coroutine feedbackRoutine;
         private Coroutine stoneRoutine;
         private Font runtimeChineseFont;
         private bool storeDetailsAcknowledged;
         private Sprite runtimeCircleSprite;
         private Texture2D runtimeCircleTexture;
+        private readonly List<Sprite> runtimeArtSprites = new List<Sprite>();
         private RectTransform playerTraceOutline;
         private RectTransform playerTraceMain;
         private readonly RectTransform[] standardOutlineStages = new RectTransform[2];
@@ -202,12 +204,17 @@ namespace InkStone.SceneModules.Carving
             }
             if (runtimeCircleSprite != null) Destroy(runtimeCircleSprite);
             if (runtimeCircleTexture != null) Destroy(runtimeCircleTexture);
+            foreach (var sprite in runtimeArtSprites)
+            {
+                if (sprite != null) Destroy(sprite);
+            }
         }
 
         private void Update()
         {
             shownProgress = Mathf.MoveTowards(shownProgress, targetProgress, 90f * Time.unscaledDeltaTime);
             ApplyProgressVisual(shownProgress);
+            ApplyGuideLayerVisibility(stage);
         }
 
         private void Initialize()
@@ -236,8 +243,220 @@ namespace InkStone.SceneModules.Carving
             feedbackPanel.gameObject.SetActive(false);
             RebuildStandardPoints();
             ConfigureImageVisuals();
+            ApplyCarvingArtwork();
+            DisableLegacySolidBackgrounds();
             UpdateUiState();
             ApplyProgressVisual(0f);
+        }
+
+        /// <summary>
+        /// Older play-mode backup scenes keep the original opaque teal Images even after the
+        /// on-disk scene has been updated.  Disable their Image components explicitly instead
+        /// of merely changing alpha: this keeps every child label/frame alive while ensuring
+        /// no solid colour panel can render over the workshop background.
+        /// </summary>
+        private void DisableLegacySolidBackgrounds()
+        {
+            var canvasRoot = GetUiRoot().root;
+            foreach (var image in FindObjectsByType<Image>(FindObjectsInactive.Include))
+            {
+                if (image == null || image.transform.root != canvasRoot) continue;
+                if (image.name != "TopInkWash" && image.name != "Header") continue;
+
+                image.enabled = false;
+                image.raycastTarget = false;
+            }
+        }
+
+        private void ApplyCarvingArtwork()
+        {
+            ApplyImageArtwork("InkBackground", "CarvingUI/CarvingBackground", false, false);
+            SetImageAlpha("Header", 0f);
+            SetImageAlpha("ToolArea", 0f);
+            SetImageAlpha("ActionArea", 0f);
+            SetImageAlpha("GoldTopRule", 0f);
+            SetImageAlpha("BottomInkWash", 0f);
+
+            ApplyArtworkToObject("StoneName", "CarvingUI/Buttons/ZiduanTitle", true, false);
+            SetAnchors("StoneName", new Vector2(.055f, .49f), new Vector2(.48f, .80f));
+
+            ApplyImageArtwork("ProgressBack", "CarvingUI/Frames/ProgressFrame", false, true);
+            SetAnchors("ProgressBack", new Vector2(.055f, .08f), new Vector2(.945f, .37f));
+            ConfigureProgressFillArtwork();
+            ConfigureProgressLabel();
+
+            ApplyImageArtwork("CarvingFrame", "CarvingUI/Frames/MainFrame", false, true);
+            SetImageAlpha("DrawingAreaBackground", 0f);
+            ApplyStoneArtwork(originalStoneImage, "CarvingUI/Stones/SquareInkstone/RawStone");
+            ApplyStoneArtwork(stageOneStoneImage, "CarvingUI/Stones/SquareInkstone/CarvingStage1");
+            ApplyStoneArtwork(completedStoneImage, "CarvingUI/Stones/SquareInkstone/CarvingComplete");
+
+            ApplyButtonArtwork(tool1Button, "CarvingUI/Buttons/CarvingKnife1");
+            ApplyButtonArtwork(tool2Button, "CarvingUI/Buttons/CarvingKnife2");
+            ApplyButtonArtwork(returnButton, "CarvingUI/Buttons/Return");
+            ApplyButtonArtwork(storeButton, "CarvingUI/Buttons/Store");
+
+            HideTextObjects("Title", "StoneGrade", "DraftName", "Score", "ToolTitle", "StageHint");
+        }
+
+        private void ApplyStoneArtwork(Image image, string resourcePath)
+        {
+            ApplySprite(image, resourcePath, true, false);
+            if (image != null) image.raycastTarget = false;
+        }
+
+        private void ConfigureProgressFillArtwork()
+        {
+            if (progressFill == null) return;
+            var fillRect = progressFill.rectTransform;
+            // 让 Fill Amount 覆盖整段可用轨道。此前仅占 31% 宽度，50% 时看起来像未同步。
+            fillRect.anchorMin = new Vector2(.08f, .30f);
+            fillRect.anchorMax = new Vector2(.92f, .70f);
+            fillRect.offsetMin = Vector2.zero;
+            fillRect.offsetMax = Vector2.zero;
+            progressFill.type = Image.Type.Filled;
+            progressFill.fillMethod = Image.FillMethod.Horizontal;
+            progressFill.fillOrigin = (int)Image.OriginHorizontal.Left;
+            progressFill.color = new Color(.86f, .64f, .25f, .95f);
+        }
+
+        private void ConfigureProgressLabel()
+        {
+            if (progressText == null) return;
+            progressText.enabled = true;
+            progressText.alignment = TextAnchor.MiddleCenter;
+            progressText.fontStyle = FontStyle.Bold;
+            progressText.color = new Color(.13f, .12f, .10f, 1f);
+            SetAnchors("ProgressText", new Vector2(.055f, .08f), new Vector2(.945f, .37f));
+        }
+
+        private void ApplyImageArtwork(string objectName, string resourcePath, bool preserveAspect, bool sliced)
+        {
+            var target = FindObjectTransform(objectName);
+            if (target == null) return;
+            ApplySprite(target.GetComponent<Image>(), resourcePath, preserveAspect, sliced);
+        }
+
+        private void ApplyArtworkToObject(string objectName, string resourcePath, bool preserveAspect, bool sliced)
+        {
+            var target = FindObjectTransform(objectName);
+            if (target == null) return;
+
+            // Unity UI 禁止在同一节点同时挂 Text 与 Image。标题节点本身是 Text，
+            // 因此必须在它下面建立专用美术节点，不能直接 AddComponent<Image>()。
+            var image = target.GetComponent<Image>();
+            if (image == null)
+            {
+                var artwork = target.Find("Artwork");
+                if (artwork == null)
+                {
+                    var artworkObject = new GameObject("Artwork", typeof(RectTransform), typeof(Image));
+                    artworkObject.transform.SetParent(target, false);
+                    artwork = artworkObject.transform;
+                    var rect = artwork.GetComponent<RectTransform>();
+                    rect.anchorMin = Vector2.zero;
+                    rect.anchorMax = Vector2.one;
+                    rect.offsetMin = Vector2.zero;
+                    rect.offsetMax = Vector2.zero;
+                    artwork.SetAsFirstSibling();
+                }
+
+                image = artwork.GetComponent<Image>() ?? artwork.gameObject.AddComponent<Image>();
+            }
+
+            image.raycastTarget = false;
+            ApplySprite(image, resourcePath, preserveAspect, sliced);
+            foreach (var text in target.GetComponents<Text>()) text.enabled = false;
+        }
+
+        private void ApplyButtonArtwork(Button button, string resourcePath)
+        {
+            if (button == null) return;
+            ApplySprite(button.GetComponent<Image>(), resourcePath, true, false);
+            foreach (var text in button.GetComponentsInChildren<Text>(true)) text.enabled = false;
+        }
+
+        private void ApplySprite(Image image, string resourcePath, bool preserveAspect, bool sliced)
+        {
+            if (image == null) return;
+            var importedSprites = Resources.LoadAll<Sprite>(resourcePath);
+            if (importedSprites.Length > 0 && importedSprites[0] != null)
+            {
+                image.sprite = importedSprites[0];
+                image.type = sliced ? Image.Type.Sliced : Image.Type.Simple;
+                image.preserveAspect = preserveAspect;
+                image.color = Color.white;
+                return;
+            }
+
+            var texture = Resources.Load<Texture2D>(resourcePath);
+            if (texture == null)
+            {
+                Debug.LogWarning($"[Carving] Missing artwork at Resources/{resourcePath}.");
+                return;
+            }
+
+            var sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(.5f, .5f), 100f, 0u, SpriteMeshType.FullRect, GetFrameBorder(resourcePath));
+            runtimeArtSprites.Add(sprite);
+            image.sprite = sprite;
+            image.type = sliced ? Image.Type.Sliced : Image.Type.Simple;
+            image.preserveAspect = preserveAspect;
+            image.color = Color.white;
+        }
+
+        private static Vector4 GetFrameBorder(string resourcePath)
+        {
+            return resourcePath.Contains("MainFrame", StringComparison.Ordinal) ? new Vector4(110f, 110f, 110f, 110f) :
+                resourcePath.Contains("ProgressFrame", StringComparison.Ordinal) ? new Vector4(90f, 90f, 90f, 90f) : Vector4.zero;
+        }
+
+        private void SetAnchors(string objectName, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            var target = FindObjectTransform(objectName) as RectTransform;
+            if (target == null) return;
+            target.anchorMin = anchorMin;
+            target.anchorMax = anchorMax;
+            target.offsetMin = Vector2.zero;
+            target.offsetMax = Vector2.zero;
+        }
+
+        private void SetImageAlpha(string objectName, float alpha)
+        {
+            var target = FindObjectTransform(objectName);
+            var image = target == null ? null : target.GetComponent<Image>();
+            if (image == null) return;
+            var color = image.color;
+            color.a = alpha;
+            image.color = color;
+        }
+
+        private void HideTextObjects(params string[] objectNames)
+        {
+            foreach (var text in GetUiRoot().GetComponentsInChildren<Text>(true))
+            {
+                foreach (var objectName in objectNames)
+                {
+                    if (text.name != objectName) continue;
+                    text.enabled = false;
+                    break;
+                }
+            }
+        }
+
+        private Transform FindObjectTransform(string objectName)
+        {
+            foreach (var candidate in GetUiRoot().GetComponentsInChildren<Transform>(true))
+            {
+                if (candidate.name == objectName) return candidate;
+            }
+
+            return null;
+        }
+
+        private Transform GetUiRoot()
+        {
+            var canvas = GetComponentInParent<Canvas>();
+            return canvas != null ? canvas.transform : transform.root;
         }
 
         private void ConfigureImageVisuals()
@@ -251,8 +470,15 @@ namespace InkStone.SceneModules.Carving
             {
                 standardOutlineStages[curveStage] = CreateLayer(standardCurveOutline, $"Stage{curveStage + 1}");
                 standardMainStages[curveStage] = CreateLayer(standardCurveMain, $"Stage{curveStage + 1}");
-                BuildCurveImages(standardOutlineStages[curveStage], standardPoints[curveStage], StandardOutlineWidth, GuideOutline);
-                BuildCurveImages(standardMainStages[curveStage], standardPoints[curveStage], StandardCurveWidth, GuideMain);
+                var guideResource = curveStage == 0
+                    ? "CarvingUI/Guides/SquareInkstoneOuterGuide"
+                    : "CarvingUI/Guides/SquareInkstoneInnerGuide";
+                if (!TryCreateStaticGuide(standardMainStages[curveStage], guideResource))
+                {
+                    // SVG 尚未导入或意外缺失时，保留原有的实时线段显示作为安全回退。
+                    BuildCurveImages(standardOutlineStages[curveStage], standardPoints[curveStage], StandardOutlineWidth, GuideOutline);
+                    BuildCurveImages(standardMainStages[curveStage], standardPoints[curveStage], StandardCurveWidth, GuideMain);
+                }
             }
             playerTraceOutline = CreateLayer(playerTrace, "PlayerTraceOutline");
             playerTraceMain = CreateLayer(playerTrace, "PlayerTraceMain");
@@ -338,6 +564,22 @@ namespace InkStone.SceneModules.Carving
             rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f);
             rect.pivot = new Vector2(.5f, .5f);
             return image;
+        }
+
+        private static bool TryCreateStaticGuide(Transform parent, string resourcePath)
+        {
+            var sprites = Resources.LoadAll<Sprite>(resourcePath);
+            var sprite = sprites.Length > 0 ? sprites[0] : null;
+            if (sprite == null) return false;
+
+            var image = CreateVisualImage(parent, "StaticVectorGuide", sprite, Color.white);
+            var rect = image.rectTransform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            image.preserveAspect = true;
+            return true;
         }
 
         private static void PositionLine(RectTransform rect, Vector2 from, Vector2 to, float width)
@@ -515,6 +757,20 @@ namespace InkStone.SceneModules.Carving
                 from, to, PlayerTraceWidth, color);
         }
 
+        private void ClearPlayerTrace()
+        {
+            activePlayerOutlineImages = 0;
+            activePlayerMainImages = 0;
+            foreach (var image in playerOutlinePool)
+            {
+                if (image != null) image.gameObject.SetActive(false);
+            }
+            foreach (var image in playerMainPool)
+            {
+                if (image != null) image.gameObject.SetActive(false);
+            }
+        }
+
         private void AddPooledTraceShape(List<Image> pool, Transform parent, ref int activeCount,
             Vector2 from, Vector2 to, float width, Color color)
         {
@@ -597,6 +853,7 @@ namespace InkStone.SceneModules.Carving
             {
                 stage = 1;
                 targetProgress = shownProgress = 50f;
+                ClearPlayerTrace();
                 SetVisualStage(1);
                 stageHintText.text = "阶段 2：沿内部细节曲线雕刻。";
                 ShowFeedback("雕刻 1 完成，请使用雕刻工具 2 处理细节。");
@@ -621,11 +878,40 @@ namespace InkStone.SceneModules.Carving
             originalStoneImage.gameObject.SetActive(value == 0);
             stageOneStoneImage.gameObject.SetActive(value == 1);
             completedStoneImage.gameObject.SetActive(value >= 2);
+
+            ApplyGuideLayerVisibility(value, true);
+        }
+
+        private void ApplyGuideLayerVisibility(int value, bool force = false)
+        {
+            if (!force && value == lastAppliedGuideStage) return;
+            lastAppliedGuideStage = value;
+
+            // 每个阶段只显示本阶段尚未完成的走线：
+            // 阶段 0 显示外轮廓，阶段 1 显示内圈细节，完成后全部隐藏。
+            var showGuide = value >= 0 && value < 2;
+            if (standardCurveOutline != null)
+            {
+                standardCurveOutline.gameObject.SetActive(showGuide);
+            }
+            if (standardCurveMain != null)
+            {
+                standardCurveMain.gameObject.SetActive(showGuide);
+            }
+            if (playerTrace != null)
+            {
+                playerTrace.gameObject.SetActive(showGuide);
+            }
+
+            // 即使 Inspector 中意外留下多个子层，也只允许当前阶段对应的一条线可见。
             for (var curveStage = 0; curveStage < 2; curveStage++)
             {
-                standardOutlineStages[curveStage].gameObject.SetActive(value == curveStage);
-                standardMainStages[curveStage].gameObject.SetActive(value == curveStage);
+                var active = showGuide && curveStage == value;
+                if (standardOutlineStages[curveStage] != null) standardOutlineStages[curveStage].gameObject.SetActive(active);
+                if (standardMainStages[curveStage] != null) standardMainStages[curveStage].gameObject.SetActive(active);
             }
+
+            Debug.Log($"[Carving] stage={value}; guide roots active={showGuide}; progress target={targetProgress:0}%.");
         }
 
         private void UpdateFinalScore()
@@ -669,8 +955,9 @@ namespace InkStone.SceneModules.Carving
 
         private void UpdateToolVisuals()
         {
-            tool1Image.color = stage != 0 ? ToolLocked : selectedTool == 1 ? ToolSelected : ToolIdle;
-            tool2Image.color = stage != 1 ? ToolLocked : selectedTool == 2 ? ToolSelected : ToolIdle;
+            // 按钮已有成品美术；交互状态用透明度和轻微缩放表达，不能再用纯色覆盖贴图。
+            tool1Image.color = stage != 0 ? new Color(1f, 1f, 1f, .48f) : Color.white;
+            tool2Image.color = stage != 1 ? new Color(1f, 1f, 1f, .48f) : Color.white;
             tool1Button.transform.localScale = selectedTool == 1 ? Vector3.one * 1.04f : Vector3.one;
             tool2Button.transform.localScale = selectedTool == 2 ? Vector3.one * 1.04f : Vector3.one;
         }
@@ -678,7 +965,7 @@ namespace InkStone.SceneModules.Carving
         private void ApplyProgressVisual(float progress)
         {
             progressFill.fillAmount = Mathf.Clamp01(progress / 100f);
-            progressText.text = $"雕刻进度：{Mathf.RoundToInt(progress)}%";
+            progressText.text = $"进度条  {Mathf.RoundToInt(progress)}%";
         }
 
         private void OnStore()

@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -20,6 +21,7 @@ namespace InkStone.SceneModules.Quarry
         private const float MaximumProgress = 100f;
         private const float StrikeCooldown = .18f;
         private const float ForceRoundTripDuration = 3f;
+        private const float PickaxeAnimationDuration = .26f;
 
         [Serializable]
         private sealed class MinedStoneData
@@ -76,7 +78,7 @@ namespace InkStone.SceneModules.Quarry
         [SerializeField] private Button rewardWarehouseButton;
         [SerializeField] private Button rewardCloseButton;
 
-        [Header("黑盒提示窗口")]
+        [Header("状态提示窗口")]
         [SerializeField] private CanvasGroup messageWindow;
         [SerializeField] private Text messageText;
         [SerializeField] private Button messageCloseButton;
@@ -107,7 +109,11 @@ namespace InkStone.SceneModules.Quarry
         private Coroutine rewardRoutine;
         private Coroutine strikeRoutine;
         private Coroutine gainRoutine;
+        private Coroutine pickaxeRoutine;
+        private RectTransform pickaxeCursor;
+        private Button mineNameButton;
         private Font runtimeChineseFont;
+        private readonly List<Sprite> runtimeArtSprites = new List<Sprite>();
         private readonly TaskCompletionSource<QuarryResult> completion =
             new(TaskCreationOptions.RunContinuationsAsynchronously);
         private SceneModuleContext context;
@@ -149,6 +155,9 @@ namespace InkStone.SceneModules.Quarry
         private void Awake()
         {
             ReplaceFontsForChineseText();
+            ApplyQuarryArtwork();
+            ConfigureMineNameButton();
+            CreatePickaxeCursor();
             stoneButton.onClick.AddListener(OnStoneClicked);
             designButton.onClick.AddListener(OnDesign);
             warehouseButton.onClick.AddListener(OnWarehouse);
@@ -170,11 +179,385 @@ namespace InkStone.SceneModules.Quarry
             ResetRound();
         }
 
+        private void ConfigureMineNameButton()
+        {
+            var header = FindRectTransform("Header");
+            if (header == null)
+            {
+                Debug.LogWarning("[Quarry] Cannot configure the mine-name button because Header is missing.");
+                return;
+            }
+
+            mineNameButton = header.GetComponent<Button>();
+            if (mineNameButton == null)
+            {
+                mineNameButton = header.gameObject.AddComponent<Button>();
+            }
+
+            mineNameButton.targetGraphic = header.GetComponent<Image>();
+            mineNameButton.transition = Selectable.Transition.ColorTint;
+            mineNameButton.onClick.RemoveListener(ShowMineInformation);
+            mineNameButton.onClick.AddListener(ShowMineInformation);
+        }
+
+        private void ShowMineInformation()
+        {
+            var locationName = request?.LocationDisplayName ?? MineName;
+            var materialName = request?.MaterialDisplayName ?? StoneName;
+            ShowMessage($"当前矿坑：{locationName}\n可开采石材：{materialName}\n{StoneDescription}");
+        }
+
+        private void ApplyQuarryArtwork()
+        {
+            ApplyImageArtwork("OpaqueBackground", "QuarryUI/QuarryBackground", false, false);
+            ApplyImageArtwork("DrawingArea", "QuarryUI/Frames/MainCardFrame", false, true);
+            ApplyImageArtwork("DrawingAreaInnerBackground", "QuarryUI/QuarryBackground", false, false);
+            ApplyImageArtwork("RawStone", "QuarryUI/RawStone", true, false);
+            ApplyImageArtwork("ForceBar", "QuarryUI/Frames/StrengthBar", true, false);
+            ApplyImageArtwork("Header", "QuarryUI/Buttons/MineName", false, false);
+
+            ApplyButtonArtwork(warehouseButton, "QuarryUI/Buttons/Warehouse");
+            ApplyButtonArtwork(returnButton, "QuarryUI/Buttons/Return");
+
+            // 保留采石行为，只去除旧版色块与不在效果图中的额外主页面按钮。
+            SetImageAlpha("ForceControl", 0f);
+            SetImageAlpha("OpaqueStoneRegion", 0f);
+            SetImageAlpha("StoneVisual", 0f);
+            SetImageAlpha("ClickableStone", 0f);
+            SetImageAlpha("Actions", 0f);
+            SetImageAlpha("TopInkWash", 0f);
+            SetImageAlpha("BottomInkWash", 0f);
+            SetImageAlpha("Seal", 0f);
+            HideImages("Facet", "UpperFacet", "LowerFacet", "StoneVeinOne", "StoneVeinTwo", "StoneBody", "GroundShadow");
+            HideTextUnder("Header");
+            HideTextUnder("ForceControl");
+            RestoreProgressBar();
+            foreach (var zoneImage in forceZoneImages)
+            {
+                if (zoneImage != null)
+                {
+                    zoneImage.gameObject.SetActive(false);
+                }
+            }
+            SetActive(designButton, false);
+            SetActive(viewStoneButton, false);
+            SetActive(restartButton, false);
+
+            LayoutArtwork();
+            CreateMiningArea();
+        }
+
+        private void RestoreProgressBar()
+        {
+            // Use the supplied stone progress UI. The old black/gold rectangle was a
+            // testing control, not the intended in-game progress presentation.
+            var track = FindRectTransform("ProgressTrack");
+            var trackImage = track == null ? null : track.GetComponent<Image>();
+            if (trackImage != null)
+            {
+                ApplySprite(trackImage, "QuarryUI/Frames/ProgressBar", false, true);
+                trackImage.preserveAspect = false;
+            }
+
+            // The frame already contains its in-world "进度条" title. Hiding the old
+            // full-width fill prevents it from covering this UI at 0%.
+            if (progressFill != null) progressFill.gameObject.SetActive(false);
+        }
+
+        private void CreateMiningArea()
+        {
+            var drawingArea = FindRectTransform("DrawingArea");
+            if (drawingArea == null) return;
+
+            // ClickableStone is a transparent input layer from the old layout. The
+            // actual mining target must be a visible raw stone inside the framed area.
+            var oldRegion = FindRectTransform("OpaqueStoneRegion");
+            if (oldRegion != null) oldRegion.gameObject.SetActive(false);
+
+            // Do not keep a Button whose parent has just been hidden and moved. A new
+            // clean hit area is created over the rock, so both mouse and touch input
+            // always reach OnStoneClicked.
+            if (stoneButton != null) stoneButton.gameObject.SetActive(false);
+
+            var stoneObject = new GameObject(
+                "MiningRockVisual",
+                typeof(RectTransform),
+                typeof(CanvasRenderer),
+                typeof(Image));
+            var miningRock = stoneObject.GetComponent<RectTransform>();
+            miningRock.SetParent(drawingArea, false);
+            SetAnchors(miningRock, .18f, .20f, .82f, .76f);
+
+            var rockImage = stoneObject.GetComponent<Image>();
+            rockImage.raycastTarget = false;
+            ApplySprite(rockImage, "QuarryUI/RawStone", true, false);
+            floatingStone = miningRock;
+
+            var hitAreaObject = new GameObject(
+                "MiningRockHitArea",
+                typeof(RectTransform),
+                typeof(CanvasRenderer),
+                typeof(Image),
+                typeof(Button));
+            var hitArea = hitAreaObject.GetComponent<RectTransform>();
+            hitArea.SetParent(drawingArea, false);
+            SetAnchors(hitArea, .18f, .20f, .82f, .76f);
+            var hitImage = hitAreaObject.GetComponent<Image>();
+            // Keep the graphic visually imperceptible, but non-zero alpha guarantees it
+            // remains a valid UI raycast target on every Canvas implementation.
+            hitImage.color = new Color(1f, 1f, 1f, .001f);
+            hitImage.raycastTarget = true;
+            stoneButton = hitAreaObject.GetComponent<Button>();
+            stoneButton.targetGraphic = hitImage;
+            stoneButton.interactable = true;
+
+            if (strikeGainText != null)
+            {
+                strikeGainText.rectTransform.SetParent(drawingArea, false);
+                SetAnchors(strikeGainText.rectTransform, .12f, .055f, .88f, .15f);
+                strikeGainText.alignment = TextAnchor.MiddleCenter;
+                strikeGainText.color = new Color(.94f, .90f, .79f, 1f);
+            }
+
+            if (stoneHighlight != null) stoneHighlight.gameObject.SetActive(false);
+        }
+
+        private void CreatePickaxeCursor()
+        {
+            if (stoneButton == null) return;
+
+            var canvas = stoneButton.GetComponentInParent<Canvas>();
+            if (canvas == null)
+            {
+                Debug.LogWarning("[Quarry] Cannot create the pickaxe click indicator without a Canvas.");
+                return;
+            }
+
+            var cursorObject = new GameObject(
+                "PickaxeClickIndicator",
+                typeof(RectTransform),
+                typeof(CanvasRenderer),
+                typeof(Image));
+            pickaxeCursor = cursorObject.GetComponent<RectTransform>();
+            pickaxeCursor.SetParent(canvas.transform, false);
+            pickaxeCursor.anchorMin = new Vector2(.5f, .5f);
+            pickaxeCursor.anchorMax = new Vector2(.5f, .5f);
+            pickaxeCursor.pivot = new Vector2(.5f, .76f);
+            pickaxeCursor.sizeDelta = new Vector2(260f, 260f);
+
+            var image = cursorObject.GetComponent<Image>();
+            image.raycastTarget = false;
+            ApplySprite(image, "QuarryUI/Pickaxe", true, false);
+            cursorObject.SetActive(false);
+        }
+
+        private void LayoutArtwork()
+        {
+            var canvasRoot = transform as RectTransform;
+            if (canvasRoot == null)
+            {
+                return;
+            }
+
+            SetAnchors(FindRectTransform("Header"), .08f, .89f, .55f, .97f);
+            SetAnchors(FindRectTransform("DrawingArea"), .07f, .32f, .84f, .84f);
+            SetAnchors(FindRectTransform("ForceControl"), .84f, .10f, .98f, .91f);
+            SetAnchors(FindRectTransform("ForceBar"), .14f, .04f, .86f, .96f);
+            SetAnchors(FindRectTransform("OpaqueStoneRegion"), .05f, .06f, .81f, .90f);
+
+            // The new stone artwork fills DrawingArea, while ClickableStone used to be
+            // constrained to the smaller legacy OpaqueStoneRegion. Keep one transparent
+            // input layer above all artwork in DrawingArea so decorative graphics cannot
+            // consume the click before the mining button receives it.
+            var drawingArea = FindRectTransform("DrawingArea");
+            var stoneButtonRect = stoneButton == null ? null : stoneButton.GetComponent<RectTransform>();
+            if (drawingArea != null && stoneButtonRect != null)
+            {
+                stoneButtonRect.SetParent(drawingArea, false);
+                SetAnchors(stoneButtonRect, 0f, 0f, 1f, 1f);
+                stoneButtonRect.SetAsLastSibling();
+
+                var targetImage = stoneButton.targetGraphic as Image;
+                if (targetImage != null)
+                {
+                    targetImage.raycastTarget = true;
+                }
+                stoneButton.interactable = true;
+            }
+
+            var progressTrack = FindRectTransform("ProgressTrack");
+            if (progressTrack != null)
+            {
+                progressTrack.SetParent(canvasRoot, false);
+                PlaceBelowModalLayers(progressTrack);
+                SetAnchors(progressTrack, .07f, .19f, .93f, .28f);
+            }
+
+            if (progressText != null)
+            {
+                if (progressTrack != null) progressText.rectTransform.SetParent(progressTrack, false);
+                SetAnchors(progressText.rectTransform, .69f, .26f, .88f, .74f);
+                progressText.color = new Color(.19f, .14f, .09f, 1f);
+                progressText.enabled = true;
+            }
+
+            SetAnchors(returnButton.GetComponent<RectTransform>(), .09f, .23f, .45f, .78f);
+            SetAnchors(warehouseButton.GetComponent<RectTransform>(), .55f, .23f, .91f, .78f);
+        }
+
+        private void PlaceBelowModalLayers(Transform layer)
+        {
+            // 进度属于主页面，必须在奖励、提示、确认三类弹窗之下渲染。
+            if (rewardWindow != null)
+            {
+                layer.SetSiblingIndex(rewardWindow.transform.GetSiblingIndex());
+            }
+        }
+
+        private void ApplyImageArtwork(string objectName, string resourcePath, bool preserveAspect, bool sliced)
+        {
+            foreach (var image in GetComponentsInChildren<Image>(true))
+            {
+                if (image.name == objectName)
+                {
+                    ApplySprite(image, resourcePath, preserveAspect, sliced);
+                    return;
+                }
+            }
+        }
+
+        private void ApplyButtonArtwork(Button button, string resourcePath)
+        {
+            if (button == null)
+            {
+                return;
+            }
+
+            ApplySprite(button.GetComponent<Image>(), resourcePath, true, false);
+            foreach (var label in button.GetComponentsInChildren<Text>(true))
+            {
+                label.enabled = false;
+            }
+        }
+
+        private void ApplySprite(Image image, string resourcePath, bool preserveAspect, bool sliced)
+        {
+            if (image == null)
+            {
+                return;
+            }
+
+            var texture = Resources.Load<Texture2D>(resourcePath);
+            if (texture == null)
+            {
+                Debug.LogWarning($"[Quarry] Missing artwork at Resources/{resourcePath}.");
+                return;
+            }
+
+            var sprite = Sprite.Create(
+                texture,
+                new Rect(0f, 0f, texture.width, texture.height),
+                new Vector2(.5f, .5f),
+                100f,
+                0u,
+                SpriteMeshType.FullRect,
+                GetFrameBorder(resourcePath));
+            runtimeArtSprites.Add(sprite);
+            image.sprite = sprite;
+            image.type = sliced ? Image.Type.Sliced : Image.Type.Simple;
+            image.preserveAspect = preserveAspect;
+            image.color = Color.white;
+        }
+
+        private static Vector4 GetFrameBorder(string resourcePath)
+        {
+            return resourcePath.Contains("MainCardFrame", StringComparison.Ordinal) ? new Vector4(110f, 110f, 110f, 110f) :
+                resourcePath.Contains("ProgressBar", StringComparison.Ordinal) ? new Vector4(75f, 75f, 75f, 75f) :
+                Vector4.zero;
+        }
+
+        private void SetImageAlpha(string objectName, float alpha)
+        {
+            foreach (var image in GetComponentsInChildren<Image>(true))
+            {
+                if (image.name == objectName)
+                {
+                    var color = image.color;
+                    color.a = alpha;
+                    image.color = color;
+                    return;
+                }
+            }
+        }
+
+        private void HideImages(params string[] objectNames)
+        {
+            foreach (var image in GetComponentsInChildren<Image>(true))
+            {
+                foreach (var objectName in objectNames)
+                {
+                    if (image.name == objectName)
+                    {
+                        image.gameObject.SetActive(false);
+                        break;
+                    }
+                }
+            }
+        }
+
+        private void HideTextUnder(string objectName)
+        {
+            var root = FindRectTransform(objectName);
+            if (root == null)
+            {
+                return;
+            }
+
+            foreach (var label in root.GetComponentsInChildren<Text>(true))
+            {
+                label.enabled = false;
+            }
+        }
+
+        private static void SetActive(Button button, bool active)
+        {
+            if (button != null)
+            {
+                button.gameObject.SetActive(active);
+            }
+        }
+
+        private RectTransform FindRectTransform(string objectName)
+        {
+            foreach (var rectTransform in GetComponentsInChildren<RectTransform>(true))
+            {
+                if (rectTransform.name == objectName)
+                {
+                    return rectTransform;
+                }
+            }
+
+            return null;
+        }
+
+        private static void SetAnchors(RectTransform rectTransform, float minX, float minY, float maxX, float maxY)
+        {
+            if (rectTransform == null)
+            {
+                return;
+            }
+
+            rectTransform.anchorMin = new Vector2(minX, minY);
+            rectTransform.anchorMax = new Vector2(maxX, maxY);
+            rectTransform.anchoredPosition = Vector2.zero;
+            rectTransform.sizeDelta = Vector2.zero;
+        }
+
         private void Update()
         {
             displayedProgress = Mathf.MoveTowards(displayedProgress, targetProgress, 70f * Time.unscaledDeltaTime);
             progressFill.fillAmount = displayedProgress / MaximumProgress;
-            progressText.text = $"开采进度  {Mathf.RoundToInt(displayedProgress)}%";
+            progressText.text = $"{Mathf.RoundToInt(displayedProgress)}%";
             UpdateAutomaticForce();
 
             if (!striking)
@@ -235,6 +618,7 @@ namespace InkStone.SceneModules.Quarry
             // 在点击处理时再次采样，确保使用点击瞬间的指针倍率。
             UpdateAutomaticForce();
             nextStrikeTime = Time.unscaledTime + StrikeCooldown;
+            ShowPickaxeAtMiningRock();
             var previousProgress = targetProgress;
             var progressGain = selectedMultiplier * 10;
             targetProgress = Mathf.Min(MaximumProgress, targetProgress + progressGain);
@@ -245,6 +629,46 @@ namespace InkStone.SceneModules.Quarry
 
             if (previousProgress < MaximumProgress && targetProgress >= MaximumProgress)
                 CompleteMiningOnce();
+        }
+
+        private void ShowPickaxeAtMiningRock()
+        {
+            if (pickaxeCursor == null) return;
+
+            // Input.mousePosition belongs to Unity's legacy Input Manager. This project
+            // uses the new Input System, so reading it throws before a strike can update
+            // progress. The target is already known after the Button click: place the
+            // pickaxe at the centre of the clicked rock without reading either input API.
+            var canvasRect = pickaxeCursor.parent as RectTransform;
+            var miningTarget = stoneButton == null ? null : stoneButton.GetComponent<RectTransform>();
+            if (canvasRect == null || miningTarget == null) return;
+
+            var worldCentre = miningTarget.TransformPoint(miningTarget.rect.center);
+            var localCentre = canvasRect.InverseTransformPoint(worldCentre);
+            pickaxeCursor.anchoredPosition = new Vector2(localCentre.x, localCentre.y) + new Vector2(20f, -20f);
+            pickaxeCursor.gameObject.SetActive(true);
+            if (pickaxeRoutine != null) StopCoroutine(pickaxeRoutine);
+            pickaxeRoutine = StartCoroutine(AnimatePickaxeClick());
+        }
+
+        private IEnumerator AnimatePickaxeClick()
+        {
+            for (var time = 0f; time < PickaxeAnimationDuration; time += Time.unscaledDeltaTime)
+            {
+                var progress = time / PickaxeAnimationDuration;
+                var angle = progress < .56f
+                    ? Mathf.Lerp(24f, -22f, progress / .56f)
+                    : Mathf.Lerp(-22f, 0f, (progress - .56f) / .44f);
+                pickaxeCursor.localRotation = Quaternion.Euler(0f, 0f, angle);
+                var scale = progress < .56f ? 1f : Mathf.Lerp(1f, .82f, (progress - .56f) / .44f);
+                pickaxeCursor.localScale = Vector3.one * scale;
+                yield return null;
+            }
+
+            pickaxeCursor.localRotation = Quaternion.identity;
+            pickaxeCursor.localScale = Vector3.one;
+            pickaxeCursor.gameObject.SetActive(false);
+            pickaxeRoutine = null;
         }
 
         private void CompleteMiningOnce()
@@ -395,7 +819,7 @@ namespace InkStone.SceneModules.Quarry
         private void RequestRestart()
         {
             if (!completed || currentStone == null) return;
-            confirmText.text = "开始开采下一块原石？\n当前获得的原石信息将仅保留在本次黑盒展示中。";
+            confirmText.text = "开始新一轮开采？\n当前原石请先通过“设计”或“进入仓库”提交到正式流程。";
             SetWindowImmediate(confirmWindow, true);
         }
 
@@ -420,8 +844,8 @@ namespace InkStone.SceneModules.Quarry
             displayedProgress = 0f;
             nextStrikeTime = 0f;
             progressFill.fillAmount = 0f;
-            progressText.text = "开采进度  0%";
-            strikeGainText.text = "点击原石开始开采";
+            progressText.text = "0%";
+            strikeGainText.text = "点击中间石块采石";
             strikeGainText.color = new Color(.94f, .90f, .79f, 1f);
             UpdateCompletionControls();
         }
@@ -449,7 +873,7 @@ namespace InkStone.SceneModules.Quarry
                 strikeGainText.color = color;
                 yield return null;
             }
-            strikeGainText.text = completed ? "开采完成 · 已获得原石" : "点击原石继续开采";
+            strikeGainText.text = completed ? "开采完成 · 已获得原石" : "点击中间石块继续采石";
             strikeGainText.color = new Color(.94f, .90f, .79f, 1f);
             gainRoutine = null;
         }
@@ -531,7 +955,12 @@ namespace InkStone.SceneModules.Quarry
         private void OnDestroy()
         {
             Dispose();
+            if (mineNameButton != null) mineNameButton.onClick.RemoveListener(ShowMineInformation);
             if (runtimeChineseFont != null) Destroy(runtimeChineseFont);
+            foreach (var sprite in runtimeArtSprites)
+            {
+                if (sprite != null) Destroy(sprite);
+            }
         }
 
         public void Dispose()

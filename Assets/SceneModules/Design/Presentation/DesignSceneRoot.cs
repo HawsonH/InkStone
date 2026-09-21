@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -83,11 +84,20 @@ namespace InkStone.SceneModules.Design
         private static readonly Color IdleGradeColor = new Color(0.10f, 0.24f, 0.22f, 1f);
         private static readonly Color SelectedGradeColor = new Color(0.67f, 0.14f, 0.11f, 1f);
         private static readonly Color Gold = new Color(0.78f, 0.66f, 0.43f, 1f);
-        private static readonly Color[] PatternColors =
+        private static readonly string[] DraftCardFramePaths =
         {
-            new Color(0.18f, 0.38f, 0.34f, 1f),
-            new Color(0.25f, 0.29f, 0.28f, 1f),
-            new Color(0.48f, 0.18f, 0.14f, 1f)
+            "DesignUI/CardPack/DraftCardGreen",
+            "DesignUI/CardPack/DraftCardPurple",
+            "DesignUI/CardPack/DraftCardRed"
+        };
+        // The first three supplied line drawings deliberately map to the three frame
+        // variants below: green, purple, then red. This same design index also drives
+        // the name and description panel, so they always change together.
+        private static readonly string[] DraftLineArtPaths =
+        {
+            "DesignUI/CardPack/DraftLineArtGreen",
+            "DesignUI/CardPack/DraftLineArtPurple",
+            "DesignUI/CardPack/DraftLineArtRed"
         };
 
         private StoneData[] stones;
@@ -95,6 +105,8 @@ namespace InkStone.SceneModules.Design
         private int selectedDraftIndex;
         private Coroutine carouselRoutine;
         private Coroutine feedbackRoutine;
+        private readonly List<Sprite> runtimeArtSprites = new List<Sprite>();
+        private readonly Dictionary<string, Sprite> artworkSpriteCache = new Dictionary<string, Sprite>();
         private readonly TaskCompletionSource<DesignResult> completion =
             new(TaskCreationOptions.RunContinuationsAsynchronously);
         private SceneModuleContext context;
@@ -152,15 +164,317 @@ namespace InkStone.SceneModules.Design
 
         private void Awake()
         {
+            HideDesignHeader();
+            RemoveFeedbackOverlay();
+            HideGradeLabels();
+            HideCurrentStonePanel();
+            HideDraftCardLabels();
             BuildLocalData();
             WireButtons();
             ReplaceFontsForChineseText();
+            ApplyDesignArtwork();
             selectedStoneIndex = 1;
             for (var i = 0; i < gradeButtons.Length; i++)
                 gradeButtons[i].interactable = i == selectedStoneIndex;
             selectedDraftIndex = 0;
-            feedbackPanel.gameObject.SetActive(false);
             RefreshAll("中间卡片即当前选中设计稿。", false);
+        }
+
+        private void ApplyDesignArtwork()
+        {
+            ApplyImageArtwork("InkBackground", "DesignUI/DesignBackground", false, false);
+            ApplyImageArtwork("CurrentStonePanel", "DesignUI/Frames/LandscapePanel", false, true);
+            HideSolidChildImages("CurrentStonePanel");
+            LayoutCurrentStoneText();
+            // 中部使用提供的竖向卡槽框；旧的叠卡和纯色卡片不再参与渲染。
+            ApplyImageArtwork("CarouselFrame", "DesignUI/CardPack/CardSlotLeft", true, false);
+            ApplyDraftCardFrames();
+            ApplyImageArtwork("DraftInfoPanel", "DesignUI/Frames/LandscapePanel", false, true);
+            HideSolidChildImages("DraftInfoPanel");
+            ApplyArtworkToObject("CarouselHint", "DesignUI/CardPack/SwipeHint", true, false);
+            PlaceArtwork("CarouselHint", new Vector2(0f, -210f));
+
+            ApplyButtonArtwork(returnButton, "DesignUI/CardPack/Return");
+            ApplyButtonArtwork(startCarvingButton, "DesignUI/CardPack/Start");
+            SetCarouselTextColor(Color.black);
+            RemoveTopColorOverlays();
+            SetImageAlpha("BottomInkWash", 0f);
+            DisableFlatGreenBackgrounds();
+        }
+
+        private void HideDesignHeader()
+        {
+            // The header has been removed from the design screen. Do this at runtime too,
+            // so an already-open scene cannot restore the legacy title on Play.
+            foreach (var objectName in new[] { "TitleArea", "Title", "Subtitle" })
+            {
+                var target = FindObjectTransform(objectName);
+                if (target != null) target.gameObject.SetActive(false);
+            }
+        }
+
+        private void RemoveFeedbackOverlay()
+        {
+            // This screen no longer uses the legacy black-box feedback dialog or its dimmer.
+            if (feedbackPanel != null) feedbackPanel.gameObject.SetActive(false);
+        }
+
+        private void RemoveTopColorOverlays()
+        {
+            // Remove any legacy, sprite-less colour layer that covers the very top of the
+            // portrait canvas. This handles both the named wash and stale in-memory copies.
+            foreach (var image in FindObjectsByType<Image>(FindObjectsInactive.Include))
+            {
+                if (image == null || image.gameObject.scene != gameObject.scene || image.sprite != null) continue;
+                var rect = image.rectTransform;
+                if (rect.anchorMin.y >= .87f && rect.anchorMax.y >= .99f)
+                {
+                    image.gameObject.SetActive(false);
+                }
+            }
+        }
+
+        private void HideGradeLabels()
+        {
+            foreach (var gradeButton in gradeButtons)
+            {
+                if (gradeButton == null) continue;
+                foreach (var label in gradeButton.GetComponentsInChildren<Text>(true)) label.enabled = false;
+            }
+        }
+
+        private void HideCurrentStonePanel()
+        {
+            var panel = FindObjectTransform("CurrentStonePanel");
+            if (panel != null) panel.gameObject.SetActive(false);
+        }
+
+        private void HideDraftCardLabels()
+        {
+            foreach (var card in draftCards)
+            {
+                if (card == null) continue;
+                foreach (var label in card.GetComponentsInChildren<Text>(true)) label.enabled = false;
+            }
+        }
+
+        private void SetCarouselTextColor(Color color)
+        {
+            if (stoneNameText != null) stoneNameText.color = color;
+            if (stoneGradeText != null) stoneGradeText.color = color;
+            if (statusText != null) statusText.color = color;
+
+            foreach (var text in draftCardNames)
+            {
+                if (text != null) text.color = color;
+            }
+
+            foreach (var text in draftCardPages)
+            {
+                if (text != null) text.color = color;
+            }
+        }
+
+        /// <summary>
+        /// Keeps the supplied frame/button artwork and text, while removing every remaining
+        /// sprite-less teal Image left by the legacy layout (header wash, selector blocks and
+        /// action-area washes). The invisible graphics retain their raycast targets, so the
+        /// existing selector and paging button interactions continue to work.
+        /// </summary>
+        private void DisableFlatGreenBackgrounds()
+        {
+            foreach (var image in FindObjectsByType<Image>(FindObjectsInactive.Include))
+            {
+                if (image == null || image.gameObject.scene != gameObject.scene || image.sprite != null || image.color.a <= .01f) continue;
+
+                var color = image.color;
+                var isTeal = color.g > color.r * 1.25f && color.g > color.b * 1.03f;
+                if (!isTeal) continue;
+
+                color.a = 0f;
+                image.color = color;
+            }
+        }
+
+        private void ApplyDraftCardFrames()
+        {
+            for (var index = 0; index < draftCards.Length; index++)
+            {
+                var card = draftCards[index];
+                if (card == null) continue;
+
+                card.gameObject.SetActive(true);
+                ApplyDraftCardFrame(card, index);
+
+                // The supplied line-art images are deliberate card content. Hide only the
+                // legacy decorative blocks; never disable the current card's line-art layer.
+                var patternImage = index < draftPatternImages.Length ? draftPatternImages[index] : null;
+                foreach (var image in card.GetComponentsInChildren<Image>(true))
+                {
+                    if (image != card.GetComponent<Image>() && image != patternImage) image.enabled = false;
+                }
+
+                if (patternImage != null) patternImage.enabled = true;
+            }
+        }
+
+        private void ApplyDraftCardFrame(RectTransform card, int designIndex)
+        {
+            if (card == null) return;
+            ApplySprite(card.GetComponent<Image>(), DraftCardFramePaths[designIndex % DraftCardFramePaths.Length], true, false);
+        }
+
+        private void ApplyDraftLineArt(int slot, int designIndex)
+        {
+            if (slot < 0 || slot >= draftPatternImages.Length) return;
+
+            var lineArt = draftPatternImages[slot];
+            if (lineArt == null) return;
+
+            lineArt.enabled = true;
+            lineArt.raycastTarget = false;
+            ApplySprite(lineArt, DraftLineArtPaths[designIndex % DraftLineArtPaths.Length], true, false);
+        }
+
+        private void HideSolidChildImages(string rootName)
+        {
+            var root = FindObjectTransform(rootName);
+            if (root == null) return;
+
+            foreach (var image in root.GetComponentsInChildren<Image>(true))
+            {
+                if (image.transform != root) image.enabled = false;
+            }
+        }
+
+        private void LayoutCurrentStoneText()
+        {
+            // The horizontal frame has a thick stone border. Keep both information lines
+            // inside its paper area rather than allowing the legacy full-panel labels to
+            // overlap the border.
+            SetTextRect(stoneNameText, new Vector2(.12f, .51f), new Vector2(.88f, .79f));
+            SetTextRect(stoneGradeText, new Vector2(.12f, .21f), new Vector2(.88f, .49f));
+        }
+
+        private static void SetTextRect(Text text, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            if (text == null) return;
+            var rect = text.rectTransform;
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            text.alignment = TextAnchor.MiddleLeft;
+        }
+
+        private void ApplyArtworkToObject(string objectName, string resourcePath, bool preserveAspect, bool sliced)
+        {
+            var target = FindObjectTransform(objectName);
+            if (target == null) return;
+
+            var image = target.GetComponent<Image>();
+            if (image == null)
+            {
+                // CarouselHint is a Text graphic. Unity permits only one Graphic on a
+                // GameObject, so artwork must be hosted by a child instead of trying to
+                // add Image alongside Text on the same object.
+                var artwork = target.Find("Artwork") as RectTransform;
+                if (artwork == null)
+                {
+                    var artworkObject = new GameObject(
+                        "Artwork",
+                        typeof(RectTransform),
+                        typeof(CanvasRenderer),
+                        typeof(Image));
+                    artwork = artworkObject.GetComponent<RectTransform>();
+                    artwork.SetParent(target, false);
+                    artwork.anchorMin = Vector2.zero;
+                    artwork.anchorMax = Vector2.one;
+                    artwork.offsetMin = Vector2.zero;
+                    artwork.offsetMax = Vector2.zero;
+                }
+
+                image = artwork.GetComponent<Image>();
+            }
+
+            if (image == null) return;
+            image.raycastTarget = false;
+            ApplySprite(image, resourcePath, preserveAspect, sliced);
+            foreach (var label in target.GetComponents<Text>()) label.enabled = false;
+        }
+
+        private void PlaceArtwork(string objectName, Vector2 anchoredPosition)
+        {
+            var target = FindObjectTransform(objectName) as RectTransform;
+            if (target != null) target.anchoredPosition = anchoredPosition;
+        }
+
+        private Transform FindObjectTransform(string objectName)
+        {
+            // SceneRoot and PortraitCanvas are siblings. Search the active scene rather
+            // than assuming that the first Canvas is the UI root.
+            foreach (var candidate in FindObjectsByType<Transform>(FindObjectsInactive.Include))
+            {
+                if (candidate.gameObject.scene == gameObject.scene && candidate.name == objectName) return candidate;
+            }
+
+            return null;
+        }
+
+        private Transform GetUiRoot() => transform.root;
+
+        private void ApplyImageArtwork(string objectName, string resourcePath, bool preserveAspect, bool sliced)
+        {
+            var target = FindObjectTransform(objectName);
+            if (target != null) ApplySprite(target.GetComponent<Image>(), resourcePath, preserveAspect, sliced);
+        }
+
+        private void ApplyButtonArtwork(Button button, string resourcePath)
+        {
+            if (button == null) return;
+            ApplySprite(button.GetComponent<Image>(), resourcePath, true, false);
+            foreach (var label in button.GetComponentsInChildren<Text>(true)) label.enabled = false;
+        }
+
+        private void ApplySprite(Image image, string resourcePath, bool preserveAspect, bool sliced)
+        {
+            if (image == null) return;
+            if (!artworkSpriteCache.TryGetValue(resourcePath, out var sprite))
+            {
+                var texture = Resources.Load<Texture2D>(resourcePath);
+                if (texture == null)
+                {
+                    Debug.LogWarning($"[Design] Missing artwork at Resources/{resourcePath}.");
+                    return;
+                }
+
+                sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(.5f, .5f), 100f, 0u, SpriteMeshType.FullRect, GetFrameBorder(resourcePath));
+                runtimeArtSprites.Add(sprite);
+                artworkSpriteCache.Add(resourcePath, sprite);
+            }
+
+            image.sprite = sprite;
+            image.type = sliced ? Image.Type.Sliced : Image.Type.Simple;
+            image.preserveAspect = preserveAspect;
+            image.color = Color.white;
+        }
+
+        private static Vector4 GetFrameBorder(string resourcePath)
+        {
+            return resourcePath.Contains("LandscapePanel", StringComparison.Ordinal) ? new Vector4(130f, 130f, 130f, 130f) :
+                resourcePath.Contains("Portrait", StringComparison.Ordinal) || resourcePath.Contains("DraftCard", StringComparison.Ordinal)
+                    ? new Vector4(100f, 100f, 100f, 100f) : Vector4.zero;
+        }
+
+        private void SetImageAlpha(string objectName, float alpha)
+        {
+            var target = FindObjectTransform(objectName);
+            var image = target == null ? null : target.GetComponent<Image>();
+            if (image == null) return;
+
+            var color = image.color;
+            color.a = alpha;
+            image.color = color;
         }
 
         private void BuildLocalData()
@@ -248,8 +562,17 @@ namespace InkStone.SceneModules.Design
 
             for (var i = 0; i < gradeButtonImages.Length; i++)
             {
-                gradeButtonImages[i].color = i == selectedStoneIndex ? SelectedGradeColor : IdleGradeColor;
-                gradeButtons[i].GetComponentInChildren<Text>().color = i == selectedStoneIndex ? Gold : Color.white;
+                if (gradeButtonImages[i] == null) continue;
+
+                // The old teal/red rectangular fills are intentionally removed. The stone
+                // workshop backdrop remains visible and the labels stay readable in black.
+                var background = gradeButtonImages[i].color;
+                background.a = 0f;
+                gradeButtonImages[i].color = background;
+
+                if (i >= gradeButtons.Length || gradeButtons[i] == null) continue;
+                var label = gradeButtons[i].GetComponentInChildren<Text>(true);
+                if (label != null) label.color = Color.black;
             }
 
             RefreshCards();
@@ -274,7 +597,8 @@ namespace InkStone.SceneModules.Design
                 draftCards[slot].gameObject.name = $"DraftCard_{draft.DraftId}";
                 draftCardNames[slot].text = draft.DraftDisplayName;
                 draftCardPages[slot].text = $"第 {dataIndex + 1} / {CurrentDraftCount} 张";
-                draftPatternImages[slot].color = PatternColors[dataIndex % PatternColors.Length];
+                ApplyDraftCardFrame(draftCards[slot], dataIndex);
+                ApplyDraftLineArt(slot, dataIndex);
                 var center = slot == 1;
                 draftCards[slot].anchoredPosition = new Vector2(offset * 300f, 0f);
                 draftCards[slot].localScale = center ? Vector3.one : Vector3.one * 0.78f;
@@ -302,21 +626,9 @@ namespace InkStone.SceneModules.Design
 
         private void ShowFeedback(string message)
         {
-            if (feedbackRoutine != null)
-            {
-                StopCoroutine(feedbackRoutine);
-            }
-
-            feedbackText.text = message;
-            feedbackPanel.gameObject.SetActive(true);
-            if (!isActiveAndEnabled)
-            {
-                feedbackPanel.alpha = 1f;
-                feedbackPanel.transform.localScale = Vector3.one;
-                return;
-            }
-
-            feedbackRoutine = StartCoroutine(AnimateFeedbackIn());
+            // The feedback dialog was a legacy black-box testing window and must never
+            // cover the design screen again.
+            RemoveFeedbackOverlay();
         }
 
         private IEnumerator AnimateFeedbackIn()
@@ -390,9 +702,17 @@ namespace InkStone.SceneModules.Design
                 return;
             }
 
-            foreach (var text in FindObjectsByType<Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (var text in FindObjectsByType<Text>(FindObjectsInactive.Include))
             {
                 text.font = font;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            foreach (var sprite in runtimeArtSprites)
+            {
+                if (sprite != null) Destroy(sprite);
             }
         }
 

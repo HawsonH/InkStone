@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -109,6 +110,7 @@ namespace InkStone.SceneModules.PolishingWaxing
         private readonly Sprite[] maskSprites = new Sprite[LayerCount];
         private readonly Color32[][] maskPixels = new Color32[LayerCount][];
         private readonly bool[][] erasedSamples = new bool[LayerCount][];
+        private readonly bool[] validStoneSamples = new bool[TextureWidth * TextureHeight];
         private readonly int[] erasedCounts = new int[LayerCount];
         private readonly float[] eraseRates = new float[LayerCount];
         private readonly float[] polishingTimes = new float[3];
@@ -140,6 +142,7 @@ namespace InkStone.SceneModules.PolishingWaxing
         private float toolPageWidth;
         private Texture2D completedTexture;
         private Sprite completedSprite;
+        private readonly List<Sprite> runtimeArtworkSprites = new List<Sprite>();
         private Font runtimeChineseFont;
         private Coroutine transitionRoutine;
         private Coroutine feedbackRoutine;
@@ -186,6 +189,7 @@ namespace InkStone.SceneModules.PolishingWaxing
             ReplaceFontsForChineseText();
             yield return null;
             Canvas.ForceUpdateCanvases();
+            ApplyArtworkPresentation();
             toolPageWidth = Mathf.Max(1f, toolSwipeArea.rect.width);
             ResetPresentation();
         }
@@ -203,7 +207,7 @@ namespace InkStone.SceneModules.PolishingWaxing
             var targetProgress = CalculateTotalProgress();
             shownProgress = Mathf.MoveTowards(shownProgress, targetProgress, Time.unscaledDeltaTime * .9f);
             progressFill.fillAmount = shownProgress;
-            progressText.text = $"总流程：{Mathf.RoundToInt(shownProgress * 100f)}%";
+            progressText.text = $"进度条  {Mathf.RoundToInt(shownProgress * 100f)}%";
             RefreshStageReadout();
 
             if (brushFeedbackImage != null)
@@ -218,6 +222,179 @@ namespace InkStone.SceneModules.PolishingWaxing
         private void OnApplicationPause(bool pauseStatus)
         {
             applicationPaused = pauseStatus;
+        }
+
+        /// <summary>将既有玩法节点换成端砚工坊的统一石框美术，不改动擦除遮罩与按钮事件。</summary>
+        private void ApplyArtworkPresentation()
+        {
+            ApplyImageArtwork("OpaqueInkBackground", "CarvingUI/CarvingBackground", false, false);
+            SetImageAlpha("Header", 0f);
+            SetImageAlpha("ToolArea", 0f);
+            SetImageAlpha("ActionArea", 0f);
+            SetImageAlpha("TopInkWash", 0f);
+            SetImageAlpha("BottomInkWash", 0f);
+            SetImageAlpha("GoldTopRule", 0f);
+            SetImageAlpha("GoldRule", 0f);
+
+            ApplyArtworkToText("StoneName", "PolishingWaxingUI/Buttons/ZiduanTitle", true, false);
+            ApplyImageArtwork("ProgressBack", "CarvingUI/Frames/ProgressFrame", false, true);
+            ConfigureProgressArtwork();
+
+            ApplyImageArtwork("ProcessFrame", "CarvingUI/Frames/MainFrame", false, true);
+            SetImageAlpha("DrawingArea", 0f);
+
+            ApplyButtonArtwork(coarseToolButton, "PolishingWaxingUI/Buttons/GrindingTool1");
+            ApplyButtonArtwork(mediumToolButton, "PolishingWaxingUI/Buttons/GrindingTool2");
+            ApplyButtonArtwork(fineToolButton, "PolishingWaxingUI/Buttons/GrindingTool3");
+            ApplyButtonArtwork(waxingToolOneButton, "PolishingWaxingUI/Buttons/WaxTool1");
+            ApplyButtonArtwork(waxingToolTwoButton, "PolishingWaxingUI/Buttons/WaxTool2");
+            ApplyButtonArtwork(nextToolbarButton, "PolishingWaxingUI/Buttons/SwipeToWax");
+            ApplyButtonArtwork(returnButton, "CarvingUI/Buttons/Return");
+            ApplyButtonArtwork(settlementButton, "CarvingUI/Buttons/Store");
+
+            HideTextObjects("Title", "StoneGrade", "DraftName", "CompletionState", "PolishingScore",
+                "WaxingScore", "ToolTitle", "StageHint", "StageRate", "StageTime");
+            RemovePlainGreenBackgrounds();
+        }
+
+        private void RemovePlainGreenBackgrounds()
+        {
+            // 旧场景存在多个没有 Sprite 的深绿 Image（不仅是 Header）。这些节点只是
+            // 原型期的纯色底，不是玩法遮罩；带有端砚图、按钮图和工艺图的节点不会命中。
+            foreach (var image in GetUiRoot().GetComponentsInChildren<Image>(true))
+            {
+                if (image.sprite != null) continue;
+                var color = image.color;
+                if (color.a <= 0f || color.g <= color.r * 1.25f || color.g <= color.b * 1.05f) continue;
+                color.a = 0f;
+                image.color = color;
+            }
+        }
+
+        private void ConfigureProgressArtwork()
+        {
+            if (progressFill == null) return;
+            var rect = progressFill.rectTransform;
+            rect.anchorMin = new Vector2(.08f, .30f);
+            rect.anchorMax = new Vector2(.92f, .70f);
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            progressFill.type = Image.Type.Filled;
+            progressFill.fillMethod = Image.FillMethod.Horizontal;
+            progressFill.fillOrigin = (int)Image.OriginHorizontal.Left;
+            progressFill.color = new Color(.86f, .64f, .25f, .95f);
+            if (progressText == null) return;
+            progressText.enabled = true;
+            progressText.alignment = TextAnchor.MiddleCenter;
+            progressText.fontStyle = FontStyle.Bold;
+            progressText.color = new Color(.13f, .12f, .10f, 1f);
+        }
+
+        private void ApplyImageArtwork(string objectName, string resourcePath, bool preserveAspect, bool sliced)
+        {
+            var target = FindObjectTransform(objectName);
+            if (target != null) ApplySprite(target.GetComponent<Image>(), resourcePath, preserveAspect, sliced);
+        }
+
+        private void ApplyArtworkToText(string objectName, string resourcePath, bool preserveAspect, bool sliced)
+        {
+            var target = FindObjectTransform(objectName);
+            if (target == null) return;
+            var image = target.GetComponent<Image>();
+            if (image == null)
+            {
+                var artwork = target.Find("Artwork");
+                if (artwork == null)
+                {
+                    var artworkObject = new GameObject("Artwork", typeof(RectTransform), typeof(Image));
+                    artworkObject.transform.SetParent(target, false);
+                    artwork = artworkObject.transform;
+                    var rect = artwork.GetComponent<RectTransform>();
+                    rect.anchorMin = Vector2.zero;
+                    rect.anchorMax = Vector2.one;
+                    rect.offsetMin = Vector2.zero;
+                    rect.offsetMax = Vector2.zero;
+                    artwork.SetAsFirstSibling();
+                }
+                image = artwork.GetComponent<Image>();
+            }
+            image.raycastTarget = false;
+            ApplySprite(image, resourcePath, preserveAspect, sliced);
+            foreach (var text in target.GetComponents<Text>()) text.enabled = false;
+        }
+
+        private void ApplyButtonArtwork(Button button, string resourcePath)
+        {
+            if (button == null) return;
+            ApplySprite(button.GetComponent<Image>(), resourcePath, true, false);
+            foreach (var text in button.GetComponentsInChildren<Text>(true)) text.enabled = false;
+        }
+
+        private void ApplySprite(Image image, string resourcePath, bool preserveAspect, bool sliced)
+        {
+            if (image == null) return;
+            var sprites = Resources.LoadAll<Sprite>(resourcePath);
+            if (sprites.Length > 0 && sprites[0] != null)
+            {
+                image.sprite = sprites[0];
+            }
+            else
+            {
+                var texture = Resources.Load<Texture2D>(resourcePath);
+                if (texture == null)
+                {
+                    Debug.LogWarning($"[PolishingWaxing] Missing artwork at Resources/{resourcePath}.");
+                    return;
+                }
+                var border = resourcePath.Contains("MainFrame", StringComparison.Ordinal)
+                    ? new Vector4(110f, 110f, 110f, 110f)
+                    : resourcePath.Contains("ProgressFrame", StringComparison.Ordinal)
+                        ? new Vector4(90f, 90f, 90f, 90f)
+                        : Vector4.zero;
+                var sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height),
+                    new Vector2(.5f, .5f), 100f, 0u, SpriteMeshType.FullRect, border);
+                runtimeArtworkSprites.Add(sprite);
+                image.sprite = sprite;
+            }
+            image.type = sliced ? Image.Type.Sliced : Image.Type.Simple;
+            image.preserveAspect = preserveAspect;
+            image.color = Color.white;
+        }
+
+        private void SetImageAlpha(string objectName, float alpha)
+        {
+            var target = FindObjectTransform(objectName);
+            var image = target == null ? null : target.GetComponent<Image>();
+            if (image == null) return;
+            var color = image.color;
+            color.a = alpha;
+            image.color = color;
+        }
+
+        private void HideTextObjects(params string[] objectNames)
+        {
+            foreach (var text in GetUiRoot().GetComponentsInChildren<Text>(true))
+            {
+                foreach (var objectName in objectNames)
+                {
+                    if (text.name != objectName) continue;
+                    text.enabled = false;
+                    break;
+                }
+            }
+        }
+
+        private Transform FindObjectTransform(string objectName)
+        {
+            foreach (var candidate in GetUiRoot().GetComponentsInChildren<Transform>(true))
+                if (candidate.name == objectName) return candidate;
+            return null;
+        }
+
+        private Transform GetUiRoot()
+        {
+            var canvas = GetComponentInParent<Canvas>();
+            return canvas != null ? canvas.transform : transform.root;
         }
 
         public void OnPointerDown(PointerEventData eventData)
@@ -462,16 +639,25 @@ namespace InkStone.SceneModules.PolishingWaxing
             {
                 var current = selectedLayer == i && i < 3;
                 polishingButtons[i].interactable = current && !transitionActive;
-                polishingButtonImages[i].color = current ? ToolSelected : layerCompleted[i] || i > selectedLayer ? ToolLocked : ToolIdle;
+                ApplyToolArtworkState(polishingButtonImages[i], polishingButtons[i], current,
+                    layerCompleted[i] || i > selectedLayer);
             }
             for (var i = 0; i < waxingButtons.Length; i++)
             {
                 var layer = i + 3;
                 var current = selectedLayer == layer;
                 waxingButtons[i].interactable = current && !transitionActive;
-                waxingButtonImages[i].color = current ? ToolSelected : layerCompleted[layer] || layer > selectedLayer ? ToolLocked : ToolIdle;
+                ApplyToolArtworkState(waxingButtonImages[i], waxingButtons[i], current,
+                    layerCompleted[layer] || layer > selectedLayer);
             }
             nextToolbarButton.interactable = state == ProcessState.AwaitingWaxingSwipe && !transitionActive;
+        }
+
+        private static void ApplyToolArtworkState(Image image, Button button, bool selected, bool locked)
+        {
+            if (image == null || button == null) return;
+            image.color = locked ? new Color(1f, 1f, 1f, .45f) : Color.white;
+            button.transform.localScale = selected ? Vector3.one * 1.04f : Vector3.one;
         }
 
         private void RefreshStageReadout()
@@ -643,27 +829,79 @@ namespace InkStone.SceneModules.PolishingWaxing
 
         private void CreateRuntimeStoneSprites()
         {
-            validSampleCount = 0;
-            for (var y = 0; y < TextureHeight; y++)
-            for (var x = 0; x < TextureWidth; x++)
-                if (IsValidStoneSample(x, y)) validSampleCount++;
+            // 每一张端砚工序图都是完整、不透明的上层。擦除当前层后，下层工序图会
+            // 通过相同位置的透明笔触露出，形成真正的“逐层打磨 / 上蜡”效果。
+            var layerArtwork = new[]
+            {
+                "CarvingStage2", "GrindingStage1", "GrindingStage2", "GrindingStage3", "WaxingStage1"
+            };
 
-            completedTexture = CreateStoneTexture(5, out _);
-            completedSprite = CreateSprite(completedTexture, "最终完成端砚运行时图");
+            completedTexture = CreateArtworkTexture("Completed") ?? CreateFallbackStoneTexture(5);
+            completedSprite = CreateSprite(completedTexture, "端砚结算图");
             completedStoneImage.sprite = completedSprite;
             completedStoneImage.color = Color.white;
             for (var layer = 0; layer < LayerCount; layer++)
             {
-                maskTextures[layer] = CreateStoneTexture(layer, out var pixels);
+                maskTextures[layer] = CreateArtworkTexture(layerArtwork[layer]) ?? CreateFallbackStoneTexture(layer);
+                var pixels = maskTextures[layer].GetPixels32();
                 maskPixels[layer] = pixels;
                 erasedSamples[layer] = new bool[pixels.Length];
-                maskSprites[layer] = CreateSprite(maskTextures[layer], $"{LayerNames[layer]}运行时图");
+                maskSprites[layer] = CreateSprite(maskTextures[layer], $"{LayerNames[layer]}端砚图层");
                 maskImages[layer].sprite = maskSprites[layer];
                 maskImages[layer].color = Color.white;
             }
+
+            validSampleCount = 0;
+            for (var index = 0; index < validStoneSamples.Length; index++)
+            {
+                validStoneSamples[index] = maskPixels[0][index].a > 8;
+                if (validStoneSamples[index]) validSampleCount++;
+            }
         }
 
-        private static Texture2D CreateStoneTexture(int visualLayer, out Color32[] pixels)
+        private static Texture2D CreateArtworkTexture(string artworkName)
+        {
+            const string root = "PolishingWaxingUI/Stones/SquareInkstone/";
+            var source = Resources.Load<Texture2D>(root + artworkName);
+            if (source == null)
+            {
+                var sprites = Resources.LoadAll<Sprite>(root + artworkName);
+                source = sprites.Length > 0 ? sprites[0].texture : null;
+            }
+            if (source == null) return null;
+
+            // 交互纹理是横向的 512×320，而端砚资产是方形。先在 GPU 中无损缩放至
+            // 320×320，再放到中央透明区域，保证五层资产完全重合且不被拉伸。
+            var squareSize = TextureHeight;
+            var target = RenderTexture.GetTemporary(squareSize, squareSize, 0, RenderTextureFormat.ARGB32);
+            var previous = RenderTexture.active;
+            Graphics.Blit(source, target);
+            RenderTexture.active = target;
+            var square = new Texture2D(squareSize, squareSize, TextureFormat.RGBA32, false, false);
+            square.ReadPixels(new Rect(0f, 0f, squareSize, squareSize), 0, 0, false);
+            square.Apply(false, false);
+            RenderTexture.active = previous;
+            RenderTexture.ReleaseTemporary(target);
+
+            var texture = new Texture2D(TextureWidth, TextureHeight, TextureFormat.RGBA32, false, false)
+            {
+                name = $"端砚资产_{artworkName}",
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            var pixels = new Color32[TextureWidth * TextureHeight];
+            var sourcePixels = square.GetPixels32();
+            var horizontalOffset = (TextureWidth - squareSize) / 2;
+            for (var y = 0; y < squareSize; y++)
+            for (var x = 0; x < squareSize; x++)
+                pixels[y * TextureWidth + x + horizontalOffset] = sourcePixels[y * squareSize + x];
+            texture.SetPixels32(pixels);
+            texture.Apply(false, false);
+            Destroy(square);
+            return texture;
+        }
+
+        private static Texture2D CreateFallbackStoneTexture(int visualLayer)
         {
             var texture = new Texture2D(TextureWidth, TextureHeight, TextureFormat.RGBA32, false, false)
             {
@@ -671,7 +909,7 @@ namespace InkStone.SceneModules.PolishingWaxing
                 filterMode = FilterMode.Bilinear,
                 wrapMode = TextureWrapMode.Clamp
             };
-            pixels = new Color32[TextureWidth * TextureHeight];
+            var pixels = new Color32[TextureWidth * TextureHeight];
             var palette = new[]
             {
                 new Color(.25f, .26f, .24f, 1f), new Color(.19f, .23f, .21f, 1f),
@@ -683,7 +921,7 @@ namespace InkStone.SceneModules.PolishingWaxing
             for (var x = 0; x < TextureWidth; x++)
             {
                 var index = y * TextureWidth + x;
-                if (!IsValidStoneSample(x, y)) { pixels[index] = new Color32(0, 0, 0, 0); continue; }
+                if (!IsDefaultStoneSample(x, y)) { pixels[index] = new Color32(0, 0, 0, 0); continue; }
                 var u = x / (float)(TextureWidth - 1);
                 var v = y / (float)(TextureHeight - 1);
                 var edge = Mathf.Min(Mathf.Min(u, 1f - u) / .09f, Mathf.Min(v, 1f - v) / .14f);
@@ -708,7 +946,13 @@ namespace InkStone.SceneModules.PolishingWaxing
             return sprite;
         }
 
-        private static bool IsValidStoneSample(int x, int y)
+        private bool IsValidStoneSample(int x, int y)
+        {
+            return x >= 0 && x < TextureWidth && y >= 0 && y < TextureHeight &&
+                validStoneSamples[y * TextureWidth + x];
+        }
+
+        private static bool IsDefaultStoneSample(int x, int y)
         {
             if (x < 0 || x >= TextureWidth || y < 0 || y >= TextureHeight) return false;
             var nx = (x + .5f) / TextureWidth;
@@ -731,6 +975,10 @@ namespace InkStone.SceneModules.PolishingWaxing
         private void OnDestroy()
         {
             Dispose();
+            foreach (var sprite in runtimeArtworkSprites)
+            {
+                if (sprite != null) Destroy(sprite);
+            }
             for (var i = 0; i < LayerCount; i++)
             {
                 if (maskSprites[i] != null) Destroy(maskSprites[i]);
@@ -748,7 +996,7 @@ namespace InkStone.SceneModules.PolishingWaxing
         }
     }
 
-    /// <summary>把工具按钮表面的拖动事件转交给合并黑盒 Controller。</summary>
+    /// <summary>把工具按钮表面的拖动事件转交给本场景的工序 Controller。</summary>
     public sealed class PolishingWaxingToolSwipeForwarder : MonoBehaviour,
         IPointerDownHandler, IDragHandler, IPointerUpHandler
     {

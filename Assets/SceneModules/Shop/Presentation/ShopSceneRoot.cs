@@ -106,7 +106,7 @@ namespace InkStone.SceneModules.Shop
         [SerializeField] private Text[] historyRowTexts;
         [SerializeField] private Text historyEmptyText;
 
-        [Header("黑盒入口与提示")]
+        [Header("交互入口与提示")]
         [SerializeField] private Button warehouseButton;
         [SerializeField] private Button returnWorkshopButton;
         [SerializeField] private CanvasGroup feedbackWindow;
