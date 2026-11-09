@@ -1,0 +1,22 @@
+{
+  "name": "InkStone.Quarry.Editor",
+  "rootNamespace": "InkStone.SceneModules.Quarry.Editor",
+  "references": [
+    "InkStone.Quarry",
+    "InkStone.Shared",
+    "InkStone.GameContent.Art",
+    "Unity.ugui",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

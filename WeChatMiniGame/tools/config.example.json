@@ -1,0 +1,13 @@
+{
+  "unityVersion": "6000.5.0f1",
+  "unityEditor": "D:/Program Files/Unity/Hub/Editor/6000.5.0f1/Editor/Unity.exe",
+  "minimumFreeGiB": 20,
+  "appId": "",
+  "httpsBaseUrl": "",
+  "contentVersion": "inkstone-20261106-001",
+  "clientVersion": "0.1.0-wechat",
+  "addressablesVersion": "2.7.6",
+  "sdkRepository": "https://github.com/wechat-miniprogram/minigame-tuanjie-transform-sdk",
+  "sdkCommit": "",
+  "sdkCompatibility": "unverified"
+}

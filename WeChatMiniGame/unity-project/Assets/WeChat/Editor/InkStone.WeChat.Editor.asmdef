@@ -1,0 +1,7 @@
+{
+  "name": "InkStone.WeChat.Editor",
+  "rootNamespace": "InkStone.WeChat.Editor",
+  "references": ["Unity.Addressables.Editor", "Unity.Addressables", "Unity.ResourceManager", "Unity.Newtonsoft.Json"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}

@@ -1,0 +1,19 @@
+{
+  "name": "InkStone.Home",
+  "rootNamespace": "InkStone.SceneModules.Home",
+  "references": [
+    "InkStone.Global.Contracts",
+    "InkStone.SceneModules.Contracts",
+    "InkStone.Shared",
+    "Unity.ugui"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

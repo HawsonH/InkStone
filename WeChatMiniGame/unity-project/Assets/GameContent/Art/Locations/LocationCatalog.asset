@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb222d1988dfea8428379ec8b605010d, type: 3}
+  m_Name: LocationCatalog
+  m_EditorClassIdentifier: InkStone.GameContent.Art::InkStone.GameContent.Art.LocationCatalog
+  _mapId: map.zhaoqing
+  _mapOverview: {fileID: 4420924035641557122, guid: 416086eb4b920e54780c886df5d31801, type: 3}
+  _mapContentNormalizedRect:
+    serializedVersion: 2
+    x: 0.08
+    y: 0.13
+    width: 0.84
+    height: 0.72
+  _locations:
+  - _locationId: location.duan-quarry
+    _displayName: "\u7AEF\u6EAA\u91C7\u77F3\u573A"
+    _description: "\u5DF2\u5F00\u653E\u7684\u7AEF\u77F3\u91C7\u96C6\u5730\u70B9\u3002"
+    _materialId: material.duan
+    _materialDisplayName: "\u7AEF\u77F3"
+    _staminaCost: 1
+    _isUnlocked: 1
+    _lockReason: 
+    _mapPin: {fileID: 8719339209535258495, guid: 4f6f195ab3cb31e409229082788cd8ca, type: 3}
+    _normalizedMapPosition: {x: 0.785, y: 0.389}
+    _assets: {fileID: 11400000, guid: b1335c5d907f11044b806c24ea6911fe, type: 2}
+    _dropTable: {fileID: 11400000, guid: 8618d4f8d5325714091400e2f393d524, type: 2}

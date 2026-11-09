@@ -1,0 +1,26 @@
+{
+  "name": "InkStone.Shared.Editor.Tests",
+  "rootNamespace": "InkStone.Shared.Editor.Tests",
+  "references": [
+    "InkStone.Shared",
+    "InkStone.Shared.Editor",
+    "InkStone.Global.Contracts",
+    "Unity.ugui"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

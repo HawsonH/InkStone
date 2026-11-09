@@ -1,0 +1,22 @@
+{
+  "name": "InkStone.PolishingWaxing.Editor",
+  "rootNamespace": "InkStone.SceneModules.PolishingWaxing.Editor",
+  "references": [
+    "InkStone.PolishingWaxing",
+    "InkStone.Shared",
+    "InkStone.Shared.Editor",
+    "Unity.ugui",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

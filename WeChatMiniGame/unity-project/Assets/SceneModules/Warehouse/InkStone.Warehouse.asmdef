@@ -1,0 +1,21 @@
+{
+  "name": "InkStone.Warehouse",
+  "rootNamespace": "InkStone.SceneModules.Warehouse",
+  "references": [
+    "InkStone.Global.Contracts",
+    "InkStone.SceneModules.Contracts",
+    "InkStone.GameContent.Art",
+    "InkStone.Shared",
+    "Unity.InputSystem",
+    "Unity.ugui"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

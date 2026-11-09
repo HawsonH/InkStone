@@ -1,0 +1,21 @@
+{
+  "name": "InkStone.PolishingWaxing",
+  "rootNamespace": "InkStone.SceneModules.PolishingWaxing",
+  "references": [
+    "InkStone.Global.Contracts",
+    "InkStone.SceneModules.Contracts",
+    "InkStone.CraftPresentation",
+    "InkStone.GameContent.Art",
+    "InkStone.Shared",
+    "Unity.ugui"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -1,0 +1,15 @@
+{
+  "name": "InkStone.Settings.Tests",
+  "rootNamespace": "InkStone.SceneModules.Settings.Tests",
+  "references": ["InkStone.Settings", "InkStone.Global.Contracts", "InkStone.SceneModules.Contracts"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": ["TestAssemblies"]
+}

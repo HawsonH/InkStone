@@ -1,0 +1,21 @@
+{
+  "name": "InkStone.GameSystems.GameFlow.Runtime",
+  "rootNamespace": "InkStone.GameSystems.GameFlow.Runtime",
+  "references": [
+    "InkStone.GameSystems.GameFlow",
+    "InkStone.Global.Contracts",
+    "InkStone.GameSystems.Currency.Contracts",
+    "InkStone.GameSystems.Stamina.Contracts",
+    "InkStone.GameSystems.Warehouse.Contracts",
+    "InkStone.GameSystems.Order.Contracts"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

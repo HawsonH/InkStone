@@ -1,0 +1,17 @@
+{
+  "name": "InkStone.Shared",
+  "rootNamespace": "InkStone.Shared",
+  "references": [
+    "InkStone.Global.Contracts",
+    "Unity.ugui"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

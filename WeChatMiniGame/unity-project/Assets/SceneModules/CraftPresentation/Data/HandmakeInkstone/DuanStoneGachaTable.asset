@@ -1,0 +1,123 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 050e2aa64e33e7040a2edbaeb5ac88ac, type: 3}
+  m_Name: DuanStoneGachaTable
+  m_EditorClassIdentifier: InkStone.CraftPresentation::InkStone.SceneModules.CraftPresentation.DuanStoneGachaTable
+  coatedSilhouette: {fileID: 729139759, guid: 3ab468bca9cbff34d9ac1423559502f6, type: 3}
+  commonQualityWeight: 55
+  goodQualityWeight: 25
+  fineQualityWeight: 13
+  treasureQualityWeight: 6
+  masterpieceQualityWeight: 1
+  entries:
+  - id: flat_round
+    kind: 0
+    form: 0
+    displayName: "\u7D2B\u7AEF \xB7 \u6241\u5706"
+    description: "\u6697\u8272\u539F\u77F3\uFF0C\u9274\u522B\u540E\u53EF\u89C1\u5185\u91CC\u77F3\u8D28\u3002"
+    sprite: {fileID: 729139759, guid: 3ab468bca9cbff34d9ac1423559502f6, type: 3}
+    coatedSprite: {fileID: 729139759, guid: 3ab468bca9cbff34d9ac1423559502f6, type: 3}
+    designSafeArea:
+      serializedVersion: 2
+      x: 0.12
+      y: 0.12
+      width: 0.76
+      height: 0.76
+    preferredTemplateIds:
+    - cloud
+    - crane
+    weight: 1
+  - id: square_slab
+    kind: 0
+    form: 1
+    displayName: "\u7D2B\u7AEF \xB7 \u65B9\u677F"
+    description: "\u6697\u8272\u539F\u77F3\uFF0C\u9274\u522B\u540E\u53EF\u89C1\u5185\u91CC\u77F3\u8D28\u3002"
+    sprite: {fileID: 1287980678, guid: 3ab468bca9cbff34d9ac1423559502f6, type: 3}
+    coatedSprite: {fileID: 1287980678, guid: 3ab468bca9cbff34d9ac1423559502f6, type: 3}
+    designSafeArea:
+      serializedVersion: 2
+      x: 0.12
+      y: 0.12
+      width: 0.76
+      height: 0.76
+    preferredTemplateIds:
+    - landscape
+    - plain
+    weight: 1
+  - id: wedge
+    kind: 0
+    form: 2
+    displayName: "\u7D2B\u7AEF \xB7 \u6954\u5F62"
+    description: "\u6697\u8272\u539F\u77F3\uFF0C\u9274\u522B\u540E\u53EF\u89C1\u5185\u91CC\u77F3\u8D28\u3002"
+    sprite: {fileID: 601038930, guid: 3ab468bca9cbff34d9ac1423559502f6, type: 3}
+    coatedSprite: {fileID: 601038930, guid: 3ab468bca9cbff34d9ac1423559502f6, type: 3}
+    designSafeArea:
+      serializedVersion: 2
+      x: 0.12
+      y: 0.12
+      width: 0.76
+      height: 0.76
+    preferredTemplateIds:
+    - cloud
+    - bamboo
+    weight: 1
+  - id: long_bar
+    kind: 0
+    form: 3
+    displayName: "\u7D2B\u7AEF \xB7 \u957F\u6761"
+    description: "\u6697\u8272\u539F\u77F3\uFF0C\u9274\u522B\u540E\u53EF\u89C1\u5185\u91CC\u77F3\u8D28\u3002"
+    sprite: {fileID: 1718748547, guid: 3ab468bca9cbff34d9ac1423559502f6, type: 3}
+    coatedSprite: {fileID: 1718748547, guid: 3ab468bca9cbff34d9ac1423559502f6, type: 3}
+    designSafeArea:
+      serializedVersion: 2
+      x: 0.12
+      y: 0.12
+      width: 0.76
+      height: 0.76
+    preferredTemplateIds:
+    - bamboo
+    - crane
+    weight: 1
+  - id: pebble
+    kind: 0
+    form: 4
+    displayName: "\u7D2B\u7AEF \xB7 \u5375\u5F62"
+    description: "\u6697\u8272\u539F\u77F3\uFF0C\u9274\u522B\u540E\u53EF\u89C1\u5185\u91CC\u77F3\u8D28\u3002"
+    sprite: {fileID: 1764238104, guid: 3ab468bca9cbff34d9ac1423559502f6, type: 3}
+    coatedSprite: {fileID: 1764238104, guid: 3ab468bca9cbff34d9ac1423559502f6, type: 3}
+    designSafeArea:
+      serializedVersion: 2
+      x: 0.12
+      y: 0.12
+      width: 0.76
+      height: 0.76
+    preferredTemplateIds:
+    - plain
+    - cloud
+    weight: 1
+  - id: mountain_freeform
+    kind: 0
+    form: 5
+    displayName: "\u7D2B\u7AEF \xB7 \u5C71\u5F62\u968F\u5F62"
+    description: "\u6697\u8272\u539F\u77F3\uFF0C\u9274\u522B\u540E\u53EF\u89C1\u5185\u91CC\u77F3\u8D28\u3002"
+    sprite: {fileID: -365890642, guid: 3ab468bca9cbff34d9ac1423559502f6, type: 3}
+    coatedSprite: {fileID: -365890642, guid: 3ab468bca9cbff34d9ac1423559502f6, type: 3}
+    designSafeArea:
+      serializedVersion: 2
+      x: 0.12
+      y: 0.12
+      width: 0.76
+      height: 0.76
+    preferredTemplateIds:
+    - landscape
+    - cloud
+    weight: 1

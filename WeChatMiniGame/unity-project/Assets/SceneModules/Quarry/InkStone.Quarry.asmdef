@@ -1,0 +1,22 @@
+{
+  "name": "InkStone.Quarry",
+  "rootNamespace": "InkStone.SceneModules.Quarry",
+  "references": [
+    "InkStone.Global.Contracts",
+    "InkStone.SceneModules.Contracts",
+    "InkStone.CraftPresentation",
+    "InkStone.GameContent.Art",
+    "InkStone.Shared",
+    "Unity.ugui",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

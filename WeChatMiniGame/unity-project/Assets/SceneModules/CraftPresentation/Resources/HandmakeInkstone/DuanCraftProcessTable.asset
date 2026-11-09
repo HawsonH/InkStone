@@ -1,0 +1,945 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a1f2b4c6d7e8f90123456789abcde14, type: 3}
+  m_Name: DuanCraftProcessTable
+  m_EditorClassIdentifier: InkStone.CraftPresentation::InkStone.SceneModules.CraftPresentation.DuanCraftProcessTable
+  definitions:
+  - stoneKind: 0
+    stoneForm: 0
+    templateId: plain
+    carvingSteps:
+    - stepSprite: {fileID: 8998669255262909909, guid: 4171659cf729a8c47826bd95c9ff6127, type: 3}
+      path: {fileID: 11400000, guid: 0c6c0025db10a1d4b894367bde6e9b7e, type: 2}
+    - stepSprite: {fileID: -1103551327868588689, guid: ef6ec6e3517fd9d4b99d79fd5669c217, type: 3}
+      path: {fileID: 11400000, guid: 13433cf201534344db78777764af6e48, type: 2}
+    - stepSprite: {fileID: 1922995882816851270, guid: e7cd03611f592494092cef43d7d4760f, type: 3}
+      path: {fileID: 11400000, guid: 7c399d855637bb640a7ee94d6b929203, type: 2}
+    - stepSprite: {fileID: -1525616563502949904, guid: 485f1002721ddb545843c6ae80e18745, type: 3}
+      path: {fileID: 11400000, guid: b04395554895e7e4bbea1b547064cef1, type: 2}
+    carvingFrames:
+    - {fileID: -4020235, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -4020235, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -4020235, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -4020235, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -4020235, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: -4020235, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -4020235, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -4020235, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -4020235, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -4020235, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: -4020235, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -4020235, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -4020235, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -4020235, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -4020235, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: -4020235, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+  - stoneKind: 0
+    stoneForm: 0
+    templateId: cloud
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: 5ea082f3ed1c00b0193223cead8566db, type: 3}
+      path: {fileID: 11400000, guid: 74fd46f94a21e0641989bf5eeb97060e, type: 2}
+    - stepSprite: {fileID: 21300000, guid: 5ea082f3ed1c00b0193223cead8566db, type: 3}
+      path: {fileID: 11400000, guid: 7a950a71b7d3177488f27d7e0a7fda96, type: 2}
+    - stepSprite: {fileID: 21300000, guid: 5ea082f3ed1c00b0193223cead8566db, type: 3}
+      path: {fileID: 11400000, guid: 530984f638f1df541b5d31f344500598, type: 2}
+    - stepSprite: {fileID: 21300000, guid: 5ea082f3ed1c00b0193223cead8566db, type: 3}
+      path: {fileID: 11400000, guid: 93837b4c6702eee49955f512afea6892, type: 2}
+    carvingFrames:
+    - {fileID: 1247239868, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1247239868, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1247239868, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1247239868, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1247239868, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: 1247239868, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1247239868, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1247239868, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1247239868, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1247239868, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: 1247239868, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1247239868, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1247239868, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1247239868, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1247239868, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: 1247239868, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+  - stoneKind: 0
+    stoneForm: 0
+    templateId: bamboo
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: c9763bfa7d98ac4dde288b9f78ec197e, type: 3}
+      path: {fileID: 11400000, guid: cb06157d0c4e7c1488bed50925d70dfa, type: 2}
+    - stepSprite: {fileID: 21300000, guid: c9763bfa7d98ac4dde288b9f78ec197e, type: 3}
+      path: {fileID: 11400000, guid: 93af680e6b5f23144bc223d75c695e0b, type: 2}
+    - stepSprite: {fileID: 21300000, guid: c9763bfa7d98ac4dde288b9f78ec197e, type: 3}
+      path: {fileID: 11400000, guid: 108be1faaa9389248bc464c9a537f40d, type: 2}
+    - stepSprite: {fileID: 21300000, guid: c9763bfa7d98ac4dde288b9f78ec197e, type: 3}
+      path: {fileID: 11400000, guid: 423d093630f210f40ace95f6ed75326b, type: 2}
+    carvingFrames:
+    - {fileID: 1359116712, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1359116712, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1359116712, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1359116712, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1359116712, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: 1359116712, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1359116712, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1359116712, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1359116712, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1359116712, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: 1359116712, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1359116712, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1359116712, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1359116712, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1359116712, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: 1359116712, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+  - stoneKind: 0
+    stoneForm: 0
+    templateId: crane
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: ce9d36a1fe46ab43b1e7cb671443a85e, type: 3}
+      path: {fileID: 11400000, guid: e711314301ae1fb4f96894a806a9a818, type: 2}
+    - stepSprite: {fileID: 21300000, guid: ce9d36a1fe46ab43b1e7cb671443a85e, type: 3}
+      path: {fileID: 11400000, guid: ae6e09d70ae8a444f9262e2340b0bae7, type: 2}
+    - stepSprite: {fileID: 21300000, guid: ce9d36a1fe46ab43b1e7cb671443a85e, type: 3}
+      path: {fileID: 11400000, guid: 440c1d4ad1c196f49b53ca0cd26b6e39, type: 2}
+    - stepSprite: {fileID: 21300000, guid: ce9d36a1fe46ab43b1e7cb671443a85e, type: 3}
+      path: {fileID: 11400000, guid: 5a618ac96e9e0434087a79d2fa20d4e0, type: 2}
+    carvingFrames:
+    - {fileID: -1095122990, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1095122990, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1095122990, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1095122990, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1095122990, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: -1095122990, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1095122990, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1095122990, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1095122990, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1095122990, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: -1095122990, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1095122990, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1095122990, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1095122990, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1095122990, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: -1095122990, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+  - stoneKind: 0
+    stoneForm: 0
+    templateId: landscape
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: b51f508a1670a8d4f19efabc63d98950, type: 3}
+      path: {fileID: 11400000, guid: 3776264811923984ea43deaaf4e6e7a4, type: 2}
+    - stepSprite: {fileID: 21300000, guid: b51f508a1670a8d4f19efabc63d98950, type: 3}
+      path: {fileID: 11400000, guid: a8e47f1f913a4ee41a08aa8047f4a146, type: 2}
+    - stepSprite: {fileID: 21300000, guid: b51f508a1670a8d4f19efabc63d98950, type: 3}
+      path: {fileID: 11400000, guid: 487142f9cb54193499c77a17ccf45327, type: 2}
+    - stepSprite: {fileID: 21300000, guid: b51f508a1670a8d4f19efabc63d98950, type: 3}
+      path: {fileID: 11400000, guid: b2a5b689f7b8b7048b0d98a4ff00870f, type: 2}
+    carvingFrames:
+    - {fileID: -2054637046, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2054637046, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2054637046, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2054637046, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2054637046, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: -2054637046, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2054637046, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2054637046, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2054637046, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2054637046, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: -2054637046, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2054637046, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2054637046, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2054637046, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2054637046, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: -2054637046, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+  - stoneKind: 0
+    stoneForm: 1
+    templateId: plain
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: 8be5d959fd184cd4c83915251fc515de, type: 3}
+      path: {fileID: 11400000, guid: 0c6c0025db10a1d4b894367bde6e9b7e, type: 2}
+    - stepSprite: {fileID: 21300000, guid: b6b4111a490838e4eaaac8ce1043497f, type: 3}
+      path: {fileID: 11400000, guid: 13433cf201534344db78777764af6e48, type: 2}
+    - stepSprite: {fileID: 21300000, guid: 3ba8d5eb990e5024e88e2449c892dfaf, type: 3}
+      path: {fileID: 11400000, guid: 7c399d855637bb640a7ee94d6b929203, type: 2}
+    - stepSprite: {fileID: 21300000, guid: 1b33e81e5f3307e4ab3f315f3728838d, type: 3}
+      path: {fileID: 11400000, guid: b04395554895e7e4bbea1b547064cef1, type: 2}
+    carvingFrames:
+    - {fileID: 21300000, guid: 8be5d959fd184cd4c83915251fc515de, type: 3}
+    - {fileID: 21300000, guid: b6b4111a490838e4eaaac8ce1043497f, type: 3}
+    - {fileID: 21300000, guid: 3ba8d5eb990e5024e88e2449c892dfaf, type: 3}
+    - {fileID: 21300000, guid: 1b33e81e5f3307e4ab3f315f3728838d, type: 3}
+    - {fileID: 21300000, guid: 58d3618a39e24da4f8732cadf9e8acf3, type: 3}
+    polishingFrames:
+    - {fileID: 1893782487, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1893782487, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1893782487, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1893782487, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1893782487, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: 1893782487, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1893782487, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1893782487, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1893782487, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1893782487, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: 21300000, guid: 501483be998343a4cb0e252ce38c1379, type: 3}
+  - stoneKind: 0
+    stoneForm: 1
+    templateId: cloud
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: 0d6aceb14420ac44f9a8b019d453b3eb, type: 3}
+      path: {fileID: 11400000, guid: 74fd46f94a21e0641989bf5eeb97060e, type: 2}
+    - stepSprite: {fileID: 21300000, guid: c55daa5fb85740f4dac2799f79b388a6, type: 3}
+      path: {fileID: 11400000, guid: 7a950a71b7d3177488f27d7e0a7fda96, type: 2}
+    - stepSprite: {fileID: 21300000, guid: ea8287b3e9b5b9d4481ae14d29b3e97a, type: 3}
+      path: {fileID: 11400000, guid: 530984f638f1df541b5d31f344500598, type: 2}
+    - stepSprite: {fileID: 21300000, guid: c636246f6772e3e4d8b20458b5a2a385, type: 3}
+      path: {fileID: 11400000, guid: 93837b4c6702eee49955f512afea6892, type: 2}
+    carvingFrames:
+    - {fileID: 21300000, guid: 0d6aceb14420ac44f9a8b019d453b3eb, type: 3}
+    - {fileID: 21300000, guid: c55daa5fb85740f4dac2799f79b388a6, type: 3}
+    - {fileID: 21300000, guid: ea8287b3e9b5b9d4481ae14d29b3e97a, type: 3}
+    - {fileID: 21300000, guid: c636246f6772e3e4d8b20458b5a2a385, type: 3}
+    - {fileID: 21300000, guid: 0222e88d0875ffa42a39f4ec510ab924, type: 3}
+    polishingFrames:
+    - {fileID: -1428038528, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1428038528, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1428038528, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1428038528, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1428038528, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: -1428038528, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1428038528, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1428038528, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1428038528, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1428038528, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: 21300000, guid: d69be239afe904e4385849fbb7487a6f, type: 3}
+  - stoneKind: 0
+    stoneForm: 1
+    templateId: bamboo
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: 9703f275cd3eba04d9f09bb315d54daf, type: 3}
+      path: {fileID: 11400000, guid: cb06157d0c4e7c1488bed50925d70dfa, type: 2}
+    - stepSprite: {fileID: 21300000, guid: 2c0c40fede58f074d823912ce58f6e9f, type: 3}
+      path: {fileID: 11400000, guid: 93af680e6b5f23144bc223d75c695e0b, type: 2}
+    - stepSprite: {fileID: 21300000, guid: 9a2ca837b6746a5449778bdbf1477a42, type: 3}
+      path: {fileID: 11400000, guid: 108be1faaa9389248bc464c9a537f40d, type: 2}
+    - stepSprite: {fileID: 21300000, guid: b0dbda61a3a6ec44c839012bc0655921, type: 3}
+      path: {fileID: 11400000, guid: 423d093630f210f40ace95f6ed75326b, type: 2}
+    carvingFrames:
+    - {fileID: 21300000, guid: 9703f275cd3eba04d9f09bb315d54daf, type: 3}
+    - {fileID: 21300000, guid: 2c0c40fede58f074d823912ce58f6e9f, type: 3}
+    - {fileID: 21300000, guid: 9a2ca837b6746a5449778bdbf1477a42, type: 3}
+    - {fileID: 21300000, guid: b0dbda61a3a6ec44c839012bc0655921, type: 3}
+    - {fileID: 21300000, guid: 9c65a56ddb075a9428d854f91e899fa6, type: 3}
+    polishingFrames:
+    - {fileID: -1503581797, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1503581797, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1503581797, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1503581797, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1503581797, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: -1503581797, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1503581797, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1503581797, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1503581797, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1503581797, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: 21300000, guid: 9163467282d7dc94d8f307ece835c5a3, type: 3}
+  - stoneKind: 0
+    stoneForm: 1
+    templateId: crane
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: d7f7265bb06a8754f972019eb6560304, type: 3}
+      path: {fileID: 11400000, guid: e711314301ae1fb4f96894a806a9a818, type: 2}
+    - stepSprite: {fileID: 21300000, guid: 6563a3b1c0825d848acd300b077d9cfa, type: 3}
+      path: {fileID: 11400000, guid: ae6e09d70ae8a444f9262e2340b0bae7, type: 2}
+    - stepSprite: {fileID: 21300000, guid: 79c0b64ab22e83e41b8f9c337ecc9e4c, type: 3}
+      path: {fileID: 11400000, guid: 440c1d4ad1c196f49b53ca0cd26b6e39, type: 2}
+    - stepSprite: {fileID: 21300000, guid: 3bf9e3cf24a5e4248b03df3db031ee7f, type: 3}
+      path: {fileID: 11400000, guid: 5a618ac96e9e0434087a79d2fa20d4e0, type: 2}
+    carvingFrames:
+    - {fileID: 21300000, guid: d7f7265bb06a8754f972019eb6560304, type: 3}
+    - {fileID: 21300000, guid: 6563a3b1c0825d848acd300b077d9cfa, type: 3}
+    - {fileID: 21300000, guid: 79c0b64ab22e83e41b8f9c337ecc9e4c, type: 3}
+    - {fileID: 21300000, guid: 3bf9e3cf24a5e4248b03df3db031ee7f, type: 3}
+    - {fileID: 21300000, guid: 0828dc75b8df59b4894984eda6f64dfc, type: 3}
+    polishingFrames:
+    - {fileID: 1754510609, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1754510609, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1754510609, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1754510609, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1754510609, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: 1754510609, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1754510609, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1754510609, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1754510609, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1754510609, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: 21300000, guid: aa52c4f65e592994182093f2fd1a3e4e, type: 3}
+  - stoneKind: 0
+    stoneForm: 1
+    templateId: landscape
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: 03a0ae5a0e2e0b0489fd9aa83a3e25ef, type: 3}
+      path: {fileID: 11400000, guid: 3776264811923984ea43deaaf4e6e7a4, type: 2}
+    - stepSprite: {fileID: 21300000, guid: 537dda07206664b44b1eb1dc7964c8bc, type: 3}
+      path: {fileID: 11400000, guid: a8e47f1f913a4ee41a08aa8047f4a146, type: 2}
+    - stepSprite: {fileID: 21300000, guid: 31373abb918c0d8408345bac76e8a39e, type: 3}
+      path: {fileID: 11400000, guid: 487142f9cb54193499c77a17ccf45327, type: 2}
+    - stepSprite: {fileID: 21300000, guid: eeff41ffd889686409908a797052cc32, type: 3}
+      path: {fileID: 11400000, guid: b2a5b689f7b8b7048b0d98a4ff00870f, type: 2}
+    carvingFrames:
+    - {fileID: 21300000, guid: 03a0ae5a0e2e0b0489fd9aa83a3e25ef, type: 3}
+    - {fileID: 21300000, guid: 537dda07206664b44b1eb1dc7964c8bc, type: 3}
+    - {fileID: 21300000, guid: 31373abb918c0d8408345bac76e8a39e, type: 3}
+    - {fileID: 21300000, guid: eeff41ffd889686409908a797052cc32, type: 3}
+    - {fileID: 21300000, guid: 404b1814e8164e14aad7b4037156b6f8, type: 3}
+    polishingFrames:
+    - {fileID: -1152809673, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1152809673, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1152809673, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1152809673, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1152809673, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: -1152809673, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1152809673, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1152809673, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1152809673, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1152809673, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: 21300000, guid: b3e22efbd4201e540828e515dbe2cac4, type: 3}
+  - stoneKind: 0
+    stoneForm: 2
+    templateId: plain
+    carvingSteps:
+    - stepSprite: {fileID: 8998669255262909909, guid: 4171659cf729a8c47826bd95c9ff6127, type: 3}
+      path: {fileID: 11400000, guid: 0c6c0025db10a1d4b894367bde6e9b7e, type: 2}
+    - stepSprite: {fileID: -1103551327868588689, guid: ef6ec6e3517fd9d4b99d79fd5669c217, type: 3}
+      path: {fileID: 11400000, guid: 13433cf201534344db78777764af6e48, type: 2}
+    - stepSprite: {fileID: 1922995882816851270, guid: e7cd03611f592494092cef43d7d4760f, type: 3}
+      path: {fileID: 11400000, guid: 7c399d855637bb640a7ee94d6b929203, type: 2}
+    - stepSprite: {fileID: -1525616563502949904, guid: 485f1002721ddb545843c6ae80e18745, type: 3}
+      path: {fileID: 11400000, guid: b04395554895e7e4bbea1b547064cef1, type: 2}
+    carvingFrames:
+    - {fileID: 2140078966, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 2140078966, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 2140078966, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 2140078966, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 2140078966, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: 2140078966, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 2140078966, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 2140078966, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 2140078966, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 2140078966, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: 2140078966, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 2140078966, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 2140078966, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 2140078966, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 2140078966, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: 2140078966, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+  - stoneKind: 0
+    stoneForm: 2
+    templateId: cloud
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: 5ea082f3ed1c00b0193223cead8566db, type: 3}
+      path: {fileID: 11400000, guid: 74fd46f94a21e0641989bf5eeb97060e, type: 2}
+    - stepSprite: {fileID: 21300000, guid: 5ea082f3ed1c00b0193223cead8566db, type: 3}
+      path: {fileID: 11400000, guid: 7a950a71b7d3177488f27d7e0a7fda96, type: 2}
+    - stepSprite: {fileID: 21300000, guid: 5ea082f3ed1c00b0193223cead8566db, type: 3}
+      path: {fileID: 11400000, guid: 530984f638f1df541b5d31f344500598, type: 2}
+    - stepSprite: {fileID: 21300000, guid: 5ea082f3ed1c00b0193223cead8566db, type: 3}
+      path: {fileID: 11400000, guid: 93837b4c6702eee49955f512afea6892, type: 2}
+    carvingFrames:
+    - {fileID: -594771343, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -594771343, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -594771343, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -594771343, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -594771343, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: -594771343, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -594771343, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -594771343, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -594771343, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -594771343, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: -594771343, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -594771343, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -594771343, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -594771343, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -594771343, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: -594771343, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+  - stoneKind: 0
+    stoneForm: 2
+    templateId: bamboo
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: c9763bfa7d98ac4dde288b9f78ec197e, type: 3}
+      path: {fileID: 11400000, guid: cb06157d0c4e7c1488bed50925d70dfa, type: 2}
+    - stepSprite: {fileID: 21300000, guid: c9763bfa7d98ac4dde288b9f78ec197e, type: 3}
+      path: {fileID: 11400000, guid: 93af680e6b5f23144bc223d75c695e0b, type: 2}
+    - stepSprite: {fileID: 21300000, guid: c9763bfa7d98ac4dde288b9f78ec197e, type: 3}
+      path: {fileID: 11400000, guid: 108be1faaa9389248bc464c9a537f40d, type: 2}
+    - stepSprite: {fileID: 21300000, guid: c9763bfa7d98ac4dde288b9f78ec197e, type: 3}
+      path: {fileID: 11400000, guid: 423d093630f210f40ace95f6ed75326b, type: 2}
+    carvingFrames:
+    - {fileID: 1939252775, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1939252775, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1939252775, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1939252775, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1939252775, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: 1939252775, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1939252775, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1939252775, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1939252775, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1939252775, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: 1939252775, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1939252775, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1939252775, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1939252775, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1939252775, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: 1939252775, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+  - stoneKind: 0
+    stoneForm: 2
+    templateId: crane
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: ce9d36a1fe46ab43b1e7cb671443a85e, type: 3}
+      path: {fileID: 11400000, guid: e711314301ae1fb4f96894a806a9a818, type: 2}
+    - stepSprite: {fileID: 21300000, guid: ce9d36a1fe46ab43b1e7cb671443a85e, type: 3}
+      path: {fileID: 11400000, guid: ae6e09d70ae8a444f9262e2340b0bae7, type: 2}
+    - stepSprite: {fileID: 21300000, guid: ce9d36a1fe46ab43b1e7cb671443a85e, type: 3}
+      path: {fileID: 11400000, guid: 440c1d4ad1c196f49b53ca0cd26b6e39, type: 2}
+    - stepSprite: {fileID: 21300000, guid: ce9d36a1fe46ab43b1e7cb671443a85e, type: 3}
+      path: {fileID: 11400000, guid: 5a618ac96e9e0434087a79d2fa20d4e0, type: 2}
+    carvingFrames:
+    - {fileID: 673583973, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 673583973, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 673583973, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 673583973, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 673583973, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: 673583973, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 673583973, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 673583973, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 673583973, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 673583973, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: 673583973, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 673583973, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 673583973, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 673583973, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 673583973, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: 673583973, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+  - stoneKind: 0
+    stoneForm: 2
+    templateId: landscape
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: b51f508a1670a8d4f19efabc63d98950, type: 3}
+      path: {fileID: 11400000, guid: 3776264811923984ea43deaaf4e6e7a4, type: 2}
+    - stepSprite: {fileID: 21300000, guid: b51f508a1670a8d4f19efabc63d98950, type: 3}
+      path: {fileID: 11400000, guid: a8e47f1f913a4ee41a08aa8047f4a146, type: 2}
+    - stepSprite: {fileID: 21300000, guid: b51f508a1670a8d4f19efabc63d98950, type: 3}
+      path: {fileID: 11400000, guid: 487142f9cb54193499c77a17ccf45327, type: 2}
+    - stepSprite: {fileID: 21300000, guid: b51f508a1670a8d4f19efabc63d98950, type: 3}
+      path: {fileID: 11400000, guid: b2a5b689f7b8b7048b0d98a4ff00870f, type: 2}
+    carvingFrames:
+    - {fileID: -1956645900, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1956645900, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1956645900, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1956645900, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1956645900, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: -1956645900, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1956645900, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1956645900, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1956645900, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1956645900, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: -1956645900, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1956645900, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1956645900, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1956645900, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1956645900, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: -1956645900, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+  - stoneKind: 0
+    stoneForm: 3
+    templateId: plain
+    carvingSteps:
+    - stepSprite: {fileID: 8998669255262909909, guid: 4171659cf729a8c47826bd95c9ff6127, type: 3}
+      path: {fileID: 11400000, guid: 0c6c0025db10a1d4b894367bde6e9b7e, type: 2}
+    - stepSprite: {fileID: -1103551327868588689, guid: ef6ec6e3517fd9d4b99d79fd5669c217, type: 3}
+      path: {fileID: 11400000, guid: 13433cf201534344db78777764af6e48, type: 2}
+    - stepSprite: {fileID: 1922995882816851270, guid: e7cd03611f592494092cef43d7d4760f, type: 3}
+      path: {fileID: 11400000, guid: 7c399d855637bb640a7ee94d6b929203, type: 2}
+    - stepSprite: {fileID: -1525616563502949904, guid: 485f1002721ddb545843c6ae80e18745, type: 3}
+      path: {fileID: 11400000, guid: b04395554895e7e4bbea1b547064cef1, type: 2}
+    carvingFrames:
+    - {fileID: -179361663, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -179361663, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -179361663, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -179361663, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -179361663, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: -179361663, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -179361663, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -179361663, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -179361663, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -179361663, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: -179361663, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -179361663, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -179361663, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -179361663, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -179361663, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: -179361663, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+  - stoneKind: 0
+    stoneForm: 3
+    templateId: cloud
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: 5ea082f3ed1c00b0193223cead8566db, type: 3}
+      path: {fileID: 11400000, guid: 74fd46f94a21e0641989bf5eeb97060e, type: 2}
+    - stepSprite: {fileID: 21300000, guid: 5ea082f3ed1c00b0193223cead8566db, type: 3}
+      path: {fileID: 11400000, guid: 7a950a71b7d3177488f27d7e0a7fda96, type: 2}
+    - stepSprite: {fileID: 21300000, guid: 5ea082f3ed1c00b0193223cead8566db, type: 3}
+      path: {fileID: 11400000, guid: 530984f638f1df541b5d31f344500598, type: 2}
+    - stepSprite: {fileID: 21300000, guid: 5ea082f3ed1c00b0193223cead8566db, type: 3}
+      path: {fileID: 11400000, guid: 93837b4c6702eee49955f512afea6892, type: 2}
+    carvingFrames:
+    - {fileID: -1449098721, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1449098721, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1449098721, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1449098721, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1449098721, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: -1449098721, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1449098721, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1449098721, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1449098721, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1449098721, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: -1449098721, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1449098721, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1449098721, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1449098721, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1449098721, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: -1449098721, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+  - stoneKind: 0
+    stoneForm: 3
+    templateId: bamboo
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: c9763bfa7d98ac4dde288b9f78ec197e, type: 3}
+      path: {fileID: 11400000, guid: cb06157d0c4e7c1488bed50925d70dfa, type: 2}
+    - stepSprite: {fileID: 21300000, guid: c9763bfa7d98ac4dde288b9f78ec197e, type: 3}
+      path: {fileID: 11400000, guid: 93af680e6b5f23144bc223d75c695e0b, type: 2}
+    - stepSprite: {fileID: 21300000, guid: c9763bfa7d98ac4dde288b9f78ec197e, type: 3}
+      path: {fileID: 11400000, guid: 108be1faaa9389248bc464c9a537f40d, type: 2}
+    - stepSprite: {fileID: 21300000, guid: c9763bfa7d98ac4dde288b9f78ec197e, type: 3}
+      path: {fileID: 11400000, guid: 423d093630f210f40ace95f6ed75326b, type: 2}
+    carvingFrames:
+    - {fileID: -2048356595, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2048356595, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2048356595, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2048356595, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2048356595, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: -2048356595, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2048356595, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2048356595, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2048356595, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2048356595, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: -2048356595, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2048356595, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2048356595, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2048356595, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2048356595, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: -2048356595, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+  - stoneKind: 0
+    stoneForm: 3
+    templateId: crane
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: ce9d36a1fe46ab43b1e7cb671443a85e, type: 3}
+      path: {fileID: 11400000, guid: e711314301ae1fb4f96894a806a9a818, type: 2}
+    - stepSprite: {fileID: 21300000, guid: ce9d36a1fe46ab43b1e7cb671443a85e, type: 3}
+      path: {fileID: 11400000, guid: ae6e09d70ae8a444f9262e2340b0bae7, type: 2}
+    - stepSprite: {fileID: 21300000, guid: ce9d36a1fe46ab43b1e7cb671443a85e, type: 3}
+      path: {fileID: 11400000, guid: 440c1d4ad1c196f49b53ca0cd26b6e39, type: 2}
+    - stepSprite: {fileID: 21300000, guid: ce9d36a1fe46ab43b1e7cb671443a85e, type: 3}
+      path: {fileID: 11400000, guid: 5a618ac96e9e0434087a79d2fa20d4e0, type: 2}
+    carvingFrames:
+    - {fileID: 265212935, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 265212935, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 265212935, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 265212935, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 265212935, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: 265212935, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 265212935, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 265212935, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 265212935, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 265212935, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: 265212935, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 265212935, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 265212935, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 265212935, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 265212935, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: 265212935, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+  - stoneKind: 0
+    stoneForm: 3
+    templateId: landscape
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: b51f508a1670a8d4f19efabc63d98950, type: 3}
+      path: {fileID: 11400000, guid: 3776264811923984ea43deaaf4e6e7a4, type: 2}
+    - stepSprite: {fileID: 21300000, guid: b51f508a1670a8d4f19efabc63d98950, type: 3}
+      path: {fileID: 11400000, guid: a8e47f1f913a4ee41a08aa8047f4a146, type: 2}
+    - stepSprite: {fileID: 21300000, guid: b51f508a1670a8d4f19efabc63d98950, type: 3}
+      path: {fileID: 11400000, guid: 487142f9cb54193499c77a17ccf45327, type: 2}
+    - stepSprite: {fileID: 21300000, guid: b51f508a1670a8d4f19efabc63d98950, type: 3}
+      path: {fileID: 11400000, guid: b2a5b689f7b8b7048b0d98a4ff00870f, type: 2}
+    carvingFrames:
+    - {fileID: 1779733723, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1779733723, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1779733723, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1779733723, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1779733723, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: 1779733723, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1779733723, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1779733723, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1779733723, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1779733723, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: 1779733723, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1779733723, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1779733723, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1779733723, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1779733723, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: 1779733723, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+  - stoneKind: 0
+    stoneForm: 4
+    templateId: plain
+    carvingSteps:
+    - stepSprite: {fileID: 8998669255262909909, guid: 4171659cf729a8c47826bd95c9ff6127, type: 3}
+      path: {fileID: 11400000, guid: 0c6c0025db10a1d4b894367bde6e9b7e, type: 2}
+    - stepSprite: {fileID: -1103551327868588689, guid: ef6ec6e3517fd9d4b99d79fd5669c217, type: 3}
+      path: {fileID: 11400000, guid: 13433cf201534344db78777764af6e48, type: 2}
+    - stepSprite: {fileID: 1922995882816851270, guid: e7cd03611f592494092cef43d7d4760f, type: 3}
+      path: {fileID: 11400000, guid: 7c399d855637bb640a7ee94d6b929203, type: 2}
+    - stepSprite: {fileID: -1525616563502949904, guid: 485f1002721ddb545843c6ae80e18745, type: 3}
+      path: {fileID: 11400000, guid: b04395554895e7e4bbea1b547064cef1, type: 2}
+    carvingFrames:
+    - {fileID: 424248206, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 424248206, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 424248206, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 424248206, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 424248206, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: 424248206, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 424248206, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 424248206, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 424248206, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 424248206, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: 424248206, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 424248206, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 424248206, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 424248206, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 424248206, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: 424248206, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+  - stoneKind: 0
+    stoneForm: 4
+    templateId: cloud
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: 5ea082f3ed1c00b0193223cead8566db, type: 3}
+      path: {fileID: 11400000, guid: 74fd46f94a21e0641989bf5eeb97060e, type: 2}
+    - stepSprite: {fileID: 21300000, guid: 5ea082f3ed1c00b0193223cead8566db, type: 3}
+      path: {fileID: 11400000, guid: 7a950a71b7d3177488f27d7e0a7fda96, type: 2}
+    - stepSprite: {fileID: 21300000, guid: 5ea082f3ed1c00b0193223cead8566db, type: 3}
+      path: {fileID: 11400000, guid: 530984f638f1df541b5d31f344500598, type: 2}
+    - stepSprite: {fileID: 21300000, guid: 5ea082f3ed1c00b0193223cead8566db, type: 3}
+      path: {fileID: 11400000, guid: 93837b4c6702eee49955f512afea6892, type: 2}
+    carvingFrames:
+    - {fileID: -368406733, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -368406733, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -368406733, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -368406733, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -368406733, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: -368406733, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -368406733, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -368406733, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -368406733, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -368406733, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: -368406733, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -368406733, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -368406733, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -368406733, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -368406733, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: -368406733, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+  - stoneKind: 0
+    stoneForm: 4
+    templateId: bamboo
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: c9763bfa7d98ac4dde288b9f78ec197e, type: 3}
+      path: {fileID: 11400000, guid: cb06157d0c4e7c1488bed50925d70dfa, type: 2}
+    - stepSprite: {fileID: 21300000, guid: c9763bfa7d98ac4dde288b9f78ec197e, type: 3}
+      path: {fileID: 11400000, guid: 93af680e6b5f23144bc223d75c695e0b, type: 2}
+    - stepSprite: {fileID: 21300000, guid: c9763bfa7d98ac4dde288b9f78ec197e, type: 3}
+      path: {fileID: 11400000, guid: 108be1faaa9389248bc464c9a537f40d, type: 2}
+    - stepSprite: {fileID: 21300000, guid: c9763bfa7d98ac4dde288b9f78ec197e, type: 3}
+      path: {fileID: 11400000, guid: 423d093630f210f40ace95f6ed75326b, type: 2}
+    carvingFrames:
+    - {fileID: -2136493084, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2136493084, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2136493084, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2136493084, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2136493084, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: -2136493084, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2136493084, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2136493084, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2136493084, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2136493084, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: -2136493084, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2136493084, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2136493084, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2136493084, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -2136493084, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: -2136493084, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+  - stoneKind: 0
+    stoneForm: 4
+    templateId: crane
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: ce9d36a1fe46ab43b1e7cb671443a85e, type: 3}
+      path: {fileID: 11400000, guid: e711314301ae1fb4f96894a806a9a818, type: 2}
+    - stepSprite: {fileID: 21300000, guid: ce9d36a1fe46ab43b1e7cb671443a85e, type: 3}
+      path: {fileID: 11400000, guid: ae6e09d70ae8a444f9262e2340b0bae7, type: 2}
+    - stepSprite: {fileID: 21300000, guid: ce9d36a1fe46ab43b1e7cb671443a85e, type: 3}
+      path: {fileID: 11400000, guid: 440c1d4ad1c196f49b53ca0cd26b6e39, type: 2}
+    - stepSprite: {fileID: 21300000, guid: ce9d36a1fe46ab43b1e7cb671443a85e, type: 3}
+      path: {fileID: 11400000, guid: 5a618ac96e9e0434087a79d2fa20d4e0, type: 2}
+    carvingFrames:
+    - {fileID: -364965569, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -364965569, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -364965569, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -364965569, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -364965569, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: -364965569, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -364965569, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -364965569, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -364965569, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -364965569, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: -364965569, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -364965569, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -364965569, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -364965569, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -364965569, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: -364965569, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+  - stoneKind: 0
+    stoneForm: 4
+    templateId: landscape
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: b51f508a1670a8d4f19efabc63d98950, type: 3}
+      path: {fileID: 11400000, guid: 3776264811923984ea43deaaf4e6e7a4, type: 2}
+    - stepSprite: {fileID: 21300000, guid: b51f508a1670a8d4f19efabc63d98950, type: 3}
+      path: {fileID: 11400000, guid: a8e47f1f913a4ee41a08aa8047f4a146, type: 2}
+    - stepSprite: {fileID: 21300000, guid: b51f508a1670a8d4f19efabc63d98950, type: 3}
+      path: {fileID: 11400000, guid: 487142f9cb54193499c77a17ccf45327, type: 2}
+    - stepSprite: {fileID: 21300000, guid: b51f508a1670a8d4f19efabc63d98950, type: 3}
+      path: {fileID: 11400000, guid: b2a5b689f7b8b7048b0d98a4ff00870f, type: 2}
+    carvingFrames:
+    - {fileID: -1952283131, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1952283131, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1952283131, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1952283131, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1952283131, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: -1952283131, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1952283131, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1952283131, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1952283131, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1952283131, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: -1952283131, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1952283131, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1952283131, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1952283131, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1952283131, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: -1952283131, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+  - stoneKind: 0
+    stoneForm: 5
+    templateId: plain
+    carvingSteps:
+    - stepSprite: {fileID: 8998669255262909909, guid: 4171659cf729a8c47826bd95c9ff6127, type: 3}
+      path: {fileID: 11400000, guid: 0c6c0025db10a1d4b894367bde6e9b7e, type: 2}
+    - stepSprite: {fileID: -1103551327868588689, guid: ef6ec6e3517fd9d4b99d79fd5669c217, type: 3}
+      path: {fileID: 11400000, guid: 13433cf201534344db78777764af6e48, type: 2}
+    - stepSprite: {fileID: 1922995882816851270, guid: e7cd03611f592494092cef43d7d4760f, type: 3}
+      path: {fileID: 11400000, guid: 7c399d855637bb640a7ee94d6b929203, type: 2}
+    - stepSprite: {fileID: -1525616563502949904, guid: 485f1002721ddb545843c6ae80e18745, type: 3}
+      path: {fileID: 11400000, guid: b04395554895e7e4bbea1b547064cef1, type: 2}
+    carvingFrames:
+    - {fileID: -618181068, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -618181068, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -618181068, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -618181068, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -618181068, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: -618181068, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -618181068, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -618181068, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -618181068, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -618181068, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: -618181068, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -618181068, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -618181068, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -618181068, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -618181068, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: -618181068, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+  - stoneKind: 0
+    stoneForm: 5
+    templateId: cloud
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: 5ea082f3ed1c00b0193223cead8566db, type: 3}
+      path: {fileID: 11400000, guid: 74fd46f94a21e0641989bf5eeb97060e, type: 2}
+    - stepSprite: {fileID: 21300000, guid: 5ea082f3ed1c00b0193223cead8566db, type: 3}
+      path: {fileID: 11400000, guid: 7a950a71b7d3177488f27d7e0a7fda96, type: 2}
+    - stepSprite: {fileID: 21300000, guid: 5ea082f3ed1c00b0193223cead8566db, type: 3}
+      path: {fileID: 11400000, guid: 530984f638f1df541b5d31f344500598, type: 2}
+    - stepSprite: {fileID: 21300000, guid: 5ea082f3ed1c00b0193223cead8566db, type: 3}
+      path: {fileID: 11400000, guid: 93837b4c6702eee49955f512afea6892, type: 2}
+    carvingFrames:
+    - {fileID: 1768954184, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1768954184, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1768954184, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1768954184, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1768954184, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: 1768954184, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1768954184, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1768954184, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1768954184, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1768954184, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: 1768954184, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1768954184, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1768954184, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1768954184, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 1768954184, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: 1768954184, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+  - stoneKind: 0
+    stoneForm: 5
+    templateId: bamboo
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: c9763bfa7d98ac4dde288b9f78ec197e, type: 3}
+      path: {fileID: 11400000, guid: cb06157d0c4e7c1488bed50925d70dfa, type: 2}
+    - stepSprite: {fileID: 21300000, guid: c9763bfa7d98ac4dde288b9f78ec197e, type: 3}
+      path: {fileID: 11400000, guid: 93af680e6b5f23144bc223d75c695e0b, type: 2}
+    - stepSprite: {fileID: 21300000, guid: c9763bfa7d98ac4dde288b9f78ec197e, type: 3}
+      path: {fileID: 11400000, guid: 108be1faaa9389248bc464c9a537f40d, type: 2}
+    - stepSprite: {fileID: 21300000, guid: c9763bfa7d98ac4dde288b9f78ec197e, type: 3}
+      path: {fileID: 11400000, guid: 423d093630f210f40ace95f6ed75326b, type: 2}
+    carvingFrames:
+    - {fileID: -1881293309, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1881293309, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1881293309, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1881293309, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1881293309, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: -1881293309, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1881293309, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1881293309, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1881293309, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1881293309, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: -1881293309, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1881293309, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1881293309, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1881293309, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1881293309, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: -1881293309, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+  - stoneKind: 0
+    stoneForm: 5
+    templateId: crane
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: ce9d36a1fe46ab43b1e7cb671443a85e, type: 3}
+      path: {fileID: 11400000, guid: e711314301ae1fb4f96894a806a9a818, type: 2}
+    - stepSprite: {fileID: 21300000, guid: ce9d36a1fe46ab43b1e7cb671443a85e, type: 3}
+      path: {fileID: 11400000, guid: ae6e09d70ae8a444f9262e2340b0bae7, type: 2}
+    - stepSprite: {fileID: 21300000, guid: ce9d36a1fe46ab43b1e7cb671443a85e, type: 3}
+      path: {fileID: 11400000, guid: 440c1d4ad1c196f49b53ca0cd26b6e39, type: 2}
+    - stepSprite: {fileID: 21300000, guid: ce9d36a1fe46ab43b1e7cb671443a85e, type: 3}
+      path: {fileID: 11400000, guid: 5a618ac96e9e0434087a79d2fa20d4e0, type: 2}
+    carvingFrames:
+    - {fileID: -1868256657, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1868256657, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1868256657, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1868256657, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1868256657, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: -1868256657, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1868256657, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1868256657, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1868256657, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1868256657, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: -1868256657, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1868256657, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1868256657, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1868256657, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: -1868256657, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: -1868256657, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+  - stoneKind: 0
+    stoneForm: 5
+    templateId: landscape
+    carvingSteps:
+    - stepSprite: {fileID: 21300000, guid: b51f508a1670a8d4f19efabc63d98950, type: 3}
+      path: {fileID: 11400000, guid: 3776264811923984ea43deaaf4e6e7a4, type: 2}
+    - stepSprite: {fileID: 21300000, guid: b51f508a1670a8d4f19efabc63d98950, type: 3}
+      path: {fileID: 11400000, guid: a8e47f1f913a4ee41a08aa8047f4a146, type: 2}
+    - stepSprite: {fileID: 21300000, guid: b51f508a1670a8d4f19efabc63d98950, type: 3}
+      path: {fileID: 11400000, guid: 487142f9cb54193499c77a17ccf45327, type: 2}
+    - stepSprite: {fileID: 21300000, guid: b51f508a1670a8d4f19efabc63d98950, type: 3}
+      path: {fileID: 11400000, guid: b2a5b689f7b8b7048b0d98a4ff00870f, type: 2}
+    carvingFrames:
+    - {fileID: 959526533, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 959526533, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 959526533, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 959526533, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 959526533, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    polishingFrames:
+    - {fileID: 959526533, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 959526533, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 959526533, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 959526533, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 959526533, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    waxingFrames:
+    - {fileID: 959526533, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 959526533, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 959526533, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 959526533, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    - {fileID: 959526533, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}
+    finishedSprite: {fileID: 959526533, guid: e0ec85c3f7a207841b4f82203223017f, type: 3}

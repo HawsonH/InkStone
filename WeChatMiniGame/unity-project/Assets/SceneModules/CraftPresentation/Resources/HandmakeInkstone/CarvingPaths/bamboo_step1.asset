@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30804d4b35cffae43b3356339d7d714a, type: 3}
+  m_Name: bamboo_step1
+  m_EditorClassIdentifier: InkStone.CraftPresentation::InkStone.SceneModules.CraftPresentation.CarvingPathAsset
+  version: 3
+  rawStoneContentId: raw-stone.material.duan.rectangle
+  designId: design.bamboo-rectangle
+  transitionSequence: 2
+  strokes:
+  - id: bamboo_outline_1
+    closed: 0
+    points:
+    - {x: 0.5117282, y: 0.820375}
+    - {x: 0.49748287, y: 0.82019943}
+    - {x: 0.48308653, y: 0.8204491}
+    - {x: 0.46833798, y: 0.8221428}
+    - {x: 0.4532232, y: 0.8244611}
+    - {x: 0.4379359, y: 0.8255497}
+    - {x: 0.4225076, y: 0.82511246}
+    - {x: 0.4066671, y: 0.82437456}
+    - {x: 0.38999066, y: 0.8244902}
+    - {x: 0.37204865, y: 0.82603186}
+    - {x: 0.3528617, y: 0.8283601}
+    - {x: 0.3327715, y: 0.83011943}
+    - {x: 0.31180567, y: 0.83092004}
+    - {x: 0.29099268, y: 0.82929885}
+    - {x: 0.27323997, y: 0.8213073}
+    - {x: 0.2605289, y: 0.805169}
+    - {x: 0.25160795, y: 0.78403413}
+    - {x: 0.24426666, y: 0.76183665}
+    - {x: 0.23840588, y: 0.7392849}
+    - {x: 0.23431408, y: 0.7160864}
+    - {x: 0.23041159, y: 0.69365966}
+    - {x: 0.22579889, y: 0.672788}
+    - {x: 0.22163048, y: 0.6524104}
+    - {x: 0.21815024, y: 0.63208485}
+    - {x: 0.21396717, y: 0.6125171}
+    - {x: 0.20884234, y: 0.59373033}
+    - {x: 0.20347604, y: 0.5750926}
+    - {x: 0.19781591, y: 0.55641794}
+    - {x: 0.19269423, y: 0.5375082}
+    - {x: 0.18935442, y: 0.5180371}
+    - {x: 0.18655318, y: 0.49819225}
+    - {x: 0.18242598, y: 0.47822565}
+    - {x: 0.1774058, y: 0.45795232}

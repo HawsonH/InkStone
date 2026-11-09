@@ -1,0 +1,20 @@
+{
+  "name": "InkStone.Settlement.PlayModeTests",
+  "rootNamespace": "InkStone.SceneModules.Settlement.PlayModeTests",
+  "references": [
+    "InkStone.Bootstrap",
+    "InkStone.Settlement"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

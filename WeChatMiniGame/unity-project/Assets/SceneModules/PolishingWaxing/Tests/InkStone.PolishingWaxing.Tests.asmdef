@@ -1,0 +1,27 @@
+{
+  "name": "InkStone.PolishingWaxing.Tests",
+  "rootNamespace": "InkStone.SceneModules.PolishingWaxing.Tests",
+  "references": [
+    "InkStone.Global.Contracts",
+    "InkStone.SceneModules.Contracts",
+    "InkStone.PolishingWaxing",
+    "InkStone.GameContent.Art",
+    "InkStone.Bootstrap"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

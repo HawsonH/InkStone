@@ -1,0 +1,12 @@
+{
+  "repository": "https://github.com/wechat-miniprogram/minigame-tuanjie-transform-sdk",
+  "commit": "915d4bf4f60ef0cd1c29316a8d67257185d609a7",
+  "downloadedUtc": "2026-11-06T13:03:30.4670275Z",
+  "archiveSha256": "3370c85f7484bf82d9304f6c5c6933bd042efa8232606548e720b47eba37295f",
+  "packageVersion": "0.1.1",
+  "changelogHeading": "## 2026-9-16 v0.1.34 【普通更新】",
+  "unityVersion": "6000.5.0f1",
+  "compatibility": "unverified",
+  "importedInUnity": false,
+  "note": "Official package metadata version and changelog version differ; commit is the immutable pin. Unity 6 is described as preview. No export compatibility claim."
+}

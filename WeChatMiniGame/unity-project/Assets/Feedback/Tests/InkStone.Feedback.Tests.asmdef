@@ -1,0 +1,6 @@
+{
+  "name": "InkStone.Feedback.Tests",
+  "references": ["InkStone.Feedback", "InkStone.Feedback.Editor", "InkStone.Global.Contracts", "InkStone.Global.Runtime", "InkStone.Shared", "Unity.ugui"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

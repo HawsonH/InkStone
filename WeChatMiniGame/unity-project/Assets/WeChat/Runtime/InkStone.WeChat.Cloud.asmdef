@@ -1,0 +1,6 @@
+{
+  "name": "InkStone.WeChat.Cloud",
+  "rootNamespace": "InkStone.WeChat.Cloud",
+  "references": ["InkStone.Global.Runtime", "Unity.Addressables", "Unity.ResourceManager"],
+  "autoReferenced": true
+}

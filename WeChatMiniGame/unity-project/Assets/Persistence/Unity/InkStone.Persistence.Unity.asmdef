@@ -1,0 +1,23 @@
+{
+  "name": "InkStone.Persistence.Unity",
+  "rootNamespace": "InkStone.Persistence.Unity",
+  "references": [
+    "Unity.Newtonsoft.Json",
+    "InkStone.Persistence.Contracts",
+    "InkStone.Persistence.Runtime",
+    "InkStone.Persistence.Participants",
+    "InkStone.GameSystems.Currency.Contracts",
+    "InkStone.GameSystems.Stamina.Contracts",
+    "InkStone.GameSystems.Warehouse.Contracts",
+    "InkStone.GameSystems.Order.Contracts"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

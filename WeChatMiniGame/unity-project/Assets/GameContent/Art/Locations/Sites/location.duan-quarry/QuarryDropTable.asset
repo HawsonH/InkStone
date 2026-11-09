@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15d40365423dcd74bb9360cf370301fd, type: 3}
+  m_Name: QuarryDropTable
+  m_EditorClassIdentifier: InkStone.GameContent.Art::InkStone.GameContent.Art.QuarryDropTable
+  _quantities:
+  - Count: 1
+    Weight: 80
+  - Count: 2
+    Weight: 20
+  _rawStones:
+  - RawStoneContentId: raw-stone.material.duan.rectangle
+    ShapeId: shape.rectangle
+    MaterialId: material.duan
+    Weight: 50
+  - RawStoneContentId: raw-stone.material.duan.bar
+    ShapeId: shape.bar
+    MaterialId: material.duan
+    Weight: 50
+  _grades:
+  - GradeId: grade.common
+    BaseScore: 12
+    Weight: 50
+  - GradeId: grade.fine
+    BaseScore: 14
+    Weight: 30
+  - GradeId: grade.superior
+    BaseScore: 16
+    Weight: 14
+  - GradeId: grade.rare
+    BaseScore: 18
+    Weight: 5
+  - GradeId: grade.supreme
+    BaseScore: 20
+    Weight: 1

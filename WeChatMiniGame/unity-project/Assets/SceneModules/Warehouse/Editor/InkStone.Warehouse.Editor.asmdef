@@ -1,0 +1,22 @@
+{
+  "name": "InkStone.Warehouse.Editor",
+  "rootNamespace": "InkStone.SceneModules.Warehouse.Editor",
+  "references": [
+    "InkStone.Warehouse",
+    "InkStone.Shared",
+    "InkStone.Shared.Editor",
+    "Unity.ugui",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -1,0 +1,16 @@
+{
+  "name": "InkStone.Global.Runtime",
+  "rootNamespace": "InkStone.Global.Runtime",
+  "references": [
+    "InkStone.Global.Contracts"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

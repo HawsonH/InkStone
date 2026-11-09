@@ -1,0 +1,6 @@
+{
+  "name": "InkStone.Feedback",
+  "rootNamespace": "InkStone.Feedback",
+  "references": ["InkStone.Global.Contracts", "Unity.ugui"],
+  "autoReferenced": true
+}

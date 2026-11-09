@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3fe7b718ab747b4899dca7b3097d993, type: 3}
+  m_Name: GameFeedback
+  m_EditorClassIdentifier: InkStone.Feedback::InkStone.Feedback.FeedbackProfile
+  Music: {fileID: 8300000, guid: a355d7c3778338b4f883e2032a5ce82d, type: 3}
+  MusicGain: 0.28
+  ContactMusicGain: 0.65
+  MusicFadeSeconds: 0.8
+  ContactTimeout: 0.11
+  ContactFadeSeconds: 0.06
+  VoiceLimit: 8
+  Cues:
+  - Cue: 0
+    Clip: {fileID: 8300000, guid: ce1d3773ac425cc41ae67b35da01ea2a, type: 3}
+    Gain: 0.24
+    MinimumInterval: 0.06
+    HapticPriority: 0
+    AndroidPreset: -1
+  - Cue: 1
+    Clip: {fileID: 8300000, guid: e8d5d00b454955d43aad1eb2bf133e39, type: 3}
+    Gain: 0.25
+    MinimumInterval: 0.1
+    HapticPriority: 1
+    AndroidPreset: 4
+  - Cue: 2
+    Clip: {fileID: 8300000, guid: a7dc87cfd3de37f4f80e45e6f23c78ea, type: 3}
+    Gain: 0.75
+    MinimumInterval: 0.08
+    HapticPriority: 2
+    AndroidPreset: 6
+  - Cue: 3
+    Clip: {fileID: 8300000, guid: e2888bfd215777844afc21d33cee8852, type: 3}
+    Gain: 0.9
+    MinimumInterval: 0.08
+    HapticPriority: 3
+    AndroidPreset: 0
+  - Cue: 4
+    Clip: {fileID: 8300000, guid: 6b56220a190b7774ab5a46ce34c308ef, type: 3}
+    Gain: 0.95
+    MinimumInterval: 0.4
+    HapticPriority: 5
+    AndroidPreset: 16
+  - Cue: 5
+    Clip: {fileID: 8300000, guid: 122890728966ed74b97f7c66afb3f240, type: 3}
+    Gain: 0.45
+    MinimumInterval: 0.08
+    HapticPriority: 1
+    AndroidPreset: 4
+  - Cue: 6
+    Clip: {fileID: 8300000, guid: 65ac34f54d2aa6f4a96cee48ccca6d52, type: 3}
+    Gain: 0.4
+    MinimumInterval: 0.12
+    HapticPriority: 1
+    AndroidPreset: 4
+  - Cue: 7
+    Clip: {fileID: 8300000, guid: baacf7eb814d21a48b5090e5942d8622, type: 3}
+    Gain: 0.45
+    MinimumInterval: 0.18
+    HapticPriority: 1
+    AndroidPreset: 4
+  - Cue: 8
+    Clip: {fileID: 8300000, guid: 37bb7d64de99974478ba665a84b99b7d, type: 3}
+    Gain: 0.22
+    MinimumInterval: 0.12
+    HapticPriority: 3
+    AndroidPreset: 4
+  - Cue: 9
+    Clip: {fileID: 8300000, guid: 37bb7d64de99974478ba665a84b99b7d, type: 3}
+    Gain: 0.35
+    MinimumInterval: 0.18
+    HapticPriority: 4
+    AndroidPreset: 16
+  - Cue: 10
+    Clip: {fileID: 8300000, guid: 37bb7d64de99974478ba665a84b99b7d, type: 3}
+    Gain: 0.55
+    MinimumInterval: 0.4
+    HapticPriority: 5
+    AndroidPreset: 16

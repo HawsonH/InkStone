@@ -1,0 +1,16 @@
+{
+  "name": "InkStone.GameSystems.GameFlow",
+  "rootNamespace": "InkStone.GameSystems.GameFlow",
+  "references": [
+    "InkStone.Global.Contracts"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

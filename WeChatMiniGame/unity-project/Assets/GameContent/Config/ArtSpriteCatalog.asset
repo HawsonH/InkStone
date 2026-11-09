@@ -1,0 +1,427 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1082b3dea40b50e4f9d003b6acf5c8dd, type: 3}
+  m_Name: ArtSpriteCatalog
+  m_EditorClassIdentifier: InkStone.GameContent.Art::InkStone.GameContent.Art.ArtSpriteCatalog
+  _entries:
+  - _key: location/location.duan-quarry/map-pin/main
+    _fallbackKind: 6
+    _sprite: {fileID: -49216671276680437, guid: 3d428767564c13842ade1fc3c3cdc4f1, type: 3}
+  - _key: location/location.duan-quarry/quarry-background/main
+    _fallbackKind: 6
+    _sprite: {fileID: 5187008817549742388, guid: 8d59aab2aae0142439b25291adf1f004, type: 3}
+  - _key: location/location.duan-quarry/quarry-stone/main
+    _fallbackKind: 6
+    _sprite: {fileID: 5725184139431673129, guid: 48847b2f6c02f41468fe29fb563ca561, type: 3}
+  - _key: map/map.zhaoqing/overview
+    _fallbackKind: 6
+    _sprite: {fileID: -4276307609272850541, guid: 82e21329aff24b349923ce15c2447e15, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.ancient-jade-bar/draft/main
+    _fallbackKind: 2
+    _sprite: {fileID: 21300000, guid: 0b7cedd3469f750469298f137c3b67a0, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.ancient-jade-bar/draft/thumbnail
+    _fallbackKind: 2
+    _sprite: {fileID: 21300000, guid: 8af7a1bdd30a58f4ea4043a686e1a592, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.ancient-jade-bar/finished/main
+    _fallbackKind: 4
+    _sprite: {fileID: 21300000, guid: 7712d0ba78d9e2e40a84f28c4e3274e4, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.ancient-jade-bar/finished/thumbnail
+    _fallbackKind: 4
+    _sprite: {fileID: 21300000, guid: a45e83070c5220148968dc4b7bdc1c18, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.ancient-jade-bar/process/carving/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 157d3cd2fc847944280bfd2b1182a9fd, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.ancient-jade-bar/process/carving/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 2164f821518430d43a5583643c5d7535, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.ancient-jade-bar/process/carving/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 8bffec92bba25344ea44e303be81d41d, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.ancient-jade-bar/process/polishing/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: c9798d98e4062c74fb2e0f91329abdaf, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.ancient-jade-bar/process/polishing/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 4db302bebc4301741bfea60ae9690c66, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.ancient-jade-bar/process/polishing/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 29b6149a0c168ae43892f3b8ae5bc6a0, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.ancient-jade-bar/process/waxing/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: a8c851830e3c750419ec4fc644f756bb, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.ancient-jade-bar/process/waxing/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 4dbb3493c90737047a8e76503a4abdda, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.ancient-jade-bar/process/waxing/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 8da87a96cd6d5844ba82bc7071b4f0f6, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mist-valley-bar/draft/main
+    _fallbackKind: 2
+    _sprite: {fileID: 21300000, guid: 0fce3314766300147808961201442315, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mist-valley-bar/draft/thumbnail
+    _fallbackKind: 2
+    _sprite: {fileID: 21300000, guid: 58cf149dbba7463448f1529afe824312, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mist-valley-bar/finished/main
+    _fallbackKind: 4
+    _sprite: {fileID: 21300000, guid: 237cfa525545d434fa70fa6bf43cd2f8, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mist-valley-bar/finished/thumbnail
+    _fallbackKind: 4
+    _sprite: {fileID: 21300000, guid: edbc850ae4626094ebba7532a0370870, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mist-valley-bar/process/carving/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: e86bafa2149859e42ba0d7ab2561867d, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mist-valley-bar/process/carving/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 5a4605830f6827240b88a6ba3bbb3376, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mist-valley-bar/process/carving/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 97fc3ed57258d2841b894e6ca87c8956, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mist-valley-bar/process/polishing/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 818c8ec3175d7f74dbdb036994eeb1a3, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mist-valley-bar/process/polishing/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 6d8aea4b1225dea47a025ae504c7bb7a, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mist-valley-bar/process/polishing/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: fdb8553f491f28941b34782cd677ef5e, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mist-valley-bar/process/waxing/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 2a3b7b142f1711b48ae90ed5fbe5968c, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mist-valley-bar/process/waxing/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 28b621cdd4304404aac8b2b9d49083e0, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mist-valley-bar/process/waxing/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: ae92665fdcba11a4f8bbbd089bf0e0dd, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mystic-qilin-bar/draft/main
+    _fallbackKind: 2
+    _sprite: {fileID: 21300000, guid: 196cbc5b08c2f7248a2f4ad2041c3fb9, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mystic-qilin-bar/draft/thumbnail
+    _fallbackKind: 2
+    _sprite: {fileID: 21300000, guid: 0a961600f78b2cd44acedf13d0833a52, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mystic-qilin-bar/finished/main
+    _fallbackKind: 4
+    _sprite: {fileID: 21300000, guid: 98b5e2d8b21191a48b088413446567b7, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mystic-qilin-bar/finished/thumbnail
+    _fallbackKind: 4
+    _sprite: {fileID: 21300000, guid: 89108373fce9109418715517e9f04a0e, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mystic-qilin-bar/process/carving/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: d9f9c4ec1eb491a4595115137fee048d, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mystic-qilin-bar/process/carving/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 1a30d9c7f45261d4f8936ced06cf057a, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mystic-qilin-bar/process/carving/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: a75ca06a51c73064f92723d9608ad9a6, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mystic-qilin-bar/process/polishing/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 4bdfe957ab5b9c74bbcd8b3d3a1e9ef2, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mystic-qilin-bar/process/polishing/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 690c310a0c7c8ee439f4b8c6ab1d4884, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mystic-qilin-bar/process/polishing/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: d9754063c8c908c49a5c0a281807fe76, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mystic-qilin-bar/process/waxing/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 90a8575bfb39fc843bdbfc7229df3082, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mystic-qilin-bar/process/waxing/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 3d9caf04b7f911547972e83863fe0b12, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.mystic-qilin-bar/process/waxing/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 8f4b7abbabe6cad48beff4db9eeab9fe, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plain-heart-bar/draft/main
+    _fallbackKind: 2
+    _sprite: {fileID: 21300000, guid: 66bb4546b1a085e44bd1eecd1049b551, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plain-heart-bar/draft/thumbnail
+    _fallbackKind: 2
+    _sprite: {fileID: 21300000, guid: 26bd62c50816a4e4cbd71877a3ae8729, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plain-heart-bar/finished/main
+    _fallbackKind: 4
+    _sprite: {fileID: 21300000, guid: 365ee9bccf4dbc44da0be2b9fa8f0f27, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plain-heart-bar/finished/thumbnail
+    _fallbackKind: 4
+    _sprite: {fileID: 21300000, guid: 59caf1e5b0936434aa9ede0c39db33a8, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plain-heart-bar/process/carving/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 03ba25a93eb4e104ea633122c0116ab8, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plain-heart-bar/process/carving/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: a01e50f77df1ee84ca6502b42265e3b3, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plain-heart-bar/process/carving/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 4c9905eeb2601ba459201474c8af34b6, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plain-heart-bar/process/polishing/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: d9d460d9c9f5c774b8fe6ebb3478ad67, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plain-heart-bar/process/polishing/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 8dc5618ac6b03b643a91fb96bd861665, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plain-heart-bar/process/polishing/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: d7d386e404c692541974e3dea0808fea, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plain-heart-bar/process/waxing/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 25850ed44f8ef0c4a81690ad4a578254, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plain-heart-bar/process/waxing/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 05b1c90e4305a5a46b6841a1f0d58032, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plum-bar/draft/main
+    _fallbackKind: 2
+    _sprite: {fileID: 21300000, guid: 2b38b3e312223e24e9c121c54375b5b6, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plum-bar/draft/thumbnail
+    _fallbackKind: 2
+    _sprite: {fileID: 21300000, guid: 5e8f19682c2b1a74a9ebb0c387209814, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plum-bar/finished/main
+    _fallbackKind: 4
+    _sprite: {fileID: 21300000, guid: 70daa009bbcff4b49b0eefc9a12fc175, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plum-bar/finished/thumbnail
+    _fallbackKind: 4
+    _sprite: {fileID: 21300000, guid: 25b2320f02f1a3c43880c72b61cac18a, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plum-bar/process/carving/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: e2a493b1f11cb4f43bca487fcfec6bda, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plum-bar/process/carving/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 7a425260da5db344bb7478d17ebdd0da, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plum-bar/process/carving/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 695a5dacc60a3e849aed4e4be3896d24, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plum-bar/process/polishing/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 433beca2d4fb8b34590264c09aec1e32, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plum-bar/process/polishing/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: cdce2cc5a9a480c4099ef9aaa7868ef9, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plum-bar/process/polishing/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: b60f60bcdc1b51748afe89cbe62b1dd5, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plum-bar/process/waxing/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 107b44290b4f4ed49aa790e2c3403252, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plum-bar/process/waxing/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 14aec1d519a81b24996756423ab78862, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.bar/design.plum-bar/process/waxing/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 22862aed575949a4798022382c892436, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.bamboo-rectangle/draft/main
+    _fallbackKind: 2
+    _sprite: {fileID: 21300000, guid: 86064171d6da4d744ba9341f6ae929a8, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.bamboo-rectangle/draft/thumbnail
+    _fallbackKind: 2
+    _sprite: {fileID: 21300000, guid: 9cf0c7360443f7246a302f6e7476ef7e, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.bamboo-rectangle/finished/main
+    _fallbackKind: 4
+    _sprite: {fileID: 21300000, guid: 9163467282d7dc94d8f307ece835c5a3, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.bamboo-rectangle/finished/thumbnail
+    _fallbackKind: 4
+    _sprite: {fileID: 21300000, guid: acbfb2ca51a03c14aa3c0a1c2a7ce8b4, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.bamboo-rectangle/process/carving/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 9703f275cd3eba04d9f09bb315d54daf, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.bamboo-rectangle/process/carving/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 2c0c40fede58f074d823912ce58f6e9f, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.bamboo-rectangle/process/carving/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 9a2ca837b6746a5449778bdbf1477a42, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.bamboo-rectangle/process/polishing/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 8792a6f1d8801f348bfcb8d1f51c683e, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.bamboo-rectangle/process/polishing/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: c61bf222b610c294e9914a604c1bbb73, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.bamboo-rectangle/process/polishing/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: ee4556dece417594db6b85ed8fca1a86, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.bamboo-rectangle/process/waxing/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 4df8930845ae9c04ebc7b215ff596591, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.bamboo-rectangle/process/waxing/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 25e705d8bc0ecf6458c8bc140da27d7d, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.bamboo-rectangle/process/waxing/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 8a64ccf813b962b44a5fb0896fc05a0a, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.cloud-rectangle/draft/main
+    _fallbackKind: 2
+    _sprite: {fileID: 21300000, guid: b3fa28638e929094cba54813732976dd, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.cloud-rectangle/draft/thumbnail
+    _fallbackKind: 2
+    _sprite: {fileID: 21300000, guid: 16ea660f0dc965348b72a27b2428b3d8, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.cloud-rectangle/finished/main
+    _fallbackKind: 4
+    _sprite: {fileID: 21300000, guid: d69be239afe904e4385849fbb7487a6f, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.cloud-rectangle/finished/thumbnail
+    _fallbackKind: 4
+    _sprite: {fileID: 21300000, guid: d59d39c2b9ae5ed43b6b79d1411d8bcb, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.cloud-rectangle/process/carving/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 0d6aceb14420ac44f9a8b019d453b3eb, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.cloud-rectangle/process/carving/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: c55daa5fb85740f4dac2799f79b388a6, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.cloud-rectangle/process/carving/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: ea8287b3e9b5b9d4481ae14d29b3e97a, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.cloud-rectangle/process/polishing/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: d71b9ab0b7138244eabbfcec3397f6a9, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.cloud-rectangle/process/polishing/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: a5c1c699dc14d7143a8449e3f72ac3f2, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.cloud-rectangle/process/polishing/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 4360d8d8f15e0894bbde5aeef1882732, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.cloud-rectangle/process/waxing/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 14408f4acaf516a459c64c779361533d, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.cloud-rectangle/process/waxing/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 95c36d2eac3104f42ad27cd9669f8940, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.cloud-rectangle/process/waxing/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 32faa644397a4a5448a1b6dd15636bca, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.crane-rectangle/draft/main
+    _fallbackKind: 2
+    _sprite: {fileID: 21300000, guid: b82541cea26542f45866540f2e7a6fb7, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.crane-rectangle/draft/thumbnail
+    _fallbackKind: 2
+    _sprite: {fileID: 21300000, guid: cb0d4bb135f1984419aaf4b1e613fbe6, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.crane-rectangle/finished/main
+    _fallbackKind: 4
+    _sprite: {fileID: 21300000, guid: aa52c4f65e592994182093f2fd1a3e4e, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.crane-rectangle/finished/thumbnail
+    _fallbackKind: 4
+    _sprite: {fileID: 21300000, guid: 0086ae4f8c7be9b4b94d7233f5ba7b18, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.crane-rectangle/process/carving/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: d7f7265bb06a8754f972019eb6560304, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.crane-rectangle/process/carving/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 6563a3b1c0825d848acd300b077d9cfa, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.crane-rectangle/process/carving/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 79c0b64ab22e83e41b8f9c337ecc9e4c, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.crane-rectangle/process/polishing/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 8905cd73789bcc443962946878392f8e, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.crane-rectangle/process/polishing/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 68d036bc02701ba49acdce399e506ae1, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.crane-rectangle/process/polishing/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: db5533024e3c30044ae26764a10fa0f2, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.crane-rectangle/process/waxing/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: f749ed6b8086b4d459017795e7c61251, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.crane-rectangle/process/waxing/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 39b4cc6357dd6c1489b4e6cc7bb51b7f, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.crane-rectangle/process/waxing/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 3227d0d5a261bf84a8b6c4ae6af57452, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.landscape-rectangle/draft/main
+    _fallbackKind: 2
+    _sprite: {fileID: 21300000, guid: b2e26cd9b24cad840a3a0e1d6f9d7c55, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.landscape-rectangle/draft/thumbnail
+    _fallbackKind: 2
+    _sprite: {fileID: 21300000, guid: 858168fd4f06f4645b03f58bb8f0ba89, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.landscape-rectangle/finished/main
+    _fallbackKind: 4
+    _sprite: {fileID: 21300000, guid: b3e22efbd4201e540828e515dbe2cac4, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.landscape-rectangle/finished/thumbnail
+    _fallbackKind: 4
+    _sprite: {fileID: 21300000, guid: 1e0453aed64a8ad4a90abd564f0a8926, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.landscape-rectangle/process/carving/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 03a0ae5a0e2e0b0489fd9aa83a3e25ef, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.landscape-rectangle/process/carving/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 537dda07206664b44b1eb1dc7964c8bc, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.landscape-rectangle/process/carving/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 31373abb918c0d8408345bac76e8a39e, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.landscape-rectangle/process/polishing/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 4aca05283b9714a44a9e9b04f3a5b508, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.landscape-rectangle/process/polishing/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 92691ec4bfccd9a4894874c0c7a74051, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.landscape-rectangle/process/polishing/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: ddf0322522491aa40be8ee3472d863e7, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.landscape-rectangle/process/waxing/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 2a70208d2c9e4c34f9503e08e7c984ed, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.landscape-rectangle/process/waxing/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: a9d7e8d65d3451e4a832dc4409f6f4c7, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.landscape-rectangle/process/waxing/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 4343ff93ef3ca384cbbfcdc28aadb8b0, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.plain-rectangle/draft/main
+    _fallbackKind: 2
+    _sprite: {fileID: 21300000, guid: 6e4c83d09e00ffc4a927c63f4d2e9c11, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.plain-rectangle/draft/thumbnail
+    _fallbackKind: 2
+    _sprite: {fileID: 21300000, guid: bc28e687676fcf4409563b16e15c71c5, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.plain-rectangle/finished/main
+    _fallbackKind: 4
+    _sprite: {fileID: 21300000, guid: 501483be998343a4cb0e252ce38c1379, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.plain-rectangle/finished/thumbnail
+    _fallbackKind: 4
+    _sprite: {fileID: 21300000, guid: e6ed979e901313f46afea023094a1956, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.plain-rectangle/process/carving/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 8be5d959fd184cd4c83915251fc515de, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.plain-rectangle/process/carving/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: b6b4111a490838e4eaaac8ce1043497f, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.plain-rectangle/process/carving/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 3ba8d5eb990e5024e88e2449c892dfaf, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.plain-rectangle/process/polishing/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 826e6ab86f0e39d4790d670490ac85c4, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.plain-rectangle/process/polishing/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 0fb9dc6bd61935c418292d52e8d4853b, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.plain-rectangle/process/polishing/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: edffc29f8341692409ef783f3073f6ed, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.plain-rectangle/process/waxing/001
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: e29d8e32b3e3bee42b960c73e0e81862, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.plain-rectangle/process/waxing/002
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 9ada749d6457da349bb6417930968f49, type: 3}
+  - _key: stone/inkstone/raw-stone.material.duan.rectangle/design.plain-rectangle/process/waxing/003
+    _fallbackKind: 3
+    _sprite: {fileID: 21300000, guid: 8aaf4970397fce640aca76a2d1e9b74c, type: 3}
+  - _key: stone/raw/raw-stone.material.duan.bar/main
+    _fallbackKind: 1
+    _sprite: {fileID: 21300000, guid: 2e54eb9988afaf240a7dc7b449fb8487, type: 3}
+  - _key: stone/raw/raw-stone.material.duan.rectangle/main
+    _fallbackKind: 1
+    _sprite: {fileID: 21300000, guid: bc2e6d4c5f2fec041a812ad397a54ddf, type: 3}
+  _fallbacks:
+  - _kind: 1
+    _sprite: {fileID: 21300000, guid: 22cff66120c21a34d84b27d7048f8167, type: 3}
+  - _kind: 3
+    _sprite: {fileID: 21300000, guid: 92817f8cc26b9044691c3382d051f645, type: 3}
+  - _kind: 4
+    _sprite: {fileID: 21300000, guid: 4c7f27858446138458dabb7fb422ff82, type: 3}

@@ -1,0 +1,21 @@
+{
+  "name": "InkStone.Home.Editor",
+  "rootNamespace": "InkStone.SceneModules.Home.Editor",
+  "references": [
+    "InkStone.Home",
+    "InkStone.Shared",
+    "Unity.ugui",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

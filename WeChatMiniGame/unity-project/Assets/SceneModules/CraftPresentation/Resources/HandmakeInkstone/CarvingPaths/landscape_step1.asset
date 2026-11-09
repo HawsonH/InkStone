@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30804d4b35cffae43b3356339d7d714a, type: 3}
+  m_Name: landscape_step1
+  m_EditorClassIdentifier: InkStone.CraftPresentation::InkStone.SceneModules.CraftPresentation.CarvingPathAsset
+  version: 3
+  rawStoneContentId: raw-stone.material.duan.rectangle
+  designId: design.landscape-rectangle
+  transitionSequence: 2
+  strokes:
+  - id: landscape_outline_1
+    closed: 0
+    points:
+    - {x: 0.5113653, y: 0.85080755}
+    - {x: 0.49700636, y: 0.8522056}
+    - {x: 0.4824555, y: 0.85349363}
+    - {x: 0.46754283, y: 0.8554256}
+    - {x: 0.45226517, y: 0.8577086}
+    - {x: 0.43667454, y: 0.8592481}
+    - {x: 0.4204995, y: 0.8607309}
+    - {x: 0.4034636, y: 0.8630957}
+    - {x: 0.38568383, y: 0.8654944}
+    - {x: 0.36739224, y: 0.8668423}
+    - {x: 0.3485834, y: 0.8670535}
+    - {x: 0.32907802, y: 0.86651343}
+    - {x: 0.3091676, y: 0.86473566}
+    - {x: 0.2903562, y: 0.85941607}
+    - {x: 0.27478868, y: 0.84789306}
+    - {x: 0.2630577, y: 0.83038414}
+    - {x: 0.25363043, y: 0.8101014}
+    - {x: 0.24498889, y: 0.78962106}
+    - {x: 0.23720002, y: 0.769097}
+    - {x: 0.23179828, y: 0.7472253}
+    - {x: 0.22915107, y: 0.7238278}
+    - {x: 0.22662789, y: 0.70117974}
+    - {x: 0.2222112, y: 0.68079257}
+    - {x: 0.21685147, y: 0.6616495}
+    - {x: 0.21171984, y: 0.64264274}
+    - {x: 0.20676512, y: 0.62367004}
+    - {x: 0.2019769, y: 0.6047187}
+    - {x: 0.19753513, y: 0.585636}
+    - {x: 0.19322227, y: 0.5664198}
+    - {x: 0.18904139, y: 0.5470525}
+    - {x: 0.18498963, y: 0.5274136}
+    - {x: 0.18044288, y: 0.50744677}
+    - {x: 0.17542067, y: 0.48707014}

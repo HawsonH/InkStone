@@ -1,0 +1,16 @@
+{
+  "name": "InkStone.GameSystems.Stamina",
+  "rootNamespace": "InkStone.GameSystems.Stamina",
+  "references": [
+    "InkStone.GameSystems.Stamina.Contracts"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

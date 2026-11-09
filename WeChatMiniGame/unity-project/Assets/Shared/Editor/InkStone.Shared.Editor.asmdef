@@ -1,0 +1,22 @@
+{
+  "name": "InkStone.Shared.Editor",
+  "rootNamespace": "InkStone.Shared.Editor",
+  "references": [
+    "InkStone.Shared",
+    "InkStone.Carving",
+    "InkStone.CraftPresentation",
+    "InkStone.Design",
+    "InkStone.Quarry"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

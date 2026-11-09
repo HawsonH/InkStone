@@ -1,0 +1,31 @@
+{
+  "name": "InkStone.Persistence.Tests",
+  "rootNamespace": "InkStone.Persistence.Tests",
+  "references": [
+    "InkStone.Persistence.Contracts",
+    "InkStone.Persistence.Runtime",
+    "InkStone.Persistence.Participants",
+    "InkStone.GameSystems.Currency.Contracts",
+    "InkStone.GameSystems.Currency",
+    "InkStone.GameSystems.Stamina.Contracts",
+    "InkStone.GameSystems.Stamina",
+    "InkStone.GameSystems.Warehouse.Contracts",
+    "InkStone.GameSystems.Warehouse",
+    "InkStone.GameSystems.Order.Contracts",
+    "InkStone.GameSystems.Order"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

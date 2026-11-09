@@ -1,0 +1,7 @@
+{
+  "name": "InkStone.Feedback.PlayModeTests",
+  "references": ["InkStone.Feedback", "InkStone.Global.Contracts", "InkStone.SceneModules.Contracts", "InkStone.Settings", "InkStone.Shared", "InkStone.Carving", "Unity.InputSystem", "Unity.InputSystem.TestFramework", "Unity.ugui"],
+  "includePlatforms": [],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "autoReferenced": false
+}

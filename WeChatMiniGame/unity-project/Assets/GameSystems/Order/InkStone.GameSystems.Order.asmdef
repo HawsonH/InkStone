@@ -1,0 +1,17 @@
+{
+  "name": "InkStone.GameSystems.Order",
+  "rootNamespace": "InkStone.GameSystems.Order",
+  "references": [
+    "InkStone.GameSystems.Order.Contracts",
+    "InkStone.GameSystems.Warehouse.Contracts"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

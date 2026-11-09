@@ -1,0 +1,22 @@
+{
+  "name": "InkStone.GameSystems.Warehouse.Tests",
+  "rootNamespace": "InkStone.GameSystems.Warehouse.Tests",
+  "references": [
+    "InkStone.GameSystems.Warehouse.Contracts",
+    "InkStone.GameSystems.Warehouse"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
