@@ -2,6 +2,7 @@
   "name": "InkStone.GameSystems.GameFlow.Unity",
   "rootNamespace": "InkStone.GameSystems.GameFlow.Unity",
   "references": [
+    "InkStone.Feedback",
     "InkStone.GameSystems.GameFlow",
     "InkStone.GameSystems.GameFlow.Runtime",
     "InkStone.GameSystems.GameFlow.SceneModules",
@@ -16,7 +17,10 @@
     "InkStone.GameSystems.Order.Contracts",
     "InkStone.GameSystems.Order",
     "InkStone.Persistence.Contracts",
-    "InkStone.Persistence.Unity"
+    "InkStone.Persistence.Unity",
+    "InkStone.Shared",
+    "InkStone.GameContent.Art",
+    "Unity.ugui"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

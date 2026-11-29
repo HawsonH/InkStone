@@ -1,0 +1,19 @@
+{
+  "name": "InkStone.MaterialSelection.Editor",
+  "references": [
+    "InkStone.MaterialSelection",
+    "InkStone.GameContent.Art",
+    "InkStone.Shared",
+    "Unity.ugui",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

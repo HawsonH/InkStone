@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using InkStone.GameContent.Art;
 using InkStone.GameSystems.Currency.Domain;
 using InkStone.GameSystems.GameFlow.Application;
 using InkStone.GameSystems.GameFlow.Runtime;
@@ -19,6 +21,7 @@ using InkStone.SceneModules.Carving.Contracts;
 using InkStone.SceneModules.Design.Contracts;
 using InkStone.SceneModules.Home.Contracts;
 using InkStone.SceneModules.Map.Contracts;
+using InkStone.SceneModules.MaterialSelection.Contracts;
 using InkStone.SceneModules.Order.Contracts;
 using InkStone.SceneModules.PolishingWaxing.Contracts;
 using InkStone.SceneModules.Quarry.Contracts;
@@ -26,6 +29,7 @@ using InkStone.SceneModules.Settlement.Contracts;
 using InkStone.SceneModules.Settings.Contracts;
 using InkStone.SceneModules.Shop.Contracts;
 using InkStone.SceneModules.Warehouse.Contracts;
+using InkStone.Shared;
 using UnityEngine;
 
 namespace InkStone.GameSystems.GameFlow.Unity
@@ -50,7 +54,7 @@ public sealed class GameFlowInstaller : MonoBehaviour, IGameInstaller
     [SerializeField] private SceneLocations _scenes = new SceneLocations();
 
     [Header("Content")]
-    [SerializeField] private List<LocationContent> _locations = new List<LocationContent>();
+    [SerializeField] private LocationCatalog _locationCatalog;
     [SerializeField] private List<DesignContent> _designs = new List<DesignContent>();
     [SerializeField] private List<DisplayNameContent> _displayNames = new List<DisplayNameContent>();
 
@@ -71,6 +75,11 @@ public sealed class GameFlowInstaller : MonoBehaviour, IGameInstaller
         var orderPool = new OrderPoolService(orders, CreateOrderDefinitions());
         var settlementCalculator = new InkstoneSettlementCalculator();
         var settings = new PlayerPrefsGameSettingsService();
+        var feedback = gameObject.GetComponent<InkStone.Feedback.GameFeedbackController>();
+        if (feedback != null) feedback.ApplySettings(settings.MusicVolume, settings.SoundEffectsVolume, settings.HapticsEnabled);
+        var localization = gameObject.GetComponent<RuntimeLocalizationController>() ??
+            gameObject.AddComponent<RuntimeLocalizationController>();
+        localization.Initialize(settings.Language);
         var settingsOverlay = gameObject.GetComponent<SettingsOverlayCoordinator>() ??
             gameObject.AddComponent<SettingsOverlayCoordinator>();
         settingsOverlay.Initialize(builder.OverlayNavigator, settings);
@@ -95,6 +104,7 @@ public sealed class GameFlowInstaller : MonoBehaviour, IGameInstaller
             orders,
             content,
             settlementCalculator: settlementCalculator);
+        var sessionLifecycle = new UnityGameFlowSessionLifecycle(_saveLifecycle);
         var gateway = new SceneModuleGameFlowGateway(
             builder.Navigator,
             currency,
@@ -103,13 +113,19 @@ public sealed class GameFlowInstaller : MonoBehaviour, IGameInstaller
             orders,
             content,
             orderPool,
-            settlementCalculator);
+            settlementCalculator,
+            operations,
+            sessionLifecycle);
 
-        var controller = new GameFlowController(gateway, operations);
+        var controller = new GameFlowController(
+            gateway,
+            operations,
+            sessionLifecycle);
         builder.SetEntryPoint(new LoadSaveThenRunGameFlow(
             saveService,
             _saveLifecycle,
             _autoSaveIntervalSeconds,
+            orderPool,
             controller));
     }
 
@@ -119,12 +135,12 @@ public sealed class GameFlowInstaller : MonoBehaviour, IGameInstaller
         builder.RegisterScene(new SceneRegistration(SettingsSceneId.Value, _scenes.Settings));
         builder.RegisterScene(new SceneRegistration(MapSceneId.Value, _scenes.Map));
         builder.RegisterScene(new SceneRegistration(QuarrySceneId.Value, _scenes.Quarry));
+        builder.RegisterScene(new SceneRegistration(MaterialSelectionSceneId.Value, _scenes.MaterialSelection));
         builder.RegisterScene(new SceneRegistration(WarehouseSceneId.Value, _scenes.Warehouse));
         builder.RegisterScene(new SceneRegistration(DesignSceneId.Value, _scenes.Design));
         builder.RegisterScene(new SceneRegistration(CarvingSceneId.Value, _scenes.Carving));
-        builder.RegisterScene(new SceneRegistration(
-            PolishingWaxingSceneId.Value,
-            _scenes.PolishingWaxing));
+        builder.RegisterScene(new SceneRegistration(PolishingSceneId.Value, _scenes.Polishing));
+        builder.RegisterScene(new SceneRegistration(WaxingSceneId.Value, _scenes.Waxing));
         builder.RegisterScene(new SceneRegistration(SettlementSceneId.Value, _scenes.Settlement));
         builder.RegisterScene(new SceneRegistration(OrderSceneId.Value, _scenes.Order));
         builder.RegisterScene(new SceneRegistration(ShopSceneId.Value, _scenes.Shop));
@@ -132,8 +148,8 @@ public sealed class GameFlowInstaller : MonoBehaviour, IGameInstaller
 
     private IGameFlowContentCatalog CreateContentCatalog()
     {
-        var locations = new List<FlowLocationDefinition>(_locations.Count);
-        foreach (var item in _locations)
+        var locations = new List<FlowLocationDefinition>(_locationCatalog.Locations.Count);
+        foreach (var item in _locationCatalog.Locations)
         {
             if (item == null) throw new InvalidOperationException("地点配置不能包含空项。");
             locations.Add(new FlowLocationDefinition(
@@ -144,17 +160,26 @@ public sealed class GameFlowInstaller : MonoBehaviour, IGameInstaller
                 item.MaterialDisplayName,
                 item.StaminaCost,
                 item.IsUnlocked,
-                item.LockReason));
+                item.LockReason,
+                CreateDropDefinition(item.DropTable)));
         }
 
         var designs = new List<FlowDesignDefinition>(_designs.Count);
         foreach (var item in _designs)
         {
             if (item == null) throw new InvalidOperationException("设计配置不能包含空项。");
+            var supportedRawStoneIds = item.SupportedRawStoneContentIds?
+                .Where(id => !string.IsNullOrWhiteSpace(id))
+                .Select(id => id.Trim())
+                .Distinct(StringComparer.Ordinal)
+                .ToArray();
+            if (supportedRawStoneIds == null || supportedRawStoneIds.Length == 0)
+                throw new InvalidOperationException($"设计 {item.DesignId} 未配置支持的原石内容 ID。");
             designs.Add(new FlowDesignDefinition(
                 item.DesignId,
                 item.DisplayName,
-                item.Description));
+                item.Description,
+                stone => Array.IndexOf(supportedRawStoneIds, stone.RawStoneContentId) >= 0));
         }
 
         var names = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -170,16 +195,28 @@ public sealed class GameFlowInstaller : MonoBehaviour, IGameInstaller
         return new InMemoryGameFlowContentCatalog(locations, designs, names);
     }
 
+    private static FlowQuarryDropDefinition CreateDropDefinition(QuarryDropTable table)
+    {
+        if (table == null) throw new InvalidOperationException("地点缺少 QuarryDropTable。");
+        var quantities = new List<FlowWeightedQuantity>();
+        foreach (var entry in table.Quantities) quantities.Add(new FlowWeightedQuantity(entry.Count, entry.Weight));
+        var rawStones = new List<FlowWeightedRawStone>();
+        foreach (var entry in table.RawStones) rawStones.Add(new FlowWeightedRawStone(entry.RawStoneContentId, entry.ShapeId, entry.MaterialId, entry.Weight));
+        var grades = new List<FlowWeightedGrade>();
+        foreach (var entry in table.Grades) grades.Add(new FlowWeightedGrade(entry.GradeId, entry.BaseScore, entry.Weight));
+        return new FlowQuarryDropDefinition(quantities, rawStones, grades);
+    }
+
     private static IReadOnlyList<FlowOrderDefinition> CreateOrderDefinitions()
     {
         return new List<FlowOrderDefinition>
         {
-            new FlowOrderDefinition("order.common", "凡品委托", "需要一方得分在 60 至 69 的端砚。",
-                new InkStone.GameSystems.Order.Contracts.FinishedInkstoneFilter(minimumTotalScore: 60, maximumTotalScore: 69), 300),
-            new FlowOrderDefinition("order.elegant", "雅砚委托", "需要一方得分在 70 至 89 的端砚。",
-                new InkStone.GameSystems.Order.Contracts.FinishedInkstoneFilter(minimumTotalScore: 70, maximumTotalScore: 89), 700),
-            new FlowOrderDefinition("order.collector", "藏家珍品", "需要一方得分在 90 至 100 的端砚。",
-                new InkStone.GameSystems.Order.Contracts.FinishedInkstoneFilter(minimumTotalScore: 90, maximumTotalScore: 100), 1500)
+            new FlowOrderDefinition("order.common", "凡品委托", "需要一方得分至少 60 的端砚。",
+                new InkStone.GameSystems.Order.Contracts.FinishedInkstoneFilter(minimumTotalScore: 60), 300),
+            new FlowOrderDefinition("order.elegant", "雅砚委托", "需要一方得分至少 70 的端砚。",
+                new InkStone.GameSystems.Order.Contracts.FinishedInkstoneFilter(minimumTotalScore: 70), 700),
+            new FlowOrderDefinition("order.collector", "藏家珍品", "需要一方得分至少 90 的端砚。",
+                new InkStone.GameSystems.Order.Contracts.FinishedInkstoneFilter(minimumTotalScore: 90), 1500)
         };
     }
 
@@ -202,8 +239,24 @@ public sealed class GameFlowInstaller : MonoBehaviour, IGameInstaller
         }
 
         _scenes.Validate();
-        if (_locations.Count == 0) throw new InvalidOperationException("至少需要配置一个采石地点。");
+        if (_locationCatalog == null) throw new InvalidOperationException("必须配置地点汇总表。");
+        var locationErrors = _locationCatalog.ValidateCatalog();
+        if (locationErrors.Count > 0)
+        {
+            throw new InvalidOperationException("地点汇总表无效：\n- " + string.Join("\n- ", locationErrors));
+        }
         if (_designs.Count == 0) throw new InvalidOperationException("至少需要配置一个设计方案。");
+        var designIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var design in _designs)
+        {
+            if (design == null || string.IsNullOrWhiteSpace(design.DesignId) ||
+                !designIds.Add(design.DesignId.Trim()))
+                throw new InvalidOperationException("设计配置包含空或重复的稳定 ID。");
+            if (design.SupportedRawStoneContentIds == null ||
+                design.SupportedRawStoneContentIds.Count == 0 ||
+                design.SupportedRawStoneContentIds.Any(string.IsNullOrWhiteSpace))
+                throw new InvalidOperationException($"设计 {design.DesignId} 必须明确配置支持的原石内容 ID。");
+        }
     }
 
     [Serializable]
@@ -213,10 +266,12 @@ public sealed class GameFlowInstaller : MonoBehaviour, IGameInstaller
         public string Settings;
         public string Map;
         public string Quarry;
+        public string MaterialSelection;
         public string Warehouse;
         public string Design;
         public string Carving;
-        public string PolishingWaxing;
+        public string Polishing;
+        public string Waxing;
         public string Settlement;
         public string Order;
         public string Shop;
@@ -227,10 +282,12 @@ public sealed class GameFlowInstaller : MonoBehaviour, IGameInstaller
             Require(Settings, nameof(Settings));
             Require(Map, nameof(Map));
             Require(Quarry, nameof(Quarry));
+            Require(MaterialSelection, nameof(MaterialSelection));
             Require(Warehouse, nameof(Warehouse));
             Require(Design, nameof(Design));
             Require(Carving, nameof(Carving));
-            Require(PolishingWaxing, nameof(PolishingWaxing));
+            Require(Polishing, nameof(Polishing));
+            Require(Waxing, nameof(Waxing));
             Require(Settlement, nameof(Settlement));
             Require(Order, nameof(Order));
             Require(Shop, nameof(Shop));
@@ -246,24 +303,12 @@ public sealed class GameFlowInstaller : MonoBehaviour, IGameInstaller
     }
 
     [Serializable]
-    private sealed class LocationContent
-    {
-        public string LocationId;
-        public string DisplayName;
-        [TextArea] public string Description;
-        public string MaterialId;
-        public string MaterialDisplayName;
-        [Min(1)] public int StaminaCost = 1;
-        public bool IsUnlocked = true;
-        public string LockReason;
-    }
-
-    [Serializable]
     private sealed class DesignContent
     {
         public string DesignId;
         public string DisplayName;
         [TextArea] public string Description;
+        public List<string> SupportedRawStoneContentIds = new List<string>();
     }
 
     [Serializable]
@@ -273,30 +318,72 @@ public sealed class GameFlowInstaller : MonoBehaviour, IGameInstaller
         public string DisplayName;
     }
 
+    private sealed class UnityGameFlowSessionLifecycle : IGameFlowSessionLifecycle
+    {
+        private readonly GameSaveLifecycle _saveLifecycle;
+
+        public UnityGameFlowSessionLifecycle(GameSaveLifecycle saveLifecycle)
+        {
+            _saveLifecycle = saveLifecycle ?? throw new ArgumentNullException(nameof(saveLifecycle));
+        }
+
+        public async Task<bool> SaveAfterMutationAsync(CancellationToken cancellationToken)
+        {
+            try
+            {
+                await _saveLifecycle.SaveManuallyAsync(cancellationToken);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+                return false;
+            }
+        }
+
+        public void Quit()
+        {
+            _saveLifecycle.SaveSynchronously();
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            UnityEngine.Application.Quit();
+#endif
+        }
+    }
     /// <summary>确保任何场景读取业务快照前，聚合存档已经完成恢复。</summary>
     private sealed class LoadSaveThenRunGameFlow : IGameEntryPoint
     {
         private readonly IGameSaveService _saveService;
         private readonly GameSaveLifecycle _saveLifecycle;
         private readonly float _autoSaveIntervalSeconds;
+        private readonly IOrderPoolService _orderPool;
         private readonly GameFlowController _controller;
 
         public LoadSaveThenRunGameFlow(
             IGameSaveService saveService,
             GameSaveLifecycle saveLifecycle,
             float autoSaveIntervalSeconds,
+            IOrderPoolService orderPool,
             GameFlowController controller)
         {
             _saveService = saveService ?? throw new ArgumentNullException(nameof(saveService));
             _saveLifecycle = saveLifecycle ?? throw new ArgumentNullException(nameof(saveLifecycle));
             _autoSaveIntervalSeconds = autoSaveIntervalSeconds;
+            _orderPool = orderPool ?? throw new ArgumentNullException(nameof(orderPool));
             _controller = controller ?? throw new ArgumentNullException(nameof(controller));
         }
 
         public async Task RunAsync(CancellationToken cancellationToken)
         {
-            await _saveService.LoadAsync(cancellationToken);
+            // 存档全部损坏时已被改名保留；记录后以全新存档继续，避免启动流程永久卡死。
+            await _saveService.LoadOrStartFreshAsync(
+                exception => Debug.LogWarning(
+                    "存档无法读取，已保留损坏文件并以全新存档启动：" + exception.Message),
+                cancellationToken);
+            _orderPool.EnsureActiveOrders();
             _saveLifecycle.Initialize(_saveService, _autoSaveIntervalSeconds);
+            await _saveLifecycle.SaveManuallyAsync(cancellationToken);
             await _controller.RunAsync(cancellationToken);
         }
     }

@@ -27,8 +27,11 @@ EditorBuildSettings:
     path: Assets/SceneModules/Carving/Scenes/Carving.unity
     guid: c1787c3d3d67c3c46889a4822c6ed57b
   - enabled: 1
-    path: Assets/SceneModules/PolishingWaxing/Scenes/PolishingWaxing.unity
-    guid: ec05f4da31b96e04d9fbb98587020bf2
+    path: Assets/SceneModules/PolishingWaxing/Scenes/Polishing.unity
+    guid: 5856aad531ca7054099c2d4af8483e86
+  - enabled: 1
+    path: Assets/SceneModules/PolishingWaxing/Scenes/Waxing.unity
+    guid: 948051a3fc2818c40942f0a34930c1df
   - enabled: 1
     path: Assets/SceneModules/Settlement/Scenes/Settlement.unity
     guid: 65e85dec9560fb3116c37ed63525644c
@@ -41,6 +44,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/SceneModules/Settings/Scenes/Settings.unity
     guid: 12bc7dbf715d73147a49ad66da9e80b8
+  - enabled: 1
+    path: Assets/SceneModules/MaterialSelection/Scenes/MaterialSelection.unity
+    guid: b94b839ba3067e448b6b9f1244f32c6e
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

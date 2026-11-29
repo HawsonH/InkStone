@@ -27,9 +27,9 @@ public sealed class MapLocationRowView : MonoBehaviour, IDisposable
 
         RequireViewReferences();
         Dispose();
-        _nameText!.text = location.DisplayName;
-        _descriptionText!.text = location.Description;
-        _materialText!.text = $"Material: {location.MaterialDisplayName}";
+        InkStone.Shared.LocalizedText.Set(_nameText!, location.DisplayName);
+        InkStone.Shared.LocalizedText.Set(_descriptionText!, location.Description);
+        InkStone.Shared.LocalizedText.Set(_materialText!, "石材：{0}", location.MaterialDisplayName);
         _onSelected = onSelected ?? throw new ArgumentNullException(nameof(onSelected));
         _selectButton!.interactable = true;
         _selectButton.onClick.AddListener(NotifySelected);

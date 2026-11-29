@@ -4,6 +4,8 @@
   "references": [
     "InkStone.Global.Contracts",
     "InkStone.SceneModules.Contracts",
+    "InkStone.CraftPresentation",
+    "InkStone.GameContent.Art",
     "InkStone.Carving"
   ],
   "includePlatforms": [

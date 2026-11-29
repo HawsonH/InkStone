@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using InkStone.Global.Contracts.Navigation;
 using InkStone.Global.Runtime.Navigation;
 using InkStone.SceneModules.Home.Contracts;
+using InkStone.Shared;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -26,12 +27,19 @@ namespace InkStone.SceneModules.Home.PlayModeTests
             RunAction("MapButton", HomeAction.OpenMap);
 
         [UnityTest]
-        public IEnumerator Market_NavigatesThroughRealSceneRootAndReturnsResult() =>
-            RunAction("MarketButton", HomeAction.OpenShop);
+        public IEnumerator Workshop_NavigatesThroughRealSceneRootAndReturnsResult() =>
+            RunAction("WorkshopButton", HomeAction.OpenWorkshop);
 
         [UnityTest]
         public IEnumerator Warehouse_NavigatesThroughRealSceneRootAndReturnsResult() =>
             RunAction("WarehouseButton", HomeAction.OpenWarehouse);
+
+        [UnityTest]
+        public IEnumerator V04Layout_StaysClearOnPortraitAndLongScreen()
+        {
+            yield return VerifyLayoutAtResolution(1080, 1920);
+            yield return VerifyLayoutAtResolution(1080, 2400);
+        }
 
         private static IEnumerator RunAction(string buttonName, HomeAction expectedAction)
         {
@@ -44,6 +52,62 @@ namespace InkStone.SceneModules.Home.PlayModeTests
             yield return WaitForTask(navigation);
             Assert.That(navigation.IsFaulted, Is.False, navigation.Exception?.ToString());
             Assert.That(navigation.Result.Action, Is.EqualTo(expectedAction));
+            AssertSceneUnloaded();
+        }
+
+        [UnityTest]
+        public IEnumerator HomeLayout_RemainsStableAcrossIdleFramesAndCoverRefresh()
+        {
+            var navigation = Navigate(new HomeRequest(12, 20, 88, 3));
+            yield return WaitForSceneRoot();
+            for (var frame = 0; frame < 8; frame++) yield return null;
+            var scene = SceneManager.GetSceneByPath(HomePath);
+            var rects = scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<RectTransform>(false)).ToArray();
+            var positions = rects.Select(rect => rect.position).ToArray();
+            var sizes = rects.Select(rect => rect.rect.size).ToArray();
+            var cover = Find<Image>(scene, "Background").GetComponent<FullscreenCoverImage>();
+            for (var frame = 0; frame < 120; frame++)
+            {
+                cover.Refresh();
+                yield return null;
+                for (var index = 0; index < rects.Length; index++)
+                {
+                    Assert.That(Vector3.Distance(rects[index].position, positions[index]), Is.LessThan(.01f), rects[index].name);
+                    Assert.That(Vector2.Distance(rects[index].rect.size, sizes[index]), Is.LessThan(.01f), rects[index].name);
+                }
+            }
+            Find<Button>(scene, "WarehouseButton").onClick.Invoke();
+            yield return WaitForTask(navigation);
+        }
+
+        private static IEnumerator VerifyLayoutAtResolution(int width, int height)
+        {
+            Screen.SetResolution(width, height, false);
+            var navigation = Navigate(new HomeRequest(12, 20, 88, 3));
+            yield return WaitForSceneRoot();
+            yield return null;
+
+            var scene = SceneManager.GetSceneByPath(HomePath);
+            var canvas = scene.GetRootGameObjects()
+                .SelectMany(owner => owner.GetComponentsInChildren<Canvas>(true))
+                .Single(value => value.name == "HomeCanvas");
+            var safeArea = canvas.GetComponent<InkStone.Shared.UI.ResponsivePageLayout>().Content;
+            Assert.That(safeArea.Find("TopStatusRow").gameObject.activeInHierarchy, Is.True);
+            Assert.That(safeArea.Find("TopActionColumn").gameObject.activeInHierarchy, Is.True);
+            Assert.That(safeArea.Find("BottomNavigationRow").gameObject.activeInHierarchy, Is.True);
+            Assert.That(canvas.transform.Find("Background").GetComponent<Image>().sprite, Is.Not.Null);
+            Assert.That(
+                canvas.transform.Find("Background").GetComponent<FullscreenCoverImage>(),
+                Is.Not.Null);
+            Assert.That(
+                safeArea.Find("TopStatusRow").GetComponent<RectTransform>().anchoredPosition.y,
+                Is.LessThan(0f));
+            Assert.That(
+                safeArea.Find("BottomNavigationRow").GetComponent<RectTransform>().anchoredPosition.y,
+                Is.GreaterThan(0f));
+
+            Find<Button>(scene, "WarehouseButton").onClick.Invoke();
+            yield return WaitForTask(navigation);
             AssertSceneUnloaded();
         }
 
@@ -81,6 +145,7 @@ namespace InkStone.SceneModules.Home.PlayModeTests
                         .SelectMany(root => root.GetComponentsInChildren<HomeSceneRoot>(true))
                         .Any())
                 {
+                    yield return null;
                     yield break;
                 }
 

@@ -13,16 +13,19 @@ public sealed class GameFlowController : IGameEntryPoint
 {
     private readonly IGameFlowSceneGateway _scenes;
     private readonly IGameFlowOperations _operations;
+    private readonly IGameFlowSessionLifecycle _session;
     private readonly FlowRoute _initialRoute;
     private int _isRunning;
 
     public GameFlowController(
         IGameFlowSceneGateway scenes,
         IGameFlowOperations operations,
+        IGameFlowSessionLifecycle session = null,
         FlowRoute initialRoute = null)
     {
         _scenes = scenes ?? throw new ArgumentNullException(nameof(scenes));
         _operations = operations ?? throw new ArgumentNullException(nameof(operations));
+        _session = session ?? new NoOpGameFlowSessionLifecycle();
         _initialRoute = initialRoute ?? FlowRoute.Home();
     }
 
@@ -35,12 +38,20 @@ public sealed class GameFlowController : IGameEntryPoint
 
         try
         {
+            var migration = _operations.FinalizeLegacySettlements();
+            if (migration.Succeeded && migration.Changed)
+            {
+                await PersistAfterMutationAsync(cancellationToken);
+            }
+
             var route = _initialRoute;
             while (route.Kind != FlowRouteKind.Exit)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 route = await ExecuteRouteAsync(route, cancellationToken);
             }
+
+            _session.Quit();
         }
         finally
         {
@@ -48,24 +59,29 @@ public sealed class GameFlowController : IGameEntryPoint
         }
     }
 
-    private Task<FlowRoute> ExecuteRouteAsync(FlowRoute route, CancellationToken cancellationToken)
-    {
-        return route.Kind switch
+    private Task<FlowRoute> ExecuteRouteAsync(FlowRoute route, CancellationToken cancellationToken) =>
+        route.Kind switch
         {
             FlowRouteKind.Home => ExecuteHomeAsync(cancellationToken),
             FlowRouteKind.Map => ExecuteMapAsync(cancellationToken),
             FlowRouteKind.Quarry => ExecuteQuarryAsync(route.TargetId, cancellationToken),
-            FlowRouteKind.Warehouse => ExecuteWarehouseAsync(cancellationToken),
+            FlowRouteKind.MaterialSelection => ExecuteMaterialSelectionAsync(route.TargetId, cancellationToken),
+            FlowRouteKind.Warehouse => ExecuteWarehouseAsync(
+                route.TargetId,
+                route.WarehouseMode,
+                cancellationToken),
             FlowRouteKind.Design => ExecuteDesignAsync(route.TargetId, cancellationToken),
             FlowRouteKind.Carving => ExecuteCarvingAsync(route.TargetId, cancellationToken),
             FlowRouteKind.PolishingWaxing => ExecutePolishingWaxingAsync(route.TargetId, cancellationToken),
-            FlowRouteKind.Settlement => ExecuteSettlementAsync(route.TargetId, cancellationToken),
+            FlowRouteKind.Settlement => ExecuteSettlementAsync(
+                route.TargetId,
+                route.IsFinishedSettlement,
+                cancellationToken),
             FlowRouteKind.Order => ExecuteOrderAsync(cancellationToken),
             FlowRouteKind.Shop => ExecuteShopAsync(cancellationToken),
             FlowRouteKind.Exit => Task.FromResult(FlowRoute.Exit()),
             _ => throw new ArgumentOutOfRangeException(nameof(route), route.Kind, "未知流程节点。")
         };
-    }
 
     private async Task<FlowRoute> ExecuteHomeAsync(CancellationToken cancellationToken)
     {
@@ -75,12 +91,12 @@ public sealed class GameFlowController : IGameEntryPoint
             HomeIntentKind.OpenMap => FlowRoute.Map(),
             HomeIntentKind.OpenWarehouse => FlowRoute.Warehouse(),
             HomeIntentKind.OpenOrders => FlowRoute.Order(),
+            HomeIntentKind.OpenWorkshop => FlowRoute.MaterialSelection(),
             HomeIntentKind.OpenShop => FlowRoute.Shop(),
             HomeIntentKind.ExitRequested => FlowRoute.Exit(),
             _ => throw UnknownIntent(intent.Kind)
         };
     }
-
 
     private async Task<FlowRoute> ExecuteMapAsync(CancellationToken cancellationToken)
     {
@@ -93,167 +109,221 @@ public sealed class GameFlowController : IGameEntryPoint
         };
     }
 
-    private async Task<FlowRoute> ExecuteQuarryAsync(
-        string locationId,
-        CancellationToken cancellationToken)
+    private async Task<FlowRoute> ExecuteQuarryAsync(string locationId, CancellationToken cancellationToken)
     {
-        var intent = RequireIntent(
-            await _scenes.ShowQuarryAsync(locationId, cancellationToken),
-            "Quarry");
-        if (intent.Kind == QuarryIntentKind.Cancelled)
+        var intent = RequireIntent(await _scenes.ShowQuarryAsync(locationId, cancellationToken), "Quarry");
+        if (intent.Kind == QuarryIntentKind.Cancelled) return FlowRoute.Map();
+        if (intent.Kind == QuarryIntentKind.Completed)
         {
-            return FlowRoute.Map();
+            var result = _operations.CompleteQuarry(locationId, intent);
+            if (!result.Succeeded) return FlowRoute.Map();
+            await PersistAfterMutationAsync(cancellationToken);
+            return intent.NextDestination switch
+            {
+                QuarryNextDestination.OpenDesign => FlowRoute.Design(result.EntityId),
+                QuarryNextDestination.OpenWarehouse => FlowRoute.Warehouse(),
+                _ => throw UnknownIntent(intent.NextDestination)
+            };
         }
-
-        if (intent.Kind != QuarryIntentKind.Completed)
+        if (intent.Kind != QuarryIntentKind.Navigate) throw UnknownIntent(intent.Kind);
+        return intent.NextDestination switch
         {
-            throw UnknownIntent(intent.Kind);
-        }
-
-        var result = _operations.CompleteQuarry(locationId, intent);
-        return result.Succeeded ? FlowRoute.Warehouse() : FlowRoute.Map();
+            QuarryNextDestination.OpenDesign => FlowRoute.MaterialSelection(intent.FocusStoneId),
+            QuarryNextDestination.OpenWarehouse => FlowRoute.Warehouse(),
+            _ => throw UnknownIntent(intent.NextDestination)
+        };
     }
 
-    private async Task<FlowRoute> ExecuteWarehouseAsync(CancellationToken cancellationToken)
+    private async Task<FlowRoute> ExecuteWarehouseAsync(
+        string initialItemId,
+        WarehouseEntryMode entryMode,
+        CancellationToken cancellationToken)
     {
-        var intent = RequireIntent(await _scenes.ShowWarehouseAsync(cancellationToken), "Warehouse");
-        if (intent.Kind == WarehouseIntentKind.Cancelled)
+        string feedback = null;
+        var focusItemId = initialItemId;
+        while (true)
         {
-            return FlowRoute.Home();
-        }
+            var intent = RequireIntent(
+                await _scenes.ShowWarehouseAsync(feedback, focusItemId, entryMode, cancellationToken),
+                "Warehouse");
+            focusItemId = null;
+            if (intent.Kind == WarehouseIntentKind.Cancelled)
+            {
+                return FlowRoute.Home();
+            }
+            if (intent.Kind == WarehouseIntentKind.SaleRequested)
+            {
+                var sale = _operations.SellInkstone(intent.ItemId);
+                if (!sale.Succeeded)
+                {
+                    feedback = CreateFailureMessage("出售失败", sale);
+                    continue;
+                }
 
-        if (intent.Kind != WarehouseIntentKind.ItemSelected || !intent.SelectionKind.HasValue)
-        {
-            throw UnknownIntent(intent.Kind);
-        }
+                feedback = await PersistAfterMutationAsync(cancellationToken)
+                    ? "出售成功，铜钱已到账。"
+                    : "出售成功，铜钱已到账；存档暂未写入，将在稍后重试。";
+                continue;
+            }
+            if (intent.Kind != WarehouseIntentKind.ItemSelected || !intent.SelectionKind.HasValue)
+            {
+                throw UnknownIntent(intent.Kind);
+            }
 
-        var result = _operations.ResolveWarehouseSelection(intent.ItemId, intent.SelectionKind.Value);
-        return result.Succeeded ? result.Route : FlowRoute.Warehouse();
+            var result = _operations.ResolveWarehouseSelection(intent.ItemId, intent.SelectionKind.Value);
+            if (result.Succeeded) return result.Route;
+            feedback = CreateFailureMessage("打开失败", result);
+        }
     }
 
-    private async Task<FlowRoute> ExecuteDesignAsync(
-        string stoneId,
-        CancellationToken cancellationToken)
+    private async Task<FlowRoute> ExecuteMaterialSelectionAsync(string focusStoneId, CancellationToken cancellationToken)
+    {
+        var intent = RequireIntent(await _scenes.ShowMaterialSelectionAsync(focusStoneId, cancellationToken), "MaterialSelection");
+        if (intent.Kind == MaterialSelectionIntentKind.Cancelled) return FlowRoute.Home();
+        if (intent.Kind == MaterialSelectionIntentKind.OpenInProgressWarehouse) return FlowRoute.Workshop();
+        if (intent.Kind != MaterialSelectionIntentKind.Selected) throw UnknownIntent(intent.Kind);
+        var route = _operations.ResolveWarehouseSelection(intent.StoneId, WarehouseSelectionKind.Stone);
+        return route.Succeeded ? route.Route : FlowRoute.MaterialSelection(intent.StoneId);
+    }
+
+    private async Task<FlowRoute> ExecuteDesignAsync(string stoneId, CancellationToken cancellationToken)
     {
         var intent = RequireIntent(await _scenes.ShowDesignAsync(stoneId, cancellationToken), "Design");
-        if (intent.Kind == DesignIntentKind.Cancelled)
-        {
-            return FlowRoute.Warehouse();
-        }
-
-        if (intent.Kind != DesignIntentKind.Confirmed)
-        {
-            throw UnknownIntent(intent.Kind);
-        }
+        if (intent.Kind == DesignIntentKind.Cancelled) return FlowRoute.Warehouse();
+        if (intent.Kind != DesignIntentKind.Confirmed) throw UnknownIntent(intent.Kind);
 
         var result = _operations.ConfirmDesign(stoneId, intent);
-        return result.Succeeded ? FlowRoute.Carving(result.EntityId) : FlowRoute.Warehouse();
+        if (!result.Succeeded) return FlowRoute.Warehouse();
+        await PersistAfterMutationAsync(cancellationToken);
+        return FlowRoute.Carving(result.EntityId);
     }
 
-    private async Task<FlowRoute> ExecuteCarvingAsync(
-        string productionId,
-        CancellationToken cancellationToken)
+    private async Task<FlowRoute> ExecuteCarvingAsync(string productionId, CancellationToken cancellationToken)
     {
-        var intent = RequireIntent(
-            await _scenes.ShowCarvingAsync(productionId, cancellationToken),
-            "Carving");
-        if (intent.Kind == CarvingIntentKind.Cancelled)
-        {
-            return FlowRoute.Warehouse();
-        }
-
-        if (intent.Kind != CarvingIntentKind.Completed)
-        {
-            throw UnknownIntent(intent.Kind);
-        }
+        var intent = RequireIntent(await _scenes.ShowCarvingAsync(productionId, cancellationToken), "Carving");
+        if (intent.Kind == CarvingIntentKind.Cancelled) return FlowRoute.Warehouse();
+        if (intent.Kind != CarvingIntentKind.Completed) throw UnknownIntent(intent.Kind);
 
         var result = _operations.CompleteCarving(productionId, intent);
-        return result.Succeeded
-            ? FlowRoute.PolishingWaxing(productionId)
-            : FlowRoute.Warehouse();
+        if (!result.Succeeded) return FlowRoute.Warehouse();
+        await PersistAfterMutationAsync(cancellationToken);
+        return FlowRoute.PolishingWaxing(productionId);
     }
 
-    private async Task<FlowRoute> ExecutePolishingWaxingAsync(
-        string productionId,
-        CancellationToken cancellationToken)
+    private async Task<FlowRoute> ExecutePolishingWaxingAsync(string productionId, CancellationToken cancellationToken)
     {
         var intent = RequireIntent(
             await _scenes.ShowPolishingWaxingAsync(productionId, cancellationToken),
             "PolishingWaxing");
-        if (intent.Kind == PolishingWaxingIntentKind.Cancelled)
-        {
-            return FlowRoute.Warehouse();
-        }
+        if (intent.Kind == PolishingWaxingIntentKind.Cancelled) return FlowRoute.Warehouse();
 
         var result = _operations.CompletePolishingWaxing(productionId, intent);
-        return result.Succeeded ? FlowRoute.Settlement(productionId) : FlowRoute.Warehouse();
+        if (!result.Succeeded) return FlowRoute.Warehouse();
+        await PersistAfterMutationAsync(cancellationToken);
+        return intent.Kind == PolishingWaxingIntentKind.CompletedPolishing
+            ? FlowRoute.PolishingWaxing(productionId)
+            : FlowRoute.FinishedSettlement(result.FinishedInkstoneId);
     }
 
     private async Task<FlowRoute> ExecuteSettlementAsync(
-        string productionId,
+        string targetId,
+        bool isFinishedPresentation,
         CancellationToken cancellationToken)
     {
-        var intent = RequireIntent(
-            await _scenes.ShowSettlementAsync(productionId, cancellationToken),
-            "Settlement");
-        if (intent.Kind == SettlementIntentKind.Cancelled)
+        if (isFinishedPresentation)
         {
-            return FlowRoute.Warehouse();
+            var intent = RequireIntent(
+                await _scenes.ShowFinishedSettlementAsync(targetId, cancellationToken),
+                "Settlement");
+            return intent.Kind == SettlementIntentKind.Confirmed
+                ? FlowRoute.Warehouse(targetId)
+                : FlowRoute.Home();
         }
 
-        if (intent.Kind != SettlementIntentKind.Confirmed)
-        {
-            throw UnknownIntent(intent.Kind);
-        }
-
-        _operations.ConfirmSettlement(productionId);
-        return FlowRoute.Warehouse();
+        // Compatibility path for old save data that still contains the retired
+        // in-progress Settlement stage. It finalizes once and never opens the
+        // new read-only result page before a finished item exists.
+        var result = _operations.ConfirmSettlement(targetId);
+        if (!result.Succeeded) return FlowRoute.Warehouse();
+        await PersistAfterMutationAsync(cancellationToken);
+        return FlowRoute.FinishedSettlement(result.EntityId);
     }
 
     private async Task<FlowRoute> ExecuteOrderAsync(CancellationToken cancellationToken)
     {
-        var intent = RequireIntent(await _scenes.ShowOrderAsync(cancellationToken), "Order");
-        if (intent.Kind == OrderIntentKind.Cancelled)
+        string feedback = null;
+        while (true)
         {
-            return FlowRoute.Home();
-        }
+            var intent = RequireIntent(await _scenes.ShowOrderAsync(feedback, cancellationToken), "Order");
+            if (intent.Kind == OrderIntentKind.Cancelled) return FlowRoute.Home();
+            if (intent.Kind != OrderIntentKind.DeliveryRequested) throw UnknownIntent(intent.Kind);
 
-        if (intent.Kind != OrderIntentKind.DeliveryRequested)
-        {
-            throw UnknownIntent(intent.Kind);
-        }
+            var result = _operations.DeliverOrder(intent.OrderId);
+            if (!result.Succeeded)
+            {
+                feedback = CreateFailureMessage("交付失败", result);
+                continue;
+            }
 
-        _operations.DeliverOrder(intent.OrderId, intent.InkstoneId);
-        // 操作后重新进入订单页，使列表和余额读取最新权威状态。
-        return FlowRoute.Order();
+            feedback = await PersistAfterMutationAsync(cancellationToken)
+                ? "订单已完成，奖励已到账。"
+                : "订单已完成，奖励已到账；存档暂未写入，将在稍后重试。";
+        }
     }
 
     private async Task<FlowRoute> ExecuteShopAsync(CancellationToken cancellationToken)
     {
-        var intent = RequireIntent(await _scenes.ShowShopAsync(cancellationToken), "Shop");
-        if (intent.Kind == ShopIntentKind.Cancelled)
+        string feedback = null;
+        while (true)
         {
-            return FlowRoute.Home();
-        }
+            var intent = RequireIntent(await _scenes.ShowShopAsync(feedback, cancellationToken), "Shop");
+            if (intent.Kind == ShopIntentKind.Cancelled) return FlowRoute.Home();
+            if (intent.Kind != ShopIntentKind.SaleRequested) throw UnknownIntent(intent.Kind);
 
-        if (intent.Kind != ShopIntentKind.SaleRequested)
+            var result = _operations.SellInkstone(intent.InkstoneId);
+            if (!result.Succeeded)
+            {
+                feedback = CreateFailureMessage("出售失败", result);
+                continue;
+            }
+
+            feedback = await PersistAfterMutationAsync(cancellationToken)
+                ? "出售成功，铜钱已到账。"
+                : "出售成功，铜钱已到账；存档暂未写入，将在稍后重试。";
+        }
+    }
+
+    private async Task<bool> PersistAfterMutationAsync(CancellationToken cancellationToken)
+    {
+        try
         {
-            throw UnknownIntent(intent.Kind);
+            return await _session.SaveAfterMutationAsync(cancellationToken);
         }
-
-        _operations.SellInkstone(intent.InkstoneId);
-        // 操作后重新进入商店页，使列表和余额读取最新权威状态。
-        return FlowRoute.Shop();
+        catch (Exception)
+        {
+            return false;
+        }
     }
 
-    private static T RequireIntent<T>(T intent, string sceneName) where T : class
+    private static string CreateFailureMessage(string prefix, FlowOperationResult result)
     {
-        return intent ?? throw new InvalidOperationException($"{sceneName} 场景返回了空流程意图。");
+        if (!string.IsNullOrWhiteSpace(result.Message)) return $"{prefix}：{result.Message}";
+        var detail = result.Failure switch
+        {
+            FlowOperationFailure.NotFound => "物品或订单已不存在，请刷新后重试。",
+            FlowOperationFailure.InsufficientStamina => "体力不足。",
+            FlowOperationFailure.InvalidState => "当前物品状态无法执行此操作。",
+            FlowOperationFailure.Conflict => "数据已变化，请刷新后重试。",
+            FlowOperationFailure.RequirementNotMet => "不满足操作条件。",
+            _ => "请稍后重试。"
+        };
+        return $"{prefix}：{detail}";
     }
 
-    private static ArgumentOutOfRangeException UnknownIntent<T>(T kind) where T : struct
-    {
-        return new ArgumentOutOfRangeException(nameof(kind), kind, "场景返回了未知流程意图。 ");
-    }
+    private static T RequireIntent<T>(T intent, string sceneName) where T : class =>
+        intent ?? throw new InvalidOperationException($"{sceneName} 场景返回了空流程意图。");
+
+    private static ArgumentOutOfRangeException UnknownIntent<T>(T kind) where T : struct =>
+        new ArgumentOutOfRangeException(nameof(kind), kind, "场景返回了未知流程意图。 ");
 }
 }

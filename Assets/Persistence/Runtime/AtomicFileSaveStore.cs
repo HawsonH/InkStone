@@ -9,7 +9,7 @@ namespace InkStone.Persistence.Runtime
 {
 
 /// <summary>同目录临时文件写入、刷盘并原子替换主档，同时保留上一代备份。</summary>
-public sealed class AtomicFileSaveStore : ISaveStore
+public sealed class AtomicFileSaveStore : ISaveStore, ISaveQuarantineStore
 {
     private readonly string _directoryPath;
 
@@ -42,6 +42,40 @@ public sealed class AtomicFileSaveStore : ISaveStore
         return Task.Run<IReadOnlyList<StoredSaveCandidate>>(
             () => ReadCandidates(slot, cancellationToken),
             cancellationToken);
+    }
+
+    public Task<IReadOnlyList<string>> QuarantineAsync(string slot, CancellationToken cancellationToken)
+    {
+        ValidateSlot(slot);
+        return Task.Run<IReadOnlyList<string>>(
+            () => Quarantine(slot, cancellationToken),
+            cancellationToken);
+    }
+
+    private IReadOnlyList<string> Quarantine(string slot, CancellationToken cancellationToken)
+    {
+        var moved = new List<string>();
+        var stamp = DateTime.UtcNow.ToString("yyyyMMddTHHmmssfff", System.Globalization.CultureInfo.InvariantCulture);
+        foreach (var extension in new[] { ".dat", ".tmp", ".bak" })
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var source = GetPath(slot, extension);
+            if (!File.Exists(source))
+            {
+                continue;
+            }
+
+            var target = GetPath(slot, ".corrupt-" + stamp + extension);
+            for (var attempt = 1; File.Exists(target); attempt++)
+            {
+                target = GetPath(slot, ".corrupt-" + stamp + "-" + attempt + extension);
+            }
+
+            File.Move(source, target);
+            moved.Add(target);
+        }
+
+        return moved.AsReadOnly();
     }
 
     private void Write(string slot, byte[] data, CancellationToken cancellationToken)

@@ -11,6 +11,7 @@ public enum FlowRouteKind
     Home,
     Map,
     Quarry,
+    MaterialSelection,
     Warehouse,
     Design,
     Carving,
@@ -21,15 +22,27 @@ public enum FlowRouteKind
     Exit
 }
 
+public enum WarehouseEntryMode
+{
+    Browse,
+    Workshop
+}
+
 /// <summary>
 /// 表示 GameFlow 的下一个流程节点，只携带进入该节点所需的最少信息。
 /// </summary>
 public sealed class FlowRoute
 {
-    private FlowRoute(FlowRouteKind kind, string targetId)
+    private FlowRoute(
+        FlowRouteKind kind,
+        string targetId,
+        WarehouseEntryMode warehouseMode = WarehouseEntryMode.Browse,
+        bool isFinishedSettlement = false)
     {
         Kind = kind;
         TargetId = targetId;
+        WarehouseMode = warehouseMode;
+        IsFinishedSettlement = isFinishedSettlement;
     }
 
     /// <summary>
@@ -44,6 +57,14 @@ public sealed class FlowRoute
     /// </summary>
     public string TargetId { get; }
 
+    public WarehouseEntryMode WarehouseMode { get; }
+
+    /// <summary>
+    /// True only for the read-only result page opened after a finished inkstone
+    /// has already been created and persisted by the waxing operation.
+    /// </summary>
+    public bool IsFinishedSettlement { get; }
+
     public static FlowRoute Home() => new FlowRoute(FlowRouteKind.Home, null);
 
     public static FlowRoute Map() => new FlowRoute(FlowRouteKind.Map, null);
@@ -52,6 +73,15 @@ public sealed class FlowRoute
         new FlowRoute(FlowRouteKind.Quarry, RequireId(locationId, nameof(locationId)));
 
     public static FlowRoute Warehouse() => new FlowRoute(FlowRouteKind.Warehouse, null);
+
+    public static FlowRoute Warehouse(string initialItemId) =>
+        new FlowRoute(FlowRouteKind.Warehouse, RequireId(initialItemId, nameof(initialItemId)));
+
+    public static FlowRoute Workshop() =>
+        new FlowRoute(FlowRouteKind.Warehouse, null, WarehouseEntryMode.Workshop);
+
+    public static FlowRoute MaterialSelection(string focusStoneId = null) =>
+        new FlowRoute(FlowRouteKind.MaterialSelection, focusStoneId);
 
     public static FlowRoute Design(string stoneId) =>
         new FlowRoute(FlowRouteKind.Design, RequireId(stoneId, nameof(stoneId)));
@@ -66,6 +96,13 @@ public sealed class FlowRoute
 
     public static FlowRoute Settlement(string productionId) =>
         new FlowRoute(FlowRouteKind.Settlement, RequireId(productionId, nameof(productionId)));
+
+    public static FlowRoute FinishedSettlement(string finishedInkstoneId) =>
+        new FlowRoute(
+            FlowRouteKind.Settlement,
+            RequireId(finishedInkstoneId, nameof(finishedInkstoneId)),
+            WarehouseEntryMode.Browse,
+            true);
 
     public static FlowRoute Order() => new FlowRoute(FlowRouteKind.Order, null);
 

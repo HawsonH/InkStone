@@ -8,7 +8,6 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
-using UnityEngine.UI;
 
 namespace InkStone.SceneModules.Map.PlayModeTests
 {
@@ -19,21 +18,19 @@ public sealed class MapDemoFlowTests
     private const int TimeoutFrames = 600;
 
     [UnityTest]
-    public IEnumerator FirstLocation_ReturnsStableIdAndUnloads() => SelectLocation(0);
-
-    [UnityTest]
-    public IEnumerator SecondLocation_ReturnsStableIdAndUnloads() => SelectLocation(1);
-
-    [UnityTest]
-    public IEnumerator ThirdLocation_ReturnsStableIdAndUnloads() => SelectLocation(2);
+    public IEnumerator RegisteredLocation_ReturnsStableIdAndUnloads() => SelectLocation(0);
 
     private static IEnumerator SelectLocation(int index)
     {
         var locations = CreateLocations();
         var navigation = Navigate(new MapRequest(locations, 20));
-        yield return WaitForRows(3);
+        yield return WaitForRoot(navigation);
 
-        Rows(SceneManager.GetSceneByPath(MapPath))[index].SelectButton.onClick.Invoke();
+        var root = Root(SceneManager.GetSceneByPath(MapPath));
+        root.SelectRegion(index);
+        Assert.That(root.SelectedRegionIndex, Is.EqualTo(index));
+        Assert.That(root.CanEnterQuarry, Is.True);
+        root.EnterQuarry();
         yield return WaitForTask(navigation);
 
         Assert.That(navigation.IsFaulted, Is.False, navigation.Exception?.ToString());
@@ -46,8 +43,8 @@ public sealed class MapDemoFlowTests
     public IEnumerator Return_ReturnsCancelledAndUnloads()
     {
         var navigation = Navigate(new MapRequest(CreateLocations(), 20));
-        yield return WaitForRows(3);
-        Find<Button>(SceneManager.GetSceneByPath(MapPath), "ReturnButton").onClick.Invoke();
+        yield return WaitForRoot(navigation);
+        Root(SceneManager.GetSceneByPath(MapPath)).ReturnToEntrance();
         yield return WaitForTask(navigation);
 
         Assert.That(navigation.IsFaulted, Is.False, navigation.Exception?.ToString());
@@ -65,9 +62,14 @@ public sealed class MapDemoFlowTests
 
     private static MapLocationSnapshot[] CreateLocations() => new[]
     {
-        new MapLocationSnapshot("duanxi-quarry", "端溪采石场", "端石矿区", "material.duan", "端石", 1, true),
-        new MapLocationSnapshot("songhua-river", "松花江矿区", "松花石矿区", "material.songhua", "松花石", 1, true),
-        new MapLocationSnapshot("shezhou-mountain", "歙州山场", "歙石矿区", "material.she", "歙石", 1, true)
+        new MapLocationSnapshot(
+            "location.duan-quarry",
+            "端溪采石场",
+            "端石矿区",
+            "material.duan",
+            "端石",
+            1,
+            true)
     };
 
     private static Task<MapResult> Navigate(MapRequest request)
@@ -80,20 +82,42 @@ public sealed class MapDemoFlowTests
         return navigator.NavigateAsync<MapRequest, MapResult>(MapSceneId.Value, request);
     }
 
-    private static IEnumerator WaitForRows(int count)
+    private static IEnumerator WaitForRoot(Task navigation)
     {
         for (var frame = 0; frame < TimeoutFrames; frame++)
         {
             var scene = SceneManager.GetSceneByPath(MapPath);
-            if (scene.IsValid() && scene.isLoaded && Rows(scene).Length == count) yield break;
-            yield return null;
+            if (navigation.IsFaulted)
+            {
+                Assert.Fail(navigation.Exception?.ToString());
+            }
+
+            if (scene.IsValid() && scene.isLoaded)
+            {
+                var roots = scene.GetRootGameObjects()
+                    .SelectMany(owner => owner.GetComponentsInChildren<MapSceneRoot>(true))
+                    .ToArray();
+                if (roots.Length == 1)
+                {
+                    // SceneNavigator initializes the module immediately after the additive
+                    // load continuation. One frame lets that continuation finish before input.
+                    yield return null;
+                    yield break;
+                }
+            }
+
+            yield return new WaitForSecondsRealtime(.02f);
         }
-        Assert.Fail("Map scene was not initialized through SceneNavigator within the timeout.");
+
+        Assert.Fail("Map scene root was not loaded through SceneNavigator within the timeout.");
     }
 
     private static IEnumerator WaitForTask(Task task)
     {
-        for (var frame = 0; frame < TimeoutFrames && !task.IsCompleted; frame++) yield return null;
+        for (var frame = 0; frame < TimeoutFrames && !task.IsCompleted; frame++)
+        {
+            yield return new WaitForSecondsRealtime(.02f);
+        }
         Assert.That(task.IsCompleted, Is.True, "Navigation did not complete within the timeout.");
     }
 
@@ -103,10 +127,7 @@ public sealed class MapDemoFlowTests
         Assert.That(!scene.IsValid() || !scene.isLoaded, Is.True);
     }
 
-    private static MapLocationRowView[] Rows(Scene scene) => scene.GetRootGameObjects()
-        .SelectMany(root => root.GetComponentsInChildren<MapLocationRowView>(false)).ToArray();
-
-    private static T Find<T>(Scene scene, string name) where T : Component => scene.GetRootGameObjects()
-        .SelectMany(root => root.GetComponentsInChildren<T>(true)).Single(component => component.name == name);
+    private static MapSceneRoot Root(Scene scene) => scene.GetRootGameObjects()
+        .SelectMany(owner => owner.GetComponentsInChildren<MapSceneRoot>(true)).Single();
 }
 }

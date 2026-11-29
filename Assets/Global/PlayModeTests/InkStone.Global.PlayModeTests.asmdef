@@ -3,7 +3,12 @@
   "rootNamespace": "InkStone.Global.PlayModeTests",
   "references": [
     "InkStone.Global.Contracts",
-    "InkStone.Global.Runtime"
+    "InkStone.Global.Runtime",
+    "InkStone.GameContent.Art",
+    "InkStone.Shared",
+    "InkStone.SceneModules.Contracts",
+    "Unity.InputSystem",
+    "Unity.ugui"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

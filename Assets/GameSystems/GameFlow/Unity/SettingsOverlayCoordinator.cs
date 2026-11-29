@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using InkStone.GameSystems.GameFlow.Application;
 using InkStone.Global.Contracts.Navigation;
 using InkStone.SceneModules.Settings.Contracts;
+using InkStone.Shared;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -41,7 +42,7 @@ public sealed class SettingsOverlayCoordinator : MonoBehaviour
     {
         if (!scene.IsValid() || scene.name == SettingsSceneName || scene.name == "Bootstrap") return;
 
-        var existing = FindNamedButton(scene, "SettingsButton");
+        var existing = FindNamedButton(scene, "SettingsButton") ?? FindNamedButton(scene, "SettingsOverlayButton");
         if (existing != null)
         {
             BindLauncher(existing.gameObject);
@@ -82,10 +83,10 @@ public sealed class SettingsOverlayCoordinator : MonoBehaviour
         var scaler = canvasOwner.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1080f, 1920f);
-        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         scaler.matchWidthOrHeight = .5f;
 
-        var safeArea = new GameObject("SafeArea", typeof(RectTransform), typeof(SettingsEntrySafeArea));
+        var safeArea = new GameObject("SafeArea", typeof(RectTransform), typeof(InkStone.Shared.SafeAreaRect));
         safeArea.transform.SetParent(canvasOwner.transform, false);
         var safeAreaRect = safeArea.GetComponent<RectTransform>();
         safeAreaRect.anchorMin = Vector2.zero;
@@ -99,12 +100,15 @@ public sealed class SettingsOverlayCoordinator : MonoBehaviour
             : Instantiate(prefab, safeArea.transform);
         owner.name = "SettingsButton";
         owner.transform.SetParent(safeArea.transform, false);
-        var rect = owner.GetComponent<RectTransform>();
-        rect.anchorMin = Vector2.one;
-        rect.anchorMax = Vector2.one;
-        rect.pivot = Vector2.one;
-        rect.anchoredPosition = new Vector2(-24f, -24f);
-        rect.sizeDelta = new Vector2(88f, 88f);
+        if (prefab == null)
+        {
+            var rect = owner.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.one;
+            rect.anchorMax = Vector2.one;
+            rect.pivot = Vector2.one;
+            rect.anchoredPosition = new Vector2(-48f, -48f);
+            rect.sizeDelta = new Vector2(192f, 192f);
+        }
         return owner;
     }
 
@@ -128,18 +132,27 @@ public sealed class SettingsOverlayCoordinator : MonoBehaviour
         DisableLaunchers();
         DisableEventSystems(eventSystems);
         Time.timeScale = 0f;
+        var feedback = GetComponent<InkStone.Feedback.GameFeedbackController>();
+        feedback?.SetOverlayOpen(true);
 
         try
         {
             var result = await _navigator.NavigateOverlayAsync<SettingsRequest, SettingsResult>(
                 SettingsSceneId.Value,
-                new SettingsRequest(_settings.MusicVolume, _settings.SoundEffectsVolume),
+                new SettingsRequest(_settings.MusicVolume, _settings.SoundEffectsVolume, _settings.Language, _settings.HapticsEnabled),
                 CancellationToken.None);
             if (result.Outcome == SettingsOutcome.SaveRequested &&
                 result.MusicVolume.HasValue &&
-                result.SoundEffectsVolume.HasValue)
+                result.SoundEffectsVolume.HasValue &&
+                result.Language.HasValue)
             {
-                _settings.SaveAudioVolumes(result.MusicVolume.Value, result.SoundEffectsVolume.Value);
+                _settings.Save(
+                    result.MusicVolume.Value,
+                    result.SoundEffectsVolume.Value,
+                    result.Language.Value,
+                    result.HapticsEnabled ?? _settings.HapticsEnabled);
+                feedback?.ApplySettings(_settings.MusicVolume, _settings.SoundEffectsVolume, _settings.HapticsEnabled);
+                LocalizationService.SetLanguage(result.Language.Value);
             }
         }
         catch (Exception exception)
@@ -149,6 +162,7 @@ public sealed class SettingsOverlayCoordinator : MonoBehaviour
         finally
         {
             Time.timeScale = previousTimeScale;
+            feedback?.SetOverlayOpen(false);
             RestoreEventSystems(eventSystems);
             RestoreSelection(previousSelection);
             EnableLaunchers();

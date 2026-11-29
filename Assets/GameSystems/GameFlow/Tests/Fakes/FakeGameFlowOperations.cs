@@ -8,20 +8,45 @@ internal sealed class FakeGameFlowOperations : IGameFlowOperations
 {
     public readonly List<string> Calls = new List<string>();
 
+    public FlowMigrationOperationResult LegacySettlementMigrationResult =
+        FlowMigrationOperationResult.Success(0);
+    public int LegacySettlementMigrationCalls;
     public FlowEntityOperationResult QuarryResult = FlowEntityOperationResult.Success("stone-1");
+    public FlowQuarryRoundOperationResult QuarryRoundResult =
+        FlowQuarryRoundOperationResult.Success(new List<FlowQuarryReward>());
+    public FlowStaminaPurchaseOperationResult StaminaPurchaseResult =
+        FlowStaminaPurchaseOperationResult.Success(1, 20, 0);
     public FlowEntityOperationResult DesignResult = FlowEntityOperationResult.Success("production-1");
     public FlowOperationResult CarvingResult = FlowOperationResult.Success();
-    public FlowOperationResult PolishingWaxingResult = FlowOperationResult.Success();
+    public FlowProductionOperationResult PolishingWaxingResult = FlowProductionOperationResult.Advanced();
     public FlowEntityOperationResult SettlementResult = FlowEntityOperationResult.Success("finished-1");
     public FlowOperationResult DeliveryResult = FlowOperationResult.Success();
     public FlowOperationResult SaleResult = FlowOperationResult.Success();
     public FlowRouteOperationResult WarehouseResult =
         FlowRouteOperationResult.Success(FlowRoute.Design("stone-1"));
 
+    public FlowMigrationOperationResult FinalizeLegacySettlements()
+    {
+        LegacySettlementMigrationCalls++;
+        return LegacySettlementMigrationResult;
+    }
+
     public FlowEntityOperationResult CompleteQuarry(string locationId, QuarryIntent intent)
     {
         Calls.Add($"Quarry:{locationId}");
         return QuarryResult;
+    }
+
+    public FlowQuarryRoundOperationResult CompleteQuarryRound(string locationId, string roundId)
+    {
+        Calls.Add($"QuarryRound:{locationId}:{roundId}");
+        return QuarryRoundResult;
+    }
+
+    public FlowStaminaPurchaseOperationResult PurchaseStamina()
+    {
+        Calls.Add("StaminaPurchase");
+        return StaminaPurchaseResult;
     }
 
     public FlowEntityOperationResult ConfirmDesign(string stoneId, DesignIntent intent)
@@ -36,7 +61,7 @@ internal sealed class FakeGameFlowOperations : IGameFlowOperations
         return CarvingResult;
     }
 
-    public FlowOperationResult CompletePolishingWaxing(
+    public FlowProductionOperationResult CompletePolishingWaxing(
         string productionId,
         PolishingWaxingIntent intent)
     {
@@ -48,6 +73,12 @@ internal sealed class FakeGameFlowOperations : IGameFlowOperations
     {
         Calls.Add($"Settlement:{productionId}");
         return SettlementResult;
+    }
+
+    public FlowOperationResult DeliverOrder(string orderId)
+    {
+        Calls.Add($"Delivery:{orderId}");
+        return DeliveryResult;
     }
 
     public FlowOperationResult DeliverOrder(string orderId, string inkstoneId)
@@ -64,9 +95,9 @@ internal sealed class FakeGameFlowOperations : IGameFlowOperations
 
     public FlowRouteOperationResult ResolveWarehouseSelection(
         string itemId,
-        WarehouseSelectionKind suggestedKind)
+        WarehouseSelectionKind expectedKind)
     {
-        Calls.Add($"Warehouse:{itemId}:{suggestedKind}");
+        Calls.Add($"Warehouse:{itemId}:{expectedKind}");
         return WarehouseResult;
     }
 }

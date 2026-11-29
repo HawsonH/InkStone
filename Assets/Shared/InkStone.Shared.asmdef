@@ -1,7 +1,10 @@
 {
   "name": "InkStone.Shared",
   "rootNamespace": "InkStone.Shared",
-  "references": [],
+  "references": [
+    "InkStone.Global.Contracts",
+    "Unity.ugui"
+  ],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

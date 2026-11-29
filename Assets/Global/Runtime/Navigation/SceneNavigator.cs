@@ -126,6 +126,8 @@ public sealed class SceneNavigator : ISceneNavigator, ISceneOverlayNavigator
                 () => _sceneLoader.LoadAdditiveAsync(registration.SceneLocation));
             hasLoadedScene = true;
 
+            BindSceneFeedback(loadedScene, context);
+
             cancellationToken.ThrowIfCancellationRequested();
 
             var typedModule = FindSingleModule<TRequest, TResult>(loadedScene, destination);
@@ -140,6 +142,7 @@ public sealed class SceneNavigator : ISceneNavigator, ISceneOverlayNavigator
                 SceneNavigationPhase.Initialization,
                 () => typedModule.Initialize(context, request));
             ExecutePhase(destination, SceneNavigationPhase.Starting, typedModule.Start);
+            BindSceneFeedback(loadedScene, context);
 
             result = await ExecutePhaseAsync(
                 destination,
@@ -287,6 +290,14 @@ public sealed class SceneNavigator : ISceneNavigator, ISceneOverlayNavigator
         {
             throw new SceneNavigationException(expectedId, SceneNavigationPhase.RootDiscovery, exception);
         }
+    }
+
+    private static void BindSceneFeedback(Scene scene, SceneModuleContext context)
+    {
+        foreach (var sceneRoot in scene.GetRootGameObjects())
+        foreach (var component in sceneRoot.GetComponentsInChildren<MonoBehaviour>(true))
+            if (component is InkStone.Global.Contracts.Feedback.ISceneFeedbackReceiver receiver)
+                receiver.BindFeedback(context.Feedback);
     }
 
     private static void ExecutePhase(SceneId sceneId, SceneNavigationPhase phase, Action action)

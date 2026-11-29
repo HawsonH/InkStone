@@ -14,6 +14,7 @@ public static class ArtSpriteCatalogBuilder
 {
     public const string ArtRoot = "Assets/GameContent/Art";
     public const string CatalogPath = "Assets/GameContent/Config/ArtSpriteCatalog.asset";
+    public const string LocationCatalogPath = ArtRoot + "/Locations/LocationCatalog.asset";
 
     private const string ShapesRoot = ArtRoot + "/Stones/Shapes";
     private const string GradesRoot = ArtRoot + "/Stones/Grades";
@@ -44,7 +45,7 @@ public static class ArtSpriteCatalogBuilder
             catalog);
     }
 
-    internal static ArtCatalogBuildResult ScanProject()
+    public static ArtCatalogBuildResult ScanProject()
     {
         var result = new ArtCatalogBuildResult();
         var keys = new HashSet<string>(StringComparer.Ordinal);
@@ -52,6 +53,10 @@ public static class ArtSpriteCatalogBuilder
 
         foreach (var spriteAsset in FindSprites())
         {
+            // Location art is intentionally projected from the explicit location table rather
+            // than inferred from a second directory-based binding convention.
+            if (IsBelow(spriteAsset.AssetPath, LocationsRoot)) continue;
+
             try
             {
                 if (TryCreateFallback(spriteAsset, out var fallback))
@@ -88,10 +93,80 @@ public static class ArtSpriteCatalogBuilder
             }
         }
 
+        AddLocationEntries(result, keys);
         ValidateRawStonePairs(result);
+        ValidateProcessFrameSequences(result);
         result.Entries.Sort((left, right) => string.CompareOrdinal(left.Key, right.Key));
         result.Fallbacks.Sort((left, right) => left.Kind.CompareTo(right.Kind));
         return result;
+    }
+
+    private static void AddLocationEntries(ArtCatalogBuildResult result, ISet<string> keys)
+    {
+        var locationCatalog = AssetDatabase.LoadAssetAtPath<LocationCatalog>(LocationCatalogPath);
+        if (locationCatalog == null)
+        {
+            result.Errors.Add($"缺少地点汇总表：{LocationCatalogPath}");
+            return;
+        }
+
+        foreach (var error in locationCatalog.ValidateCatalog())
+        {
+            result.Errors.Add($"LocationCatalog：{error}");
+        }
+
+        AddEntry(ArtAssetKey.Map(locationCatalog.MapId, MapSpriteRole.Overview), locationCatalog.MapOverview);
+        foreach (var location in locationCatalog.Locations)
+        {
+            if (location == null) continue;
+            AddEntry(ArtAssetKey.Location(location.LocationId, LocationSpriteRole.MapPin), location.MapPin);
+            if (location.Assets == null) continue;
+            AddEntry(ArtAssetKey.Location(location.LocationId, LocationSpriteRole.QuarryBackground), location.Assets.Background);
+            AddEntry(ArtAssetKey.Location(location.LocationId, LocationSpriteRole.QuarryStone), location.Assets.Stone);
+        }
+
+        return;
+
+        void AddEntry(ArtAssetKey key, Sprite sprite)
+        {
+            if (sprite == null)
+            {
+                result.Errors.Add($"地点美术键 '{key.Value}' 没有 Sprite 引用。");
+                return;
+            }
+
+            if (!keys.Add(key.Value))
+            {
+                result.Errors.Add($"生成了重复美术键 '{key.Value}'（LocationCatalog）。");
+                return;
+            }
+
+            result.Entries.Add(new ArtSpriteEntry(key, sprite));
+        }
+    }
+
+    private static void ValidateProcessFrameSequences(ArtCatalogBuildResult result)
+    {
+        var processGroups = result.Entries
+            .Where(entry => entry.Key.Contains("/process/", StringComparison.Ordinal))
+            .GroupBy(entry => entry.Key.Substring(0, entry.Key.LastIndexOf('/')),
+                StringComparer.Ordinal);
+
+        foreach (var group in processGroups)
+        {
+            var sequences = group
+                .Select(entry => int.Parse(entry.Key.Substring(entry.Key.LastIndexOf('/') + 1),
+                    CultureInfo.InvariantCulture))
+                .OrderBy(sequence => sequence)
+                .ToArray();
+            for (var index = 0; index < sequences.Length; index++)
+            {
+                var expected = index + 1;
+                if (sequences[index] == expected) continue;
+                result.Errors.Add($"工序图序号不连续：{group.Key} 缺少 {expected:D3}。");
+                break;
+            }
+        }
     }
 
     private static ArtSpriteCatalog LoadOrCreateCatalog()
@@ -141,7 +216,6 @@ public static class ArtSpriteCatalogBuilder
     {
         if (IsBelow(asset.AssetPath, ShapesRoot)) return TryCreateStoneKey(asset, out key);
         if (IsBelow(asset.AssetPath, GradesRoot)) return TryCreateGradeKey(asset, out key);
-        if (IsBelow(asset.AssetPath, LocationsRoot)) return TryCreateLocationKey(asset, out key);
         if (IsBelow(asset.AssetPath, FlowRoot)) return TryCreateFlowKey(asset, out key);
         if (IsBelow(asset.AssetPath, UiRoot)) return TryCreateUiKey(asset, out key);
         key = default;
@@ -210,25 +284,6 @@ public static class ArtSpriteCatalogBuilder
 
         key = ArtAssetKey.Grade(parts[0], ParseGradeRole(FileStem(parts[1])));
         return true;
-    }
-
-    private static bool TryCreateLocationKey(SpriteAsset asset, out ArtAssetKey key)
-    {
-        var parts = RelativeParts(asset.Path, LocationsRoot);
-        if (parts.Length == 2)
-        {
-            key = ArtAssetKey.Location(parts[0], ParseLocationRole(FileStem(parts[1])));
-            return true;
-        }
-
-        if (parts.Length == 3)
-        {
-            key = ArtAssetKey.Location(parts[0], ParseLocationRole(parts[1]), FileStem(parts[2]));
-            return true;
-        }
-
-        key = default;
-        return false;
     }
 
     private static bool TryCreateFlowKey(SpriteAsset asset, out ArtAssetKey key)
@@ -341,14 +396,6 @@ public static class ArtSpriteCatalogBuilder
         _ => throw new FormatException($"未知品级图用途文件名：{value}")
     };
 
-    private static LocationSpriteRole ParseLocationRole(string value) => Canonical(value) switch
-    {
-        "map-pin" or "mappin" => LocationSpriteRole.MapPin,
-        "card" => LocationSpriteRole.Card,
-        "quarry-background" or "quarrybackground" => LocationSpriteRole.QuarryBackground,
-        _ => throw new FormatException($"未知地点图用途：{value}")
-    };
-
     private static int ParseSequence(string value)
     {
         if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var sequence) || sequence <= 0)
@@ -393,7 +440,7 @@ public static class ArtSpriteCatalogBuilder
     }
 }
 
-internal sealed class ArtCatalogBuildResult
+public sealed class ArtCatalogBuildResult
 {
     public List<ArtSpriteEntry> Entries { get; } = new List<ArtSpriteEntry>();
     public List<ArtSpriteFallback> Fallbacks { get; } = new List<ArtSpriteFallback>();

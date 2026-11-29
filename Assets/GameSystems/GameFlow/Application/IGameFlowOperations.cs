@@ -6,17 +6,25 @@ namespace InkStone.GameSystems.GameFlow.Application
 /// </summary>
 public interface IGameFlowOperations
 {
+    FlowMigrationOperationResult FinalizeLegacySettlements();
+
     FlowEntityOperationResult CompleteQuarry(string locationId, QuarryIntent intent);
+
+    FlowQuarryRoundOperationResult CompleteQuarryRound(string locationId, string roundId);
+
+    FlowStaminaPurchaseOperationResult PurchaseStamina();
 
     FlowEntityOperationResult ConfirmDesign(string stoneId, DesignIntent intent);
 
     FlowOperationResult CompleteCarving(string productionId, CarvingIntent intent);
 
-    FlowOperationResult CompletePolishingWaxing(
+    FlowProductionOperationResult CompletePolishingWaxing(
         string productionId,
         PolishingWaxingIntent intent);
 
     FlowEntityOperationResult ConfirmSettlement(string productionId);
+
+    FlowOperationResult DeliverOrder(string orderId);
 
     FlowOperationResult DeliverOrder(string orderId, string inkstoneId);
 
@@ -24,6 +32,6 @@ public interface IGameFlowOperations
 
     FlowRouteOperationResult ResolveWarehouseSelection(
         string itemId,
-        WarehouseSelectionKind suggestedKind);
+        WarehouseSelectionKind expectedKind);
 }
 }

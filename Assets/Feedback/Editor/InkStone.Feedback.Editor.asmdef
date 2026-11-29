@@ -1,0 +1,5 @@
+{
+  "name": "InkStone.Feedback.Editor",
+  "references": ["InkStone.Feedback", "InkStone.Global.Contracts", "InkStone.Settings.Editor", "InkStone.Shared", "Unity.ugui"],
+  "includePlatforms": ["Editor"]
+}

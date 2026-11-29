@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using InkStone.GameContent.Art;
+using InkStone.Shared;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -16,31 +17,33 @@ public static class SettlementSceneAssetBuilder
 {
     public const string ScenePath = "Assets/SceneModules/Settlement/Scenes/Settlement.unity";
     private const string Art = "Assets/SceneModules/Settlement/Art/";
+    private const string V04Art = Art + "UIv04/";
+    private const string GeneratedArt = V04Art + "Generated/";
     private const string CatalogPath = "Assets/GameContent/Config/ArtSpriteCatalog.asset";
 
     [MenuItem("InkStone/Build Settlement Scene")]
     public static void Build()
     {
+        if (InkStone.Shared.UI.UiMigrationGuard.ValidateIfMigrated(ScenePath)) return;
         ConfigureAssets();
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var rootObject = new GameObject("SettlementSceneRoot");
         var root = rootObject.AddComponent<SettlementSceneRoot>();
         var canvas = CreateCanvas();
-        CreateImage(canvas.transform, "Background", "backgrounds/settlement_workshop_background.png", Vector2.zero, new Vector2(1080, 1920), Color.white, false);
-        CreateSolid(canvas.transform, "BackdropShade", Vector2.zero, new Vector2(1080, 1920), new Color(0, 0, 0, .22f), false);
+        CreateImage(canvas.transform, "Background", "UIv04/settlement_background.png", Vector2.zero, new Vector2(1080, 1920), Color.white, false);
 
-        var panel = CreateImage(canvas.transform, "SettlementPanel", "frames/settlement_card.png", new Vector2(0, -5), new Vector2(920, 1560), Color.white, true);
-        var preview = CreateImage(panel.transform, "FinishedPreviewCard", "frames/summary_card_back.png", new Vector2(0, 235), new Vector2(710, 470), Color.white, false);
-        var visual = CreateImage(preview.transform, "FinishedInkstoneVisual", null, new Vector2(0, 0), new Vector2(530, 330), Color.white, true);
-        var name = CreateRow(panel.transform, "InkstoneNameRow", "buttons/btn_ink_name.png", new Vector2(0, -75), new Vector2(710, 130), 50);
-        var grade = CreateRow(panel.transform, "GradeRow", "buttons/btn_grade.png", new Vector2(-185, -235), new Vector2(340, 132), 44);
-        var score = CreateRow(panel.transform, "ScoreRow", "buttons/btn_score.png", new Vector2(185, -235), new Vector2(340, 132), 44);
-        var value = CreateRow(panel.transform, "ValueRow", "buttons/btn_value.png", new Vector2(0, -390), new Vector2(710, 130), 48);
-        var detail = CreateText(panel.transform, "Detail", "原石：--", new Vector2(0, -505), new Vector2(700, 52), 28, TextAnchor.MiddleCenter, new Color(.25f, .22f, .18f));
-        var returnButton = CreateAction(panel.transform, "ReturnButton", "返回", "icons/icon_return.png", new Vector2(-190, -650), new Color(1f, 1f, 1f, 1f));
-        var warehouseButton = CreateAction(panel.transform, "WarehouseButton", "仓库", "icons/icon_warehouse.png", new Vector2(190, -650), new Color(1f, .78f, .76f, 1f));
+        var panel = CreateImage(canvas.transform, "SettlementPanel", "UIv04/Generated/settlement_panel_generated.png", new Vector2(0, -12), new Vector2(960, 1650), Color.white, true);
+        var preview = CreateImage(panel.transform, "FinishedPreviewCard", "UIv04/finished_card_neutral.png", new Vector2(0, 250), new Vector2(760, 510), Color.white, true);
+        var visual = CreateImage(preview.transform, "FinishedInkstoneVisual", null, new Vector2(0, 6), new Vector2(590, 360), Color.white, true);
+        var name = CreateText(panel.transform, "InkstoneNameText", "端砚", new Vector2(0, -73), new Vector2(720, 84), 48, TextAnchor.MiddleCenter, new Color(.22f, .16f, .11f));
+        var grade = CreateText(panel.transform, "QualityText", "评价：--", new Vector2(-190, -188), new Vector2(350, 68), 31, TextAnchor.MiddleCenter, new Color(.25f, .19f, .13f));
+        var score = CreateText(panel.transform, "ScoreText", "总分：--", new Vector2(190, -188), new Vector2(350, 68), 31, TextAnchor.MiddleCenter, new Color(.25f, .19f, .13f));
+        var value = CreateText(panel.transform, "ValueText", "价值：--", new Vector2(0, -285), new Vector2(700, 68), 34, TextAnchor.MiddleCenter, new Color(.25f, .19f, .13f));
+        var detail = CreateText(panel.transform, "DetailText", "材质：--\n纹样：--\n工序分数：--", new Vector2(0, -445), new Vector2(710, 180), 27, TextAnchor.UpperCenter, new Color(.25f, .19f, .13f));
+        var returnButton = CreateAction(panel.transform, "ReturnButton", "返回", "UIv04/button_return.png", new Vector2(-205, -650), new Color(1f, 1f, 1f, 1f));
+        var warehouseButton = CreateAction(panel.transform, "WarehouseButton", "查看成品", "UIv04/button_view_finished.png", new Vector2(205, -650), new Color(1f, 1f, 1f, 1f));
 
-        var feedback = CreateSolid(panel.transform, "FeedbackPanel", new Vector2(0, -570), new Vector2(680, 86), new Color(.14f, .1f, .07f, .92f), false);
+        var feedback = CreateSolid(panel.transform, "FeedbackPanel", new Vector2(0, -555), new Vector2(710, 76), new Color(.20f, .15f, .10f, .78f), false);
         var feedbackGroup = feedback.gameObject.AddComponent<CanvasGroup>();
         var feedbackText = CreateText(feedback.transform, "FeedbackText", "结算完成，正在入库", Vector2.zero, new Vector2(640, 70), 30, TextAnchor.MiddleCenter, Color.white);
 
@@ -62,10 +65,47 @@ public static class SettlementSceneAssetBuilder
         serialized.ApplyModifiedPropertiesWithoutUndo();
 
         Directory.CreateDirectory(Path.GetDirectoryName(ScenePath)!);
+        SceneModuleViewport.EnsureCamera(scene);
+        SceneModuleViewport.EnsureCover(scene, "Background");
         EditorSceneManager.SaveScene(scene, ScenePath);
         EnsureBuildSettings();
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
+    }
+
+    [MenuItem("InkStone/Repair Settlement Generated Panel")]
+    public static void RepairGeneratedPanel()
+    {
+        ConfigureAssets();
+        var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        var generatedPanel = AssetDatabase.LoadAssetAtPath<Sprite>(GeneratedArt + "settlement_panel_generated.png");
+        if (generatedPanel == null)
+            throw new InvalidOperationException("Missing generated settlement panel art.");
+
+        Image target = null;
+        foreach (var root in scene.GetRootGameObjects())
+        {
+            foreach (var image in root.GetComponentsInChildren<Image>(true))
+            {
+                if (image.name != "SettlementPanel") continue;
+                target = image;
+                break;
+            }
+            if (target != null) break;
+        }
+
+        if (target == null)
+            throw new InvalidOperationException("Settlement scene has no SettlementPanel image.");
+
+        target.sprite = generatedPanel;
+        target.type = Image.Type.Sliced;
+        target.preserveAspect = true;
+        target.color = Color.white;
+        target.raycastTarget = false;
+        EditorUtility.SetDirty(target);
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        AssetDatabase.SaveAssets();
     }
 
     private static GameObject CreateCanvas()
@@ -112,13 +152,10 @@ public static class SettlementSceneAssetBuilder
 
     private static Button CreateAction(Transform parent, string name, string label, string iconPath, Vector2 position, Color tint)
     {
-        var image = CreateImage(parent, name, "frames/summary_card_back.png", position, new Vector2(330, 118), tint, false);
-        image.type = Image.Type.Sliced;
+        var image = CreateImage(parent, name, iconPath, position, new Vector2(330, 118), tint, true);
         var button = image.gameObject.AddComponent<Button>();
         button.targetGraphic = image;
-        var icon = CreateImage(image.transform, "Icon", iconPath, new Vector2(-92, 0), new Vector2(48, 48), Color.white, true);
-        icon.raycastTarget = false;
-        CreateText(image.transform, "Label", label, new Vector2(35, 0), new Vector2(200, 80), 36, TextAnchor.MiddleCenter, new Color(.2f, .16f, .12f));
+        CreateText(image.transform, "Label", label, Vector2.zero, new Vector2(280, 80), 32, TextAnchor.MiddleCenter, new Color(.2f, .16f, .12f));
         return button;
     }
 
@@ -154,11 +191,12 @@ public static class SettlementSceneAssetBuilder
 
     private static void ConfigureAssets()
     {
-        Configure(Art + "backgrounds/settlement_workshop_background.png", 2048, Vector4.zero);
-        Configure(Art + "frames/settlement_card.png", 2048, Vector4.zero);
-        Configure(Art + "frames/summary_card_back.png", 2048, new Vector4(80, 80, 80, 80));
-        foreach (var path in Directory.GetFiles(Art + "buttons", "*.png")) Configure(path.Replace('\\', '/'), 2048, Vector4.zero);
-        foreach (var path in Directory.GetFiles(Art + "icons", "*.png")) Configure(path.Replace('\\', '/'), 1024, Vector4.zero);
+        Configure(V04Art + "settlement_background.png", 4096, Vector4.zero);
+        Configure(V04Art + "results_main_panel.png", 4096, new Vector4(120, 120, 120, 120));
+        Configure(V04Art + "finished_card_neutral.png", 2048, new Vector4(80, 80, 80, 80));
+        Configure(V04Art + "button_return.png", 2048, Vector4.zero);
+        Configure(V04Art + "button_view_finished.png", 2048, Vector4.zero);
+        Configure(GeneratedArt + "settlement_panel_generated.png", 4096, new Vector4(96, 96, 96, 96));
     }
 
     private static void Configure(string path, int maxSize, Vector4 border)

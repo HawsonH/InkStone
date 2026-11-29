@@ -3,6 +3,7 @@
   "rootNamespace": "InkStone.GameSystems.GameFlow.Runtime",
   "references": [
     "InkStone.GameSystems.GameFlow",
+    "InkStone.Global.Contracts",
     "InkStone.GameSystems.Currency.Contracts",
     "InkStone.GameSystems.Stamina.Contracts",
     "InkStone.GameSystems.Warehouse.Contracts",

@@ -1,7 +1,7 @@
 {
   "name": "InkStone.Settings.Editor",
   "rootNamespace": "InkStone.SceneModules.Settings.Editor",
-  "references": ["InkStone.Settings", "Unity.ugui", "Unity.InputSystem"],
+  "references": ["InkStone.Settings", "InkStone.Shared", "InkStone.Shared.Editor", "Unity.ugui", "Unity.InputSystem"],
   "includePlatforms": ["Editor"],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

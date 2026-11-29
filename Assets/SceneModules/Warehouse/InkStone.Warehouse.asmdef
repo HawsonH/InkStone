@@ -5,6 +5,8 @@
     "InkStone.Global.Contracts",
     "InkStone.SceneModules.Contracts",
     "InkStone.GameContent.Art",
+    "InkStone.Shared",
+    "Unity.InputSystem",
     "Unity.ugui"
   ],
   "includePlatforms": [],

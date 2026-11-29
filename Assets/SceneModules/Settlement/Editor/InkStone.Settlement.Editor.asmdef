@@ -4,6 +4,7 @@
   "references": [
     "InkStone.Settlement",
     "InkStone.GameContent.Art",
+    "InkStone.Shared",
     "Unity.ugui",
     "Unity.InputSystem"
   ],

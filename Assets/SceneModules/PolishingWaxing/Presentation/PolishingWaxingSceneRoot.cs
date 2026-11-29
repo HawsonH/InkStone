@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using InkStone.Global.Contracts.Navigation;
+using InkStone.Shared;
 using InkStone.SceneModules.PolishingWaxing.Contracts;
 
 namespace InkStone.SceneModules.PolishingWaxing
@@ -151,6 +152,9 @@ namespace InkStone.SceneModules.PolishingWaxing
         private SceneModuleContext context;
         private PolishingWaxingRequest request;
         private CancellationTokenRegistration cancellationRegistration;
+        private bool requestReady;
+        private bool presentationReady;
+        private bool requestPresentationApplied;
 
         public SceneId Id => PolishingWaxingSceneId.Value;
         public Task<PolishingWaxingResult> Completion => completion.Task;
@@ -170,9 +174,12 @@ namespace InkStone.SceneModules.PolishingWaxing
         void ISceneModule.Start()
         {
             if (context == null || request == null) throw new InvalidOperationException("PolishingWaxing must receive a request before it starts.");
+            SceneModuleViewport.EnsureCamera(gameObject.scene);
+            SceneModuleViewport.EnsureCover(gameObject.scene, "OpaqueInkBackground", "Background");
             cancellationRegistration = context.CancellationToken.Register(() => completion.TrySetResult(PolishingWaxingResult.Cancelled()));
+            requestReady = true;
+            TryApplyRequestPresentation();
         }
-
         private void Awake()
         {
             maskImages = new[] { coarseMaskImage, mediumMaskImage, fineMaskImage, waxingFirstMaskImage, waxingSecondMaskImage };
@@ -191,7 +198,8 @@ namespace InkStone.SceneModules.PolishingWaxing
             Canvas.ForceUpdateCanvases();
             ApplyArtworkPresentation();
             toolPageWidth = Mathf.Max(1f, toolSwipeArea.rect.width);
-            ResetPresentation();
+            presentationReady = true;
+            TryApplyRequestPresentation();
         }
 
         private void Update()
@@ -207,7 +215,7 @@ namespace InkStone.SceneModules.PolishingWaxing
             var targetProgress = CalculateTotalProgress();
             shownProgress = Mathf.MoveTowards(shownProgress, targetProgress, Time.unscaledDeltaTime * .9f);
             progressFill.fillAmount = shownProgress;
-            progressText.text = $"进度条  {Mathf.RoundToInt(shownProgress * 100f)}%";
+            InkStone.Shared.LocalizedText.Set(progressText, $"进度条  {Mathf.RoundToInt(shownProgress * 100f)}%");
             RefreshStageReadout();
 
             if (brushFeedbackImage != null)
@@ -461,7 +469,7 @@ namespace InkStone.SceneModules.PolishingWaxing
             }
             state = ProcessState.WaxingOne;
             selectedLayer = 3;
-            stageHintText.text = StageHints[3];
+            InkStone.Shared.LocalizedText.Set(stageHintText, StageHints[3]);
             RefreshTools();
             yield return Pulse(stoneViewport, 1.025f, .22f);
         }
@@ -577,7 +585,7 @@ namespace InkStone.SceneModules.PolishingWaxing
             {
                 selectedLayer = completedLayer + 1;
                 state = (ProcessState)selectedLayer;
-                stageHintText.text = StageHints[selectedLayer];
+                InkStone.Shared.LocalizedText.Set(stageHintText, StageHints[selectedLayer]);
                 RefreshTools();
                 yield return Pulse(stoneViewport, 1.025f, .22f);
             }
@@ -585,9 +593,9 @@ namespace InkStone.SceneModules.PolishingWaxing
             {
                 selectedLayer = -1;
                 state = ProcessState.AwaitingWaxingSwipe;
-                stageHintText.text = "打磨已完成，请点击“← 上蜡”或在工具栏向左滑动";
-                stageRateText.text = "打磨完成度：100%";
-                stageTimeText.text = "打磨各阶段耗时与得分均已锁定";
+                InkStone.Shared.LocalizedText.Set(stageHintText, "打磨已完成，请点击“← 上蜡”或在工具栏向左滑动");
+                InkStone.Shared.LocalizedText.Set(stageRateText, "打磨完成度：100%");
+                InkStone.Shared.LocalizedText.Set(stageTimeText, "打磨各阶段耗时与得分均已锁定");
                 RefreshTools();
                 yield return Pulse(toolSwipeArea, 1.025f, .28f);
             }
@@ -595,7 +603,7 @@ namespace InkStone.SceneModules.PolishingWaxing
             {
                 selectedLayer = 4;
                 state = ProcessState.WaxingTwo;
-                stageHintText.text = StageHints[4];
+                InkStone.Shared.LocalizedText.Set(stageHintText, StageHints[4]);
                 RefreshTools();
                 yield return Pulse(stoneViewport, 1.025f, .22f);
             }
@@ -604,9 +612,9 @@ namespace InkStone.SceneModules.PolishingWaxing
                 selectedLayer = -1;
                 state = ProcessState.Completed;
                 settlementButton.interactable = true;
-                stageHintText.text = "打磨与上蜡均已完成，最终完成端砚已显现";
-                stageRateText.text = "全部工序完成度：100%";
-                stageTimeText.text = $"上蜡总用时：{waxingLockedTime:0.0} 秒（已锁定）";
+                InkStone.Shared.LocalizedText.Set(stageHintText, "打磨与上蜡均已完成，最终完成端砚已显现");
+                InkStone.Shared.LocalizedText.Set(stageRateText, "全部工序完成度：100%");
+                InkStone.Shared.LocalizedText.Set(stageTimeText, $"上蜡总用时：{waxingLockedTime:0.0} 秒（已锁定）");
                 RefreshTools();
                 yield return CompletionCelebration();
             }
@@ -663,17 +671,17 @@ namespace InkStone.SceneModules.PolishingWaxing
         private void RefreshStageReadout()
         {
             if (selectedLayer < 0 || state == ProcessState.Completed || state == ProcessState.AwaitingWaxingSwipe) return;
-            stageRateText.text = $"{LayerNames[selectedLayer]}完成度：{Mathf.FloorToInt(eraseRates[selectedLayer] * 100f)}%";
-            stageTimeText.text = selectedLayer < 3
+            InkStone.Shared.LocalizedText.Set(stageRateText, $"{LayerNames[selectedLayer]}完成度：{Mathf.FloorToInt(eraseRates[selectedLayer] * 100f)}%");
+            InkStone.Shared.LocalizedText.Set(stageTimeText, selectedLayer < 3
                 ? $"{LayerNames[selectedLayer]}用时：{polishingTimes[selectedLayer]:0.0} 秒"
-                : $"上蜡总用时：{waxingElapsed:0.0} 秒";
+                : $"上蜡总用时：{waxingElapsed:0.0} 秒");
         }
 
         private void RefreshScores()
         {
             var polishing = Mathf.Clamp(polishingScores[0] + polishingScores[1] + polishingScores[2], 0f, 35f);
-            polishingScoreText.text = $"打磨原始分：{FormatScore(polishing)} / 35";
-            waxingScoreText.text = $"上蜡原始分：{FormatScore(waxingRawScore)} / 25";
+            InkStone.Shared.LocalizedText.Set(polishingScoreText, $"打磨原始分：{FormatScore(polishing)} / 35");
+            InkStone.Shared.LocalizedText.Set(waxingScoreText, $"上蜡原始分：{FormatScore(waxingRawScore)} / 25");
         }
 
         private float CalculateTotalProgress()
@@ -725,7 +733,7 @@ namespace InkStone.SceneModules.PolishingWaxing
 
         private void ShowFeedback(string message)
         {
-            feedbackText.text = message;
+            InkStone.Shared.LocalizedText.Set(feedbackText, message);
             if (feedbackRoutine != null) StopCoroutine(feedbackRoutine);
             feedbackRoutine = StartCoroutine(ShowFeedbackRoutine());
         }
@@ -772,22 +780,82 @@ namespace InkStone.SceneModules.PolishingWaxing
             feedbackRoutine = null;
         }
 
+        private void TryApplyRequestPresentation()
+        {
+            if (!requestReady || !presentationReady || requestPresentationApplied) return;
+            requestPresentationApplied = true;
+            ResetPresentation();
+        }
+
         private void ResetPresentation()
         {
-            state = ProcessState.CoarsePolishing;
-            selectedLayer = 0;
+            for (var index = 0; index < LayerCount; index++)
+            {
+                layerCompleted[index] = false;
+                eraseRates[index] = 0f;
+                erasedCounts[index] = 0;
+                maskImages[index].gameObject.SetActive(true);
+            }
+            for (var index = 0; index < polishingTimes.Length; index++)
+            {
+                polishingTimes[index] = 0f;
+                polishingScores[index] = 0f;
+                polishingTimerStarted[index] = false;
+            }
+
+            transitionActive = false;
+            erasePointerActive = false;
+            swipePointerActive = false;
+            waxingTimerStarted = false;
+            waxingElapsed = 0f;
+            waxingLockedTime = 0f;
+            waxingRawScore = 0f;
             shownProgress = 0f;
             toolPages.anchoredPosition = Vector2.zero;
-            stoneNameText.text = $"石头名称：{request?.SourceStone.DisplayName ?? "端砚原石"}";
-            stoneGradeText.text = $"品级：{request?.SourceStone.GradeDisplayName ?? "普通石"}";
-            draftNameText.text = $"设计稿：{request?.DesignDisplayName ?? "未选择"}";
-            completionStateText.text = "前置状态：已完成";
-            stageHintText.text = StageHints[0];
+            InkStone.Shared.LocalizedText.Set(stoneNameText, $"石头名称：{request.SourceStone.DisplayName}");
+            InkStone.Shared.LocalizedText.Set(stoneGradeText, $"品级：{request.SourceStone.GradeDisplayName}");
+            InkStone.Shared.LocalizedText.Set(draftNameText, $"设计稿：{request.DesignDisplayName}");
+            InkStone.Shared.LocalizedText.Set(completionStateText, "前置状态：已完成");
             progressFill.fillAmount = 0f;
             settlementButton.interactable = false;
             feedbackPanel.alpha = 0f;
             feedbackPanel.gameObject.SetActive(false);
             completionGlowImage.gameObject.SetActive(false);
+
+            if (request.StartStep == InkStone.SceneModules.Contracts.Common.ProductionStep.Waxing)
+            {
+                for (var index = 0; index < 3; index++)
+                {
+                    layerCompleted[index] = true;
+                    eraseRates[index] = 1f;
+                    maskImages[index].gameObject.SetActive(false);
+                }
+
+                foreach (var score in request.CompletedScores)
+                {
+                    if (score.Step == InkStone.SceneModules.Contracts.Common.ProductionStep.Polishing)
+                    {
+                        polishingScores[0] = score.Score;
+                        break;
+                    }
+                }
+
+                state = ProcessState.WaxingOne;
+                selectedLayer = 3;
+                toolPages.anchoredPosition = new Vector2(-toolPageWidth, 0f);
+                InkStone.Shared.LocalizedText.Set(stageHintText, StageHints[3]);
+                InkStone.Shared.LocalizedText.Set(stageRateText, "上蜡第一层完成度：0%");
+                InkStone.Shared.LocalizedText.Set(stageTimeText, "打磨已完成，继续上蜡。");
+            }
+            else
+            {
+                state = ProcessState.CoarsePolishing;
+                selectedLayer = 0;
+                InkStone.Shared.LocalizedText.Set(stageHintText, StageHints[0]);
+                InkStone.Shared.LocalizedText.Set(stageRateText, "粗磨完成度：0%");
+                InkStone.Shared.LocalizedText.Set(stageTimeText, "粗磨用时：0.0 秒");
+            }
+
             RefreshScores();
             RefreshTools();
         }
@@ -967,7 +1035,7 @@ namespace InkStone.SceneModules.PolishingWaxing
 
         private void ReplaceFontsForChineseText()
         {
-            runtimeChineseFont = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei", "SimHei", "Arial Unicode MS" }, 30);
+            runtimeChineseFont = InkStone.Shared.UI.UiTheme.SharedFont;
             if (runtimeChineseFont == null) return;
             foreach (var text in GetComponentsInChildren<Text>(true)) text.font = runtimeChineseFont;
         }
@@ -986,7 +1054,6 @@ namespace InkStone.SceneModules.PolishingWaxing
             }
             if (completedSprite != null) Destroy(completedSprite);
             if (completedTexture != null) Destroy(completedTexture);
-            if (runtimeChineseFont != null) Destroy(runtimeChineseFont);
         }
 
         public void Dispose()

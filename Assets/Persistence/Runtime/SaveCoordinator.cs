@@ -132,8 +132,14 @@ public sealed class SaveCoordinator : IGameSaveService, IDisposable
                     }
                 }
 
+                var quarantineFailure = await TryQuarantineAsync(cancellationToken);
+                if (quarantineFailure != null)
+                {
+                    failures.Add(quarantineFailure);
+                }
+
                 throw new SaveCorruptionException(
-                    "主档、临时档和备份档均无法读取。",
+                    "主档、临时档和备份档均无法读取；已尝试把它们改名保留。",
                     new AggregateException(failures));
             }
             finally
@@ -226,24 +232,43 @@ public sealed class SaveCoordinator : IGameSaveService, IDisposable
             }
         }
 
-        if (sectionsByKey.Count != _participants.Count)
-        {
-            throw new SaveException("聚合存档区段集合与当前游戏系统不匹配。");
-        }
-
         var prepared = new List<IPreparedSaveRestore>(_participants.Count);
         foreach (var participant in _participants)
         {
+            // 新版本新增的系统在旧存档里没有区段，保持其默认状态；存档里多出的区段（系统被移除）直接忽略。
             if (!sectionsByKey.TryGetValue(participant.SectionKey, out var section))
             {
-                throw new SaveException($"聚合存档缺少区段：{participant.SectionKey}");
+                continue;
             }
 
             prepared.Add(participant.PrepareRestore(section, _codec) ??
                          throw new SaveException($"参与者 '{participant.SectionKey}' 返回了空恢复操作。"));
         }
 
+        if (prepared.Count == 0)
+        {
+            throw new SaveException("聚合存档不包含任何当前游戏系统的区段。");
+        }
+
         return prepared.AsReadOnly();
+    }
+
+    private async Task<Exception> TryQuarantineAsync(CancellationToken cancellationToken)
+    {
+        if (!(_store is ISaveQuarantineStore quarantineStore))
+        {
+            return null;
+        }
+
+        try
+        {
+            await quarantineStore.QuarantineAsync(_slot, cancellationToken);
+            return null;
+        }
+        catch (Exception exception) when (!(exception is OperationCanceledException))
+        {
+            return exception;
+        }
     }
 
     private void CommitPrepared(IReadOnlyList<IPreparedSaveRestore> prepared)

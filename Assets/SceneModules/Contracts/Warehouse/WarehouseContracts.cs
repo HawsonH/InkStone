@@ -19,6 +19,8 @@ public enum WarehouseItemKind
 
 public sealed class WarehouseItemSnapshot
 {
+    private readonly IReadOnlyList<ProcessScoreSnapshot> _processScores;
+
     public WarehouseItemSnapshot(
         string itemId,
         string displayName,
@@ -40,6 +42,33 @@ public sealed class WarehouseItemSnapshot
         string designDisplayName,
         string qualityDisplayName,
         int? value)
+        : this(
+            itemId,
+            displayName,
+            kind,
+            currentStep,
+            totalScore,
+            sourceStone,
+            designId,
+            designDisplayName,
+            qualityDisplayName,
+            value,
+            Array.Empty<ProcessScoreSnapshot>())
+    {
+    }
+
+    public WarehouseItemSnapshot(
+        string itemId,
+        string displayName,
+        WarehouseItemKind kind,
+        ProductionStep? currentStep,
+        int? totalScore,
+        StoneSnapshot sourceStone,
+        string designId,
+        string designDisplayName,
+        string qualityDisplayName,
+        int? value,
+        IEnumerable<ProcessScoreSnapshot> processScores)
     {
         ItemId = ContractGuards.RequireText(itemId, nameof(itemId));
         DisplayName = ContractGuards.RequireText(displayName, nameof(displayName));
@@ -59,6 +88,7 @@ public sealed class WarehouseItemSnapshot
             ContractGuards.EnsureScore(totalScore.Value, nameof(totalScore));
 
         ValidateDetails(kind, sourceStone, designId, designDisplayName, qualityDisplayName, value);
+        _processScores = ContractGuards.CopyNotNull(processScores, nameof(processScores));
         Kind = kind;
         CurrentStep = currentStep;
         TotalScore = totalScore;
@@ -79,6 +109,7 @@ public sealed class WarehouseItemSnapshot
     public string DesignDisplayName { get; }
     public string QualityDisplayName { get; }
     public int? Value { get; }
+    public IReadOnlyList<ProcessScoreSnapshot> ProcessScores => _processScores;
 
     private static void ValidateDetails(
         WarehouseItemKind kind,
@@ -108,17 +139,36 @@ public sealed class WarehouseRequest : SceneRequest
 {
     private readonly IReadOnlyList<WarehouseItemSnapshot> _items;
 
-    public WarehouseRequest(IEnumerable<WarehouseItemSnapshot> items)
+    public WarehouseRequest(
+        IEnumerable<WarehouseItemSnapshot> items,
+        string feedbackMessage = null,
+        string initialItemId = null,
+        WarehouseItemKind? initialCategory = null)
     {
         _items = ContractGuards.CopyNotNull(items, nameof(items));
+        FeedbackMessage = feedbackMessage?.Trim();
+        InitialItemId = ContractGuards.OptionalText(initialItemId);
+        if (initialCategory.HasValue)
+        {
+            ContractGuards.EnsureDefined(initialCategory.Value, nameof(initialCategory));
+        }
+
+        InitialCategory = initialCategory;
     }
 
     public IReadOnlyList<WarehouseItemSnapshot> Items => _items;
+
+    public string FeedbackMessage { get; }
+
+    public string InitialItemId { get; }
+
+    public WarehouseItemKind? InitialCategory { get; }
 }
 
 public enum WarehouseOutcome
 {
     ItemSelected,
+    SaleRequested,
     Cancelled
 }
 
@@ -143,6 +193,12 @@ public sealed class WarehouseResult : SceneResult
             ContractGuards.RequireText(itemId, nameof(itemId)),
             kind);
     }
+
+    public static WarehouseResult SaleRequested(string inkstoneId) =>
+        new WarehouseResult(
+            WarehouseOutcome.SaleRequested,
+            ContractGuards.RequireText(inkstoneId, nameof(inkstoneId)),
+            WarehouseItemKind.FinishedInkstone);
 
     public static WarehouseResult Cancelled() =>
         new WarehouseResult(WarehouseOutcome.Cancelled, null, null);

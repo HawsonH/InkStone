@@ -41,7 +41,7 @@ public interface IOrderPoolService
 
 public sealed class OrderPoolService : IOrderPoolService
 {
-    private const int ActiveOrderCapacity = 2;
+    private const int ActiveOrderCapacity = 3;
     private readonly IOrderSystem _orders;
     private readonly IReadOnlyList<FlowOrderDefinition> _definitions;
     private readonly Dictionary<string, FlowOrderDefinition> _definitionsById;
@@ -61,7 +61,7 @@ public sealed class OrderPoolService : IOrderPoolService
             }
             definitionsCopy.Add(definition);
         }
-        if (definitionsCopy.Count < 2) throw new ArgumentException("At least two definitions are required.", nameof(definitions));
+        if (definitionsCopy.Count < 3) throw new ArgumentException("At least three definitions are required.", nameof(definitions));
         _definitions = definitionsCopy.AsReadOnly();
     }
 
@@ -81,6 +81,25 @@ public sealed class OrderPoolService : IOrderPoolService
     public void EnsureActiveOrders()
     {
         var snapshot = _orders.CaptureSnapshot();
+        var migrated = new List<OrderData>(snapshot.Orders.Count);
+        var changed = false;
+        foreach (var order in snapshot.Orders)
+        {
+            var builtIn = order.DefinitionId == "order.common" || order.DefinitionId == "order.elegant" ||
+                order.DefinitionId == "order.collector";
+            if (builtIn && _definitionsById.TryGetValue(order.DefinitionId, out var definition) &&
+                order.Filter.MaximumTotalScore.HasValue && !definition.Filter.MaximumTotalScore.HasValue)
+            {
+                migrated.Add(new OrderData(order.OrderId, definition.Filter, order.Price, order.DefinitionId));
+                changed = true;
+            }
+            else migrated.Add(order);
+        }
+        if (changed)
+        {
+            _orders.Restore(new OrderSnapshot(migrated, snapshot.CompletedRecords));
+            snapshot = _orders.CaptureSnapshot();
+        }
         var missing = ActiveOrderCapacity - snapshot.Orders.Count;
         if (missing <= 0) return;
 

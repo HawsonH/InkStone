@@ -1,0 +1,21 @@
+{
+  "name": "InkStone.CraftPresentation",
+  "rootNamespace": "InkStone.SceneModules.CraftPresentation",
+  "references": [
+    "InkStone.GameContent.Art",
+    "InkStone.Global.Contracts",
+    "InkStone.SceneModules.Contracts",
+    "InkStone.Shared",
+    "Unity.ugui",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

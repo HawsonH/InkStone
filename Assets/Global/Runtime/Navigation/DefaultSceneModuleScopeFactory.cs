@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using InkStone.Global.Contracts.Navigation;
+using InkStone.Global.Contracts.Feedback;
 
 namespace InkStone.Global.Runtime.Navigation
 {
@@ -12,22 +13,27 @@ namespace InkStone.Global.Runtime.Navigation
 public sealed class DefaultSceneModuleScopeFactory : ISceneModuleScopeFactory
 {
     private readonly ISceneModuleLogger _logger;
+    private readonly ISceneFeedbackFactory _feedbackFactory;
 
-    public DefaultSceneModuleScopeFactory(ISceneModuleLogger logger)
+    public DefaultSceneModuleScopeFactory(ISceneModuleLogger logger, ISceneFeedbackFactory feedbackFactory = null)
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _feedbackFactory = feedbackFactory;
     }
 
-    public ISceneModuleScope CreateScope() => new DefaultSceneModuleScope(_logger);
+    public ISceneModuleScope CreateScope() => new DefaultSceneModuleScope(_logger, _feedbackFactory);
 
     private sealed class DefaultSceneModuleScope : ISceneModuleScope
     {
         private readonly ISceneModuleLogger _logger;
         private bool _isDisposed;
+        private readonly ISceneFeedbackFactory _feedbackFactory;
+        private ISceneFeedback _feedback;
 
-        public DefaultSceneModuleScope(ISceneModuleLogger logger)
+        public DefaultSceneModuleScope(ISceneModuleLogger logger, ISceneFeedbackFactory feedbackFactory)
         {
             _logger = logger;
+            _feedbackFactory = feedbackFactory;
         }
 
         public SceneModuleContext CreateContext(SceneId sceneId, CancellationToken cancellationToken)
@@ -36,12 +42,14 @@ public sealed class DefaultSceneModuleScopeFactory : ISceneModuleScopeFactory
             {
                 throw new ObjectDisposedException(nameof(DefaultSceneModuleScope));
             }
-            return new SceneModuleContext(sceneId, cancellationToken, _logger);
+            _feedback ??= _feedbackFactory?.CreateFeedback(cancellationToken) ?? NullSceneFeedback.Instance;
+            return new SceneModuleContext(sceneId, cancellationToken, _logger, _feedback);
         }
 
         public void Dispose()
         {
             _isDisposed = true;
+            _feedback?.Dispose();
         }
     }
 }

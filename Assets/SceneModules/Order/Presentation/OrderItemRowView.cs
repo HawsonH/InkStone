@@ -28,11 +28,10 @@ public sealed class OrderItemRowView : MonoBehaviour, IDisposable
 
         RequireViewReferences();
         Dispose();
-        _nameText!.text = order.DisplayName;
-        _descriptionText!.text = order.Description;
-        _requirementText!.text =
-            $"品级：{order.Requirement.GradeDisplayName ?? "不限"} | 最低评分：{order.Requirement.MinimumTotalScore?.ToString() ?? "不限"}";
-        _rewardText!.text = $"报酬：{order.RewardCoins} 铜钱";
+        InkStone.Shared.LocalizedText.Set(_nameText!, order.DisplayName);
+        InkStone.Shared.LocalizedText.Set(_descriptionText!, order.Description);
+        InkStone.Shared.LocalizedText.Set(_requirementText!, $"品级：{order.Requirement.GradeDisplayName ?? "不限"} | 最低评分：{order.Requirement.MinimumTotalScore?.ToString() ?? "不限"}");
+        InkStone.Shared.LocalizedText.Set(_rewardText!, $"报酬：{order.RewardCoins} 铜钱");
         _onSelected = onSelected ?? throw new ArgumentNullException(nameof(onSelected));
         _selectButton!.interactable = true;
         _selectButton.onClick.AddListener(NotifySelected);

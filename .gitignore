@@ -29,3 +29,21 @@
 # OS files
 .DS_Store
 Thumbs.db
+
+# Local working/debug output, not part of the shipped project
+/*.log
+/*-results.xml
+/TestResults-*.xml
+/Work/
+/competition-materials/
+/.challenge-cup/
+/.chart-data-*/
+/.utmp/
+
+# PlayMode test runner leaves these behind in Assets/ when a run is interrupted
+/Assets/InitTestScene*.unity
+/Assets/InitTestScene*.unity.meta
+
+# Unity Editor crash-recovery scene snapshots
+/Assets/_Recovery/
+/Assets/_Recovery.meta

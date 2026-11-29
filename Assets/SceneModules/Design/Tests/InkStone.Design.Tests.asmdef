@@ -4,7 +4,8 @@
   "references": [
     "InkStone.Global.Contracts",
     "InkStone.SceneModules.Contracts",
-    "InkStone.Design"
+    "InkStone.Design",
+    "Unity.ugui"
   ],
   "includePlatforms": [
     "Editor"

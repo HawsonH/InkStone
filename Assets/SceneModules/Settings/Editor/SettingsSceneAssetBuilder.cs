@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+#if false
 using System;
 using System.IO;
 using System.Linq;
@@ -29,31 +29,59 @@ public static class SettingsSceneAssetBuilder
         var safeArea = CreateSafeArea(canvas.transform);
         var panel = CreatePanel(safeArea);
 
-        var soundHeader = CreateSpriteImage(panel, "SoundSettingsHeader", Button("btn_sound_settings"));
-        SetRect(soundHeader.rectTransform, new Vector2(.5f, .78f), new Vector2(510f, 154f));
-        var musicLabel = CreateSpriteImage(panel, "MusicLabel", Button("btn_music"));
-        SetRect(musicLabel.rectTransform, new Vector2(.25f, .66f), new Vector2(220f, 160f));
-        var musicSlider = CreateVolumeControl(panel, "Music", Control("slider_music"), new Vector2(.62f, .66f));
-        var soundLabel = CreateSpriteImage(panel, "SoundEffectsLabel", Button("btn_sound_effects"));
-        SetRect(soundLabel.rectTransform, new Vector2(.25f, .55f), new Vector2(220f, 160f));
-        var soundSlider = CreateVolumeControl(panel, "SoundEffects", Control("slider_sound_effects"), new Vector2(.62f, .55f));
+        var audioGroup = CreateSection(panel, "AudioGroup", new Vector2(0f, 365f), new Vector2(760f, 430f));
+        var soundHeader = CreateText(audioGroup, "SoundSettingsHeader", "音效设置", 31, TextAnchor.MiddleCenter);
+        Place(soundHeader.rectTransform, new Vector2(0f, 170f), new Vector2(520f, 54f));
+        soundHeader.fontStyle = FontStyle.Bold;
+        var musicLabel = CreateText(audioGroup, "MusicLabel", "音乐", 27, TextAnchor.MiddleLeft);
+        Place(musicLabel.rectTransform, new Vector2(-280f, 58f), new Vector2(130f, 58f));
+        musicLabel.fontStyle = FontStyle.Bold;
+        var musicSlider = CreateVolumeControl(audioGroup, "Music", Control("slider_music"), new Vector2(95f, 58f));
+        var soundLabel = CreateText(audioGroup, "SoundEffectsLabel", "音效", 27, TextAnchor.MiddleLeft);
+        Place(soundLabel.rectTransform, new Vector2(-280f, -92f), new Vector2(130f, 58f));
+        soundLabel.fontStyle = FontStyle.Bold;
+        var soundSlider = CreateVolumeControl(audioGroup, "SoundEffects", Control("slider_sound_effects"), new Vector2(95f, -92f));
+        CreateSeparator(panel, "AudioLanguageSeparator", 120f);
 
-        var otherHeader = CreateSpriteImage(panel, "OtherSettingsHeader", Button("btn_other_settings"));
-        SetRect(otherHeader.rectTransform, new Vector2(.5f, .43f), new Vector2(500f, 165f));
-        var help = CreateSpriteButton(panel, "HelpButton", Button("btn_help"), new Vector2(.5f, .33f), new Vector2(610f, 190f));
-        var about = CreateSpriteButton(panel, "AboutButton", Button("btn_about"), new Vector2(.5f, .24f), new Vector2(610f, 190f));
-        var exit = CreateSpriteButton(panel, "ExitButton", Button("btn_exit"), new Vector2(.5f, .15f), new Vector2(610f, 190f));
+        var languageSection = CreateSection(panel, "LanguageGroup", new Vector2(0f, -10f), new Vector2(760f, 230f));
+        var languageTitle = CreateText(languageSection, "LanguageTitle", "语言", 30, TextAnchor.MiddleCenter);
+        Place(languageTitle.rectTransform, new Vector2(0f, 74f), new Vector2(520f, 54f));
+        languageTitle.fontStyle = FontStyle.Bold;
+        var languageGroup = new GameObject("LanguageToggleGroup", typeof(RectTransform), typeof(ToggleGroup));
+        languageGroup.transform.SetParent(languageSection, false);
+        Place(languageGroup.GetComponent<RectTransform>(), new Vector2(0f, -38f), new Vector2(620f, 92f));
+        var chineseLanguage = CreateLanguageToggle(languageGroup.transform, "ChineseLanguageToggle", "中文", new Vector2(-150f, 0f));
+        var englishLanguage = CreateLanguageToggle(languageGroup.transform, "EnglishLanguageToggle", "English", new Vector2(150f, 0f));
+        var toggleGroup = languageGroup.GetComponent<ToggleGroup>();
+        chineseLanguage.group = toggleGroup;
+        englishLanguage.group = toggleGroup;
+        toggleGroup.allowSwitchOff = false;
+
+        CreateSeparator(panel, "LanguageOtherSeparator", -160f);
+        var otherSection = CreateSection(panel, "OtherGroup", new Vector2(0f, -330f), new Vector2(760f, 260f));
+        var otherHeader = CreateText(otherSection, "OtherSettingsHeader", "其他设置", 30, TextAnchor.MiddleCenter);
+        Place(otherHeader.rectTransform, new Vector2(0f, 82f), new Vector2(520f, 54f));
+        otherHeader.fontStyle = FontStyle.Bold;
+        var help = CreateSpriteButton(otherSection, "HelpButton", Button("btn_help"), new Vector2(.5f, .5f), new Vector2(225f, 94f));
+        Place(help.GetComponent<RectTransform>(), new Vector2(-250f, -38f), new Vector2(225f, 94f));
+        var about = CreateSpriteButton(otherSection, "AboutButton", Button("btn_about"), new Vector2(.5f, .5f), new Vector2(225f, 94f));
+        Place(about.GetComponent<RectTransform>(), new Vector2(0f, -38f), new Vector2(225f, 94f));
+        var exit = CreateSpriteButton(otherSection, "ExitButton", Button("btn_exit"), new Vector2(.5f, .5f), new Vector2(225f, 94f));
+        Place(exit.GetComponent<RectTransform>(), new Vector2(250f, -38f), new Vector2(225f, 94f));
         DisablePlaceholder(help);
         DisablePlaceholder(about);
         DisablePlaceholder(exit);
 
         var back = CreateBackButton(panel, Control("slider_music"));
-        var save = CreateSpriteButton(panel, "SaveButton", Button("btn_save"), new Vector2(.70f, .07f), new Vector2(320f, 124f));
+        var save = CreateSpriteButton(panel, "SaveButton", Button("btn_save"), new Vector2(.5f, .5f), new Vector2(320f, 104f));
+        Place(save.GetComponent<RectTransform>(), new Vector2(205f, -655f), new Vector2(320f, 104f));
         var serialized = new SerializedObject(root);
         serialized.FindProperty("musicVolumeSlider").objectReferenceValue = musicSlider.Slider;
         serialized.FindProperty("soundEffectsVolumeSlider").objectReferenceValue = soundSlider.Slider;
         serialized.FindProperty("musicVolumeValueText").objectReferenceValue = musicSlider.Value;
         serialized.FindProperty("soundEffectsVolumeValueText").objectReferenceValue = soundSlider.Value;
+        serialized.FindProperty("chineseLanguageToggle").objectReferenceValue = chineseLanguage;
+        serialized.FindProperty("englishLanguageToggle").objectReferenceValue = englishLanguage;
         serialized.FindProperty("saveButton").objectReferenceValue = save;
         serialized.FindProperty("backButton").objectReferenceValue = back;
         serialized.FindProperty("helpButton").objectReferenceValue = help;
@@ -103,22 +131,34 @@ public static class SettingsSceneAssetBuilder
     private static Transform CreatePanel(Transform parent)
     {
         var panel = CreateSpriteImage(parent, "SettingsPanel", Frame("settings_main_panel"));
+        panel.type = Image.Type.Simple;
         panel.preserveAspect = true;
         var rect = panel.rectTransform;
-        rect.anchorMin = new Vector2(.06f, .05f);
-        rect.anchorMax = new Vector2(.94f, .95f);
-        rect.offsetMin = Vector2.zero;
-        rect.offsetMax = Vector2.zero;
-        var fitter = panel.gameObject.AddComponent<AspectRatioFitter>();
-        fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
-        fitter.aspectRatio = panel.sprite.rect.width / panel.sprite.rect.height;
+        SetRect(rect, new Vector2(.5f, .5f), new Vector2(920f, 1600f));
         return panel.transform;
     }
 
-    private static VolumeControl CreateVolumeControl(Transform parent, string name, Sprite frame, Vector2 anchor)
+    private static Transform CreateSection(Transform parent, string name, Vector2 position, Vector2 size)
+    {
+        var section = new GameObject(name, typeof(RectTransform));
+        section.transform.SetParent(parent, false);
+        Place(section.GetComponent<RectTransform>(), position, size);
+        return section.transform;
+    }
+
+    private static void CreateSeparator(Transform parent, string name, float y)
+    {
+        var separator = CreateImage(parent, name, null, new Color(.32f, .27f, .22f, .28f));
+        Place(separator.rectTransform, new Vector2(0f, y), new Vector2(690f, 3f));
+        separator.raycastTarget = false;
+    }
+
+    private static VolumeControl CreateVolumeControl(Transform parent, string name, Sprite frame, Vector2 position)
     {
         var owner = CreateSpriteImage(parent, name + "SliderFrame", frame);
-        SetRect(owner.rectTransform, anchor, new Vector2(470f, 116f));
+        owner.type = Image.Type.Sliced;
+        owner.preserveAspect = false;
+        Place(owner.rectTransform, position, new Vector2(520f, 104f));
         var sliderOwner = new GameObject(name + "VolumeSlider", typeof(RectTransform), typeof(Slider));
         sliderOwner.transform.SetParent(owner.transform, false);
         var sliderRect = sliderOwner.GetComponent<RectTransform>();
@@ -130,7 +170,7 @@ public static class SettingsSceneAssetBuilder
         Stretch(fillArea, new Vector2(8f, 6f), new Vector2(-8f, -6f));
         var fill = CreateImage(fillArea, "Fill", null, new Color(.78f, .59f, .28f, 1f));
         Stretch(fill.rectTransform);
-        var handle = CreateImage(sliderOwner.transform, "Handle", Resources.GetBuiltinResource<Sprite>("UI/Skin/Knob.psd"), new Color(.90f, .70f, .33f, 1f));
+        var handle = CreateImage(sliderOwner.transform, "Handle", null, new Color(.90f, .70f, .33f, 1f));
         handle.rectTransform.sizeDelta = new Vector2(42f, 42f);
         var slider = sliderOwner.GetComponent<Slider>();
         slider.minValue = 0f;
@@ -146,17 +186,57 @@ public static class SettingsSceneAssetBuilder
 
     private static Button CreateBackButton(Transform parent, Sprite frame)
     {
-        var button = CreateSpriteButton(parent, "BackButton", frame, new Vector2(.30f, .07f), new Vector2(320f, 104f));
+        var button = CreateSpriteButton(parent, "BackButton", frame, new Vector2(.5f, .5f), new Vector2(320f, 104f));
+        Place(button.GetComponent<RectTransform>(), new Vector2(-205f, -655f), new Vector2(320f, 104f));
         button.image.type = Image.Type.Sliced;
-        var label = CreateText(button.transform, "Label", "↩  返回", 34, TextAnchor.MiddleCenter);
+        var label = CreateText(button.transform, "Label", "返回", 32, TextAnchor.MiddleCenter);
         Stretch(label.rectTransform);
         return button;
+    }
+
+    private static Toggle CreateLanguageToggle(Transform parent, string name, string label, Vector2 position)
+    {
+        var owner = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Toggle));
+        owner.transform.SetParent(parent, false);
+        var rect = owner.GetComponent<RectTransform>();
+        rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f);
+        rect.pivot = new Vector2(.5f, .5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = new Vector2(270f, 82f);
+        var image = owner.GetComponent<Image>();
+        image.sprite = Control("slider_music");
+        image.type = Image.Type.Sliced;
+        image.color = new Color(.82f, .75f, .62f, 1f);
+        var checkmark = CreateImage(owner.transform, "Selected", null, new Color(.62f, .40f, .12f, .32f));
+        Stretch(checkmark.rectTransform, new Vector2(10f, 10f), new Vector2(-10f, -10f));
+        checkmark.raycastTarget = false;
+        var text = CreateText(owner.transform, "Label", label, 28, TextAnchor.MiddleCenter);
+        Stretch(text.rectTransform);
+        text.fontStyle = FontStyle.Bold;
+        text.raycastTarget = false;
+        var toggle = owner.GetComponent<Toggle>();
+        toggle.targetGraphic = image;
+        toggle.graphic = checkmark;
+        return toggle;
+    }
+
+    private static Text AddCaption(Transform parent, string label, int fontSize)
+    {
+        var background = CreateImage(parent, "CaptionBackground", null, new Color(.93f, .89f, .78f, .78f));
+        Stretch(background.rectTransform, new Vector2(20f, 22f), new Vector2(-20f, -22f));
+        background.raycastTarget = false;
+        var text = CreateText(parent, "Caption", label, fontSize, TextAnchor.MiddleCenter);
+        Stretch(text.rectTransform);
+        text.fontStyle = FontStyle.Bold;
+        text.raycastTarget = false;
+        return text;
     }
 
     private static Button CreateSpriteButton(Transform parent, string name, Sprite sprite, Vector2 anchor, Vector2 size)
     {
         var image = CreateSpriteImage(parent, name, sprite);
         SetRect(image.rectTransform, anchor, size);
+        image.type = Image.Type.Simple;
         image.preserveAspect = true;
         image.raycastTarget = true;
         var button = image.gameObject.AddComponent<Button>();
@@ -209,6 +289,14 @@ public static class SettingsSceneAssetBuilder
         rect.sizeDelta = size;
     }
 
+    private static void Place(RectTransform rect, Vector2 position, Vector2 size)
+    {
+        rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f);
+        rect.pivot = new Vector2(.5f, .5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+    }
+
     private static void Stretch(RectTransform rect, Vector2? minimum = null, Vector2? maximum = null)
     {
         rect.anchorMin = Vector2.zero;
@@ -230,7 +318,7 @@ public static class SettingsSceneAssetBuilder
 
     private static void ConfigureArtImporters()
     {
-        ConfigureSprite($"{ArtPath}/frames/settings_main_panel.png", 2048, Vector4.zero);
+        ConfigureSprite($"{ArtPath}/frames/settings_main_panel.png", 4096, Vector4.zero);
         foreach (var path in Directory.GetFiles($"{ArtPath}/buttons", "*.png")) ConfigureSprite(path.Replace('\\', '/'), 1024, Vector4.zero);
         foreach (var path in Directory.GetFiles($"{ArtPath}/controls", "*.png")) ConfigureSprite(path.Replace('\\', '/'), 1024, new Vector4(140f, 70f, 140f, 70f));
         ConfigureSprite($"{ArtPath}/Resources/Settings/icon_settings_gear.png", 256, Vector4.zero);
@@ -245,6 +333,8 @@ public static class SettingsSceneAssetBuilder
         importer.alphaIsTransparency = true;
         importer.mipmapEnabled = false;
         importer.maxTextureSize = maxSize;
+        importer.textureCompression = TextureImporterCompression.Uncompressed;
+        importer.wrapMode = TextureWrapMode.Clamp;
         importer.spriteBorder = border;
         importer.SaveAndReimport();
     }

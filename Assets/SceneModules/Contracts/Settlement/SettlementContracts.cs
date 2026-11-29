@@ -22,7 +22,8 @@ public sealed class SettlementRequest : SceneRequest
         IEnumerable<ProcessScoreSnapshot> processScores,
         int totalScore,
         string qualityDisplayName,
-        int value)
+        int value,
+        string feedbackMessage = null)
     {
         ProductionId = ContractGuards.RequireText(productionId, nameof(productionId));
         SourceStone = sourceStone ?? throw new ArgumentNullException(nameof(sourceStone));
@@ -34,6 +35,7 @@ public sealed class SettlementRequest : SceneRequest
         TotalScore = totalScore;
         QualityDisplayName = ContractGuards.RequireText(qualityDisplayName, nameof(qualityDisplayName));
         Value = value;
+        FeedbackMessage = ContractGuards.OptionalText(feedbackMessage);
     }
 
     public string ProductionId { get; }
@@ -44,6 +46,7 @@ public sealed class SettlementRequest : SceneRequest
     public int TotalScore { get; }
     public string QualityDisplayName { get; }
     public int Value { get; }
+    public string FeedbackMessage { get; }
 }
 
 public enum SettlementOutcome { Confirmed, Cancelled }

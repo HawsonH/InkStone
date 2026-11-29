@@ -1,972 +1,935 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using UnityEngine;
-using UnityEngine.UI;
+using InkStone.GameContent.Art;
 using InkStone.Global.Contracts.Navigation;
+using InkStone.Global.Contracts.Feedback;
+using InkStone.SceneModules.Contracts.Common;
 using InkStone.SceneModules.Quarry.Contracts;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
+using InkStone.SceneModules.CraftPresentation;
+using InkStone.Shared;
 namespace InkStone.SceneModules.Quarry
 {
-    /// <summary>采石场景根节点；开采结果只作为意图返回给 GameFlow。</summary>
+    public enum MiningSwingState
+    {
+        Idle,
+        Charging,
+        Striking,
+    }
+
     public sealed class QuarrySceneRoot : MonoBehaviour, ISceneModule<QuarryRequest, QuarryResult>
     {
-        private const string MineId = "mine_duanxi_laokeng_demo";
-        private const string MineName = "端溪 · 老坑";
-        private const string StoneName = "端砚原石";
-        private const string StoneDescription = "老坑石质细腻、纹理稳定，适合制作端砚。";
-        private const string RawProcessState = "原石，尚未开始设计";
-        private const float MaximumProgress = 100f;
-        private const float StrikeCooldown = .18f;
-        private const float ForceRoundTripDuration = 3f;
-        private const float PickaxeAnimationDuration = .26f;
+        [Header("Refs")]
+        [SerializeField] Transform pickaxePivot;
+        [SerializeField] Transform stone;
+        [SerializeField] MiningProgressBar progressBar;
+        [SerializeField] MiningChargeBar chargeBar;
+        [SerializeField] MiningRawStoneDropPresenter rawStoneDropPresenter;
+        [SerializeField] MiningCompletionActionView completionActionView;
+        [SerializeField] StaminaStatusView staminaStatusView;
+        [SerializeField] Button staminaButton;
+        [SerializeField] StaminaPurchaseConfirmationView staminaPurchaseDialog;
+        [SerializeField] ArtSpriteCatalog artCatalog;
 
-        [Serializable]
-        private sealed class MinedStoneData
-        {
-            public string StoneId;
-            public string DisplayName;
-            public string MineId;
-            public string MineDisplayName;
-            public string Grade;
-            public int StoneScore;
-            public float ValueMultiplier;
-            public string ProcessState;
-            public string Description;
-        }
+        [Header("Background")]
+        [SerializeField] LocationCatalog locationCatalog;
+        [SerializeField] QuarryFullscreenComposition quarryComposition;
+        [SerializeField] SpriteRenderer backgroundRenderer;
+        // Kept only to preserve the authored scene's editor preview during migration. Normal
+        // gameplay always resolves the request LocationId through LocationCatalog.
+        [SerializeField] Sprite quarryBackground;
+        [SerializeField] Camera presentationCamera;
 
-        [Header("顶部信息与进度")]
-        [SerializeField] private Text progressText;
-        [SerializeField] private Image progressFill;
-        [SerializeField] private Text strikeGainText;
+        [Header("Charge")]
+        [Tooltip("蓄力进度增加速度（%/秒）")]
+        [SerializeField] float chargeRatePercentPerSecond = 50f;
+        [Tooltip("可有效激发的最低蓄力（%）")]
+        [SerializeField] float minChargePercent = 30f;
+        [Tooltip("蓄力满值（%）")]
+        [SerializeField] float maxChargePercent = 100f;
+        [Tooltip("触发高倍率采石的最低蓄力（%）")]
+        [SerializeField] float highChargePercent = 90f;
+        [Tooltip("达到高蓄力阈值时的采石倍率")]
+        [SerializeField] float highChargeMultiplier = 3f;
+        [SerializeField] float miningProgressPerStrike = 10f;
 
-        [Header("力度条")]
-        [SerializeField] private RectTransform forceBar;
-        [SerializeField] private RectTransform forcePointer;
-        [SerializeField] private Image[] forceZoneImages;
-        [SerializeField] private Text currentForceText;
+        [Header("Swing Motion")]
+        [SerializeField] float swingArc = 70f;
+        [Tooltip("下落角加速度（度/秒²）。按 sin(距静止角) 施加，模拟重力")]
+        [SerializeField] float strikeAngularGravity = 4200f;
+        [Tooltip("下落最大角速度（度/秒）")]
+        [SerializeField] float strikeMaxAngularSpeed = 3600f;
+        [Tooltip("松手时的初始角速度（度/秒），避免从静止起步发软")]
+        [SerializeField] float strikeInitialAngularSpeed = 900f;
+        [Tooltip("接近静止角多少度时吸附到位")]
+        [SerializeField] float strikeSnapDegrees = 2.5f;
+        [SerializeField] float shakeAmplitude = 0.12f;
+        [SerializeField] float shakeDuration = 0.14f;
 
-        [Header("原石操作区")]
-        [SerializeField] private Button stoneButton;
-        [SerializeField] private RectTransform floatingStone;
-        [SerializeField] private Image stoneHighlight;
-        [SerializeField] private Image impactFlash;
-        [SerializeField] private Image[] debrisImages;
+        [Header("Finish")]
+        [SerializeField] int fragmentCount = 12;
+        [SerializeField] float explodeDuration = 0.85f;
+        [SerializeField] float explodeSpeed = 4.5f;
+        [SerializeField] float explodeSpin = 540f;
+        [SerializeField] float postExplodeDelay = 0.25f;
 
-        [Header("主页面按钮")]
-        [SerializeField] private Button designButton;
-        [SerializeField] private Button warehouseButton;
-        [SerializeField] private Button viewStoneButton;
-        [SerializeField] private Button restartButton;
-        [SerializeField] private Button returnButton;
-
-        [Header("获得原石窗口")]
-        [SerializeField] private CanvasGroup rewardWindow;
-        [SerializeField] private RectTransform rewardCard;
-        [SerializeField] private Image rewardGlow;
-        [SerializeField] private Text rewardNameText;
-        [SerializeField] private Text rewardIdText;
-        [SerializeField] private Text rewardMineText;
-        [SerializeField] private Text rewardGradeText;
-        [SerializeField] private Text rewardScoreText;
-        [SerializeField] private Text rewardMultiplierText;
-        [SerializeField] private Text rewardStateText;
-        [SerializeField] private Text rewardDescriptionText;
-        [SerializeField] private Button rewardDesignButton;
-        [SerializeField] private Button rewardWarehouseButton;
-        [SerializeField] private Button rewardCloseButton;
-
-        [Header("状态提示窗口")]
-        [SerializeField] private CanvasGroup messageWindow;
-        [SerializeField] private Text messageText;
-        [SerializeField] private Button messageCloseButton;
-
-        [Header("重新开采确认窗口")]
-        [SerializeField] private CanvasGroup confirmWindow;
-        [SerializeField] private Text confirmText;
-        [SerializeField] private Button confirmRestartButton;
-        [SerializeField] private Button cancelRestartButton;
-
-        private static readonly int[] ZoneMultipliers = { 1, 2, 3, 3, 2, 1 };
-        private static readonly Color[] ZoneBaseColors =
-        {
-            new Color(.30f, .39f, .36f, 1f), new Color(.51f, .43f, .24f, 1f), new Color(.66f, .17f, .12f, 1f),
-            new Color(.66f, .17f, .12f, 1f), new Color(.51f, .43f, .24f, 1f), new Color(.30f, .39f, .36f, 1f)
-        };
-
-        private MinedStoneData currentStone;
-        private float targetProgress;
-        private float displayedProgress;
-        private float nextStrikeTime;
-        private float floatingBaseY;
-        private float forceMotionStartTime;
-        private int selectedZone = -1;
-        private int selectedMultiplier = 1;
-        private bool completed;
-        private bool striking;
-        private Coroutine rewardRoutine;
-        private Coroutine strikeRoutine;
-        private Coroutine gainRoutine;
-        private Coroutine pickaxeRoutine;
-        private RectTransform pickaxeCursor;
-        private Button mineNameButton;
-        private Font runtimeChineseFont;
-        private readonly List<Sprite> runtimeArtSprites = new List<Sprite>();
-        private readonly TaskCompletionSource<QuarryResult> completion =
-            new(TaskCreationOptions.RunContinuationsAsynchronously);
-        private SceneModuleContext context;
-        private QuarryRequest request;
-        private CancellationTokenRegistration cancellationRegistration;
+        readonly SceneModuleSession<QuarryRequest, QuarryResult> _session =
+            new(QuarrySceneId.Value, QuarryResult.Cancelled);
+        bool _warehouseActionCreated;
+        bool _presentationReady;
+        SpriteRenderer _stoneRenderer;
 
         public SceneId Id => QuarrySceneId.Value;
-        public Task<QuarryResult> Completion => completion.Task;
-
-        public void Initialize(SceneModuleContext sceneContext)
+        public Task<QuarryResult> Completion => _session.Completion;
+        ISceneFeedback _feedback = NullSceneFeedback.Instance;
+        public void Initialize(SceneModuleContext context)
         {
-            context = sceneContext ?? throw new ArgumentNullException(nameof(sceneContext));
-            if (context.SceneId != Id)
-            {
-                throw new ArgumentException("Quarry scene id does not match its navigation context.", nameof(sceneContext));
-            }
+            _session.Initialize(context);
+            _feedback = context.Feedback;
         }
-
-        public void Initialize(SceneModuleContext sceneContext, QuarryRequest sceneRequest)
-        {
-            if (!ReferenceEquals(context, sceneContext))
-            {
-                throw new InvalidOperationException("Initialize(context) must run before request initialization.");
-            }
-
-            request = sceneRequest ?? throw new ArgumentNullException(nameof(sceneRequest));
-        }
-
+        public void Initialize(SceneModuleContext context, QuarryRequest request) => _session.Initialize(context, request);
         void ISceneModule.Start()
         {
-            if (context == null || request == null)
+            _session.Start();
+            CraftSceneUi.CreateBackButton(transform, TryCancel);
+            BindLocationPresentation(_session.Request);
+            if (_session.Request != null)
             {
-                throw new InvalidOperationException("Quarry must receive a request before it starts.");
+                _currentStamina = _session.Request.CurrentStamina;
+                _maximumStamina = _session.Request.MaximumStamina;
+                _coins = _session.Request.Coins;
+                RefreshStaminaStatus();
             }
-
-            cancellationRegistration = context.CancellationToken.Register(() => completion.TrySetResult(QuarryResult.Cancelled()));
+        }
+        public void Dispose() => _session.Dispose();
+        void OnDestroy()
+        {
+            if (staminaButton != null)
+                staminaButton.onClick.RemoveListener(OpenStaminaPurchase);
+            if (staminaPurchaseDialog != null) staminaPurchaseDialog.Hide();
+            Dispose();
         }
 
-        private void Awake()
-        {
-            ReplaceFontsForChineseText();
-            ApplyQuarryArtwork();
-            ConfigureMineNameButton();
-            CreatePickaxeCursor();
-            stoneButton.onClick.AddListener(OnStoneClicked);
-            designButton.onClick.AddListener(OnDesign);
-            warehouseButton.onClick.AddListener(OnWarehouse);
-            viewStoneButton.onClick.AddListener(OpenCurrentStone);
-            returnButton.onClick.AddListener(OnReturn);
-            rewardDesignButton.onClick.AddListener(OnDesign);
-            rewardWarehouseButton.onClick.AddListener(OnWarehouse);
-            rewardCloseButton.onClick.AddListener(CloseReward);
-            messageCloseButton.onClick.AddListener(HideMessage);
-            restartButton.gameObject.SetActive(false);
-            confirmWindow.gameObject.SetActive(false);
+        float _displayAngle;
+        float _chargeProgressPercent;
+        MiningSwingState _state = MiningSwingState.Idle;
+        bool _finished;
+        Vector3 _stoneRestPos;
+        Vector3 _stoneRestScale;
+        Quaternion _stoneRestRotation;
+        Color _stoneRestColor = Color.white;
+        bool _stoneRendererWasEnabled;
+        Coroutine _strikeRoutine;
+        Coroutine _shakeRoutine;
+        Coroutine _finishRoutine;
+        float _strikePerformanceSum;
+        int _strikePerformanceCount;
+        int _currentStamina;
+        int _maximumStamina;
+        int _coins;
+        bool _purchasingStamina;
+        bool _savingRound;
+        bool _saveRetryAvailable;
+        string _pendingRoundId;
+        IReadOnlyList<QuarriedStoneRewardSnapshot> _lastRewards = System.Array.Empty<QuarriedStoneRewardSnapshot>();
 
-            floatingBaseY = floatingStone.anchoredPosition.y;
-            SetWindowImmediate(rewardWindow, false);
-            SetWindowImmediate(messageWindow, false);
-            SetWindowImmediate(confirmWindow, false);
-            forceMotionStartTime = Time.unscaledTime;
-            UpdateAutomaticForce();
-            ResetRound();
+        public MiningSwingState State => _state;
+        public float ChargeProgressPercent => _chargeProgressPercent;
+        public float NormalizedCharge =>
+            maxChargePercent <= 0f ? 0f : Mathf.Clamp01(_chargeProgressPercent / maxChargePercent);
+        public bool IsChargeValid => _chargeProgressPercent >= minChargePercent;
+        public bool IsChargeMaxed => _chargeProgressPercent >= maxChargePercent;
+        public bool IsHighCharge => _chargeProgressPercent >= highChargePercent;
+
+        public float ChargeRatePercentPerSecond
+        {
+            get => chargeRatePercentPerSecond;
+            set => chargeRatePercentPerSecond = Mathf.Max(0f, value);
         }
 
-        private void ConfigureMineNameButton()
+        public float MinChargePercent
         {
-            var header = FindRectTransform("Header");
-            if (header == null)
+            get => minChargePercent;
+            set => minChargePercent = Mathf.Clamp(value, 0f, maxChargePercent);
+        }
+
+        public float HighChargeMultiplier
+        {
+            get => highChargeMultiplier;
+            set => highChargeMultiplier = Mathf.Max(0f, value);
+        }
+
+        void Awake()
+        {
+            ResolvePresentationReferences();
+            ResolvePickaxePivot();
+
+            if (stone != null)
             {
-                Debug.LogWarning("[Quarry] Cannot configure the mine-name button because Header is missing.");
-                return;
-            }
-
-            mineNameButton = header.GetComponent<Button>();
-            if (mineNameButton == null)
-            {
-                mineNameButton = header.gameObject.AddComponent<Button>();
-            }
-
-            mineNameButton.targetGraphic = header.GetComponent<Image>();
-            mineNameButton.transition = Selectable.Transition.ColorTint;
-            mineNameButton.onClick.RemoveListener(ShowMineInformation);
-            mineNameButton.onClick.AddListener(ShowMineInformation);
-        }
-
-        private void ShowMineInformation()
-        {
-            var locationName = request?.LocationDisplayName ?? MineName;
-            var materialName = request?.MaterialDisplayName ?? StoneName;
-            ShowMessage($"当前矿坑：{locationName}\n可开采石材：{materialName}\n{StoneDescription}");
-        }
-
-        private void ApplyQuarryArtwork()
-        {
-            ApplyImageArtwork("OpaqueBackground", "QuarryUI/QuarryBackground", false, false);
-            ApplyImageArtwork("DrawingArea", "QuarryUI/Frames/MainCardFrame", false, true);
-            ApplyImageArtwork("DrawingAreaInnerBackground", "QuarryUI/QuarryBackground", false, false);
-            ApplyImageArtwork("RawStone", "QuarryUI/RawStone", true, false);
-            ApplyImageArtwork("ForceBar", "QuarryUI/Frames/StrengthBar", true, false);
-            ApplyImageArtwork("Header", "QuarryUI/Buttons/MineName", false, false);
-
-            ApplyButtonArtwork(warehouseButton, "QuarryUI/Buttons/Warehouse");
-            ApplyButtonArtwork(returnButton, "QuarryUI/Buttons/Return");
-
-            // 保留采石行为，只去除旧版色块与不在效果图中的额外主页面按钮。
-            SetImageAlpha("ForceControl", 0f);
-            SetImageAlpha("OpaqueStoneRegion", 0f);
-            SetImageAlpha("StoneVisual", 0f);
-            SetImageAlpha("ClickableStone", 0f);
-            SetImageAlpha("Actions", 0f);
-            SetImageAlpha("TopInkWash", 0f);
-            SetImageAlpha("BottomInkWash", 0f);
-            SetImageAlpha("Seal", 0f);
-            HideImages("Facet", "UpperFacet", "LowerFacet", "StoneVeinOne", "StoneVeinTwo", "StoneBody", "GroundShadow");
-            HideTextUnder("Header");
-            HideTextUnder("ForceControl");
-            RestoreProgressBar();
-            foreach (var zoneImage in forceZoneImages)
-            {
-                if (zoneImage != null)
+                _stoneRestPos = stone.localPosition;
+                _stoneRestScale = stone.localScale;
+                _stoneRestRotation = stone.localRotation;
+                _stoneRenderer = stone.GetComponent<SpriteRenderer>();
+                if (_stoneRenderer != null)
                 {
-                    zoneImage.gameObject.SetActive(false);
+                    _stoneRestColor = _stoneRenderer.color;
+                    _stoneRendererWasEnabled = _stoneRenderer.enabled;
                 }
             }
-            SetActive(designButton, false);
-            SetActive(viewStoneButton, false);
-            SetActive(restartButton, false);
 
-            LayoutArtwork();
-            CreateMiningArea();
+            SetLocationPresentationVisible(false);
+
+            if (completionActionView == null)
+                completionActionView = GetComponent<MiningCompletionActionView>() ?? gameObject.AddComponent<MiningCompletionActionView>();
+            completionActionView.Hide();
+
+            CacheDisplayAngleFromTransform();
+            ApplyDisplayAngle();
+            ResolveChargeBar();
+            ResolveRawStoneDropPresenter();
+            if (staminaStatusView == null)
+                staminaStatusView = GetComponentInChildren<StaminaStatusView>(true);
+            BindStaminaPurchase();
+            RefreshChargeBar();
         }
 
-        private void RestoreProgressBar()
+        void BindStaminaPurchase()
         {
-            // Use the supplied stone progress UI. The old black/gold rectangle was a
-            // testing control, not the intended in-game progress presentation.
-            var track = FindRectTransform("ProgressTrack");
-            var trackImage = track == null ? null : track.GetComponent<Image>();
-            if (trackImage != null)
+            if (staminaButton == null && staminaStatusView != null)
+                staminaButton = staminaStatusView.GetComponent<Button>() ?? staminaStatusView.gameObject.AddComponent<Button>();
+            if (staminaButton != null)
             {
-                ApplySprite(trackImage, "QuarryUI/Frames/ProgressBar", false, true);
-                trackImage.preserveAspect = false;
+                staminaButton.onClick.RemoveListener(OpenStaminaPurchase);
+                staminaButton.onClick.AddListener(OpenStaminaPurchase);
             }
-
-            // The frame already contains its in-world "进度条" title. Hiding the old
-            // full-width fill prevents it from covering this UI at 0%.
-            if (progressFill != null) progressFill.gameObject.SetActive(false);
+            if (staminaPurchaseDialog == null)
+                staminaPurchaseDialog = StaminaPurchaseConfirmationView.GetOrCreate(this);
         }
 
-        private void CreateMiningArea()
+        void RefreshStaminaStatus()
         {
-            var drawingArea = FindRectTransform("DrawingArea");
-            if (drawingArea == null) return;
-
-            // ClickableStone is a transparent input layer from the old layout. The
-            // actual mining target must be a visible raw stone inside the framed area.
-            var oldRegion = FindRectTransform("OpaqueStoneRegion");
-            if (oldRegion != null) oldRegion.gameObject.SetActive(false);
-
-            // Do not keep a Button whose parent has just been hidden and moved. A new
-            // clean hit area is created over the rock, so both mouse and touch input
-            // always reach OnStoneClicked.
-            if (stoneButton != null) stoneButton.gameObject.SetActive(false);
-
-            var stoneObject = new GameObject(
-                "MiningRockVisual",
-                typeof(RectTransform),
-                typeof(CanvasRenderer),
-                typeof(Image));
-            var miningRock = stoneObject.GetComponent<RectTransform>();
-            miningRock.SetParent(drawingArea, false);
-            SetAnchors(miningRock, .18f, .20f, .82f, .76f);
-
-            var rockImage = stoneObject.GetComponent<Image>();
-            rockImage.raycastTarget = false;
-            ApplySprite(rockImage, "QuarryUI/RawStone", true, false);
-            floatingStone = miningRock;
-
-            var hitAreaObject = new GameObject(
-                "MiningRockHitArea",
-                typeof(RectTransform),
-                typeof(CanvasRenderer),
-                typeof(Image),
-                typeof(Button));
-            var hitArea = hitAreaObject.GetComponent<RectTransform>();
-            hitArea.SetParent(drawingArea, false);
-            SetAnchors(hitArea, .18f, .20f, .82f, .76f);
-            var hitImage = hitAreaObject.GetComponent<Image>();
-            // Keep the graphic visually imperceptible, but non-zero alpha guarantees it
-            // remains a valid UI raycast target on every Canvas implementation.
-            hitImage.color = new Color(1f, 1f, 1f, .001f);
-            hitImage.raycastTarget = true;
-            stoneButton = hitAreaObject.GetComponent<Button>();
-            stoneButton.targetGraphic = hitImage;
-            stoneButton.interactable = true;
-
-            if (strikeGainText != null)
-            {
-                strikeGainText.rectTransform.SetParent(drawingArea, false);
-                SetAnchors(strikeGainText.rectTransform, .12f, .055f, .88f, .15f);
-                strikeGainText.alignment = TextAnchor.MiddleCenter;
-                strikeGainText.color = new Color(.94f, .90f, .79f, 1f);
-            }
-
-            if (stoneHighlight != null) stoneHighlight.gameObject.SetActive(false);
+            staminaStatusView?.SetValue(_currentStamina, _maximumStamina);
+            if (staminaButton != null)
+                staminaButton.interactable = !_savingRound && !_purchasingStamina &&
+                    _currentStamina < _maximumStamina;
         }
 
-        private void CreatePickaxeCursor()
+        void OpenStaminaPurchase()
         {
-            if (stoneButton == null) return;
-
-            var canvas = stoneButton.GetComponentInParent<Canvas>();
-            if (canvas == null)
+            if (_savingRound || _purchasingStamina || _session.Request == null || staminaPurchaseDialog == null)
+                return;
+            if (_currentStamina >= _maximumStamina)
             {
-                Debug.LogWarning("[Quarry] Cannot create the pickaxe click indicator without a Canvas.");
+                staminaPurchaseDialog.Show("体力已满。", false, null, staminaPurchaseDialog.Hide);
                 return;
             }
-
-            var cursorObject = new GameObject(
-                "PickaxeClickIndicator",
-                typeof(RectTransform),
-                typeof(CanvasRenderer),
-                typeof(Image));
-            pickaxeCursor = cursorObject.GetComponent<RectTransform>();
-            pickaxeCursor.SetParent(canvas.transform, false);
-            pickaxeCursor.anchorMin = new Vector2(.5f, .5f);
-            pickaxeCursor.anchorMax = new Vector2(.5f, .5f);
-            pickaxeCursor.pivot = new Vector2(.5f, .76f);
-            pickaxeCursor.sizeDelta = new Vector2(260f, 260f);
-
-            var image = cursorObject.GetComponent<Image>();
-            image.raycastTarget = false;
-            ApplySprite(image, "QuarryUI/Pickaxe", true, false);
-            cursorObject.SetActive(false);
-        }
-
-        private void LayoutArtwork()
-        {
-            var canvasRoot = transform as RectTransform;
-            if (canvasRoot == null)
+            if (_coins < StaminaPurchaseDefinition.CoinCost)
             {
+                staminaPurchaseDialog.Show("银两不足，无法购买体力。", false, null, staminaPurchaseDialog.Hide);
                 return;
             }
-
-            SetAnchors(FindRectTransform("Header"), .08f, .89f, .55f, .97f);
-            SetAnchors(FindRectTransform("DrawingArea"), .07f, .32f, .84f, .84f);
-            SetAnchors(FindRectTransform("ForceControl"), .84f, .10f, .98f, .91f);
-            SetAnchors(FindRectTransform("ForceBar"), .14f, .04f, .86f, .96f);
-            SetAnchors(FindRectTransform("OpaqueStoneRegion"), .05f, .06f, .81f, .90f);
-
-            // The new stone artwork fills DrawingArea, while ClickableStone used to be
-            // constrained to the smaller legacy OpaqueStoneRegion. Keep one transparent
-            // input layer above all artwork in DrawingArea so decorative graphics cannot
-            // consume the click before the mining button receives it.
-            var drawingArea = FindRectTransform("DrawingArea");
-            var stoneButtonRect = stoneButton == null ? null : stoneButton.GetComponent<RectTransform>();
-            if (drawingArea != null && stoneButtonRect != null)
-            {
-                stoneButtonRect.SetParent(drawingArea, false);
-                SetAnchors(stoneButtonRect, 0f, 0f, 1f, 1f);
-                stoneButtonRect.SetAsLastSibling();
-
-                var targetImage = stoneButton.targetGraphic as Image;
-                if (targetImage != null)
-                {
-                    targetImage.raycastTarget = true;
-                }
-                stoneButton.interactable = true;
-            }
-
-            var progressTrack = FindRectTransform("ProgressTrack");
-            if (progressTrack != null)
-            {
-                progressTrack.SetParent(canvasRoot, false);
-                PlaceBelowModalLayers(progressTrack);
-                SetAnchors(progressTrack, .07f, .19f, .93f, .28f);
-            }
-
-            if (progressText != null)
-            {
-                if (progressTrack != null) progressText.rectTransform.SetParent(progressTrack, false);
-                SetAnchors(progressText.rectTransform, .69f, .26f, .88f, .74f);
-                progressText.color = new Color(.19f, .14f, .09f, 1f);
-                progressText.enabled = true;
-            }
-
-            SetAnchors(returnButton.GetComponent<RectTransform>(), .09f, .23f, .45f, .78f);
-            SetAnchors(warehouseButton.GetComponent<RectTransform>(), .55f, .23f, .91f, .78f);
+            staminaPurchaseDialog.Show(
+                $"花费{StaminaPurchaseDefinition.CoinCost}银两，恢复{StaminaPurchaseDefinition.StaminaGain}点体力？",
+                true,
+                BeginStaminaPurchase,
+                staminaPurchaseDialog.Hide);
         }
 
-        private void PlaceBelowModalLayers(Transform layer)
+        void BeginStaminaPurchase()
         {
-            // 进度属于主页面，必须在奖励、提示、确认三类弹窗之下渲染。
-            if (rewardWindow != null)
-            {
-                layer.SetSiblingIndex(rewardWindow.transform.GetSiblingIndex());
-            }
+            if (_savingRound || _purchasingStamina || _session.Request == null)
+                return;
+            _purchasingStamina = true;
+            RefreshStaminaStatus();
+            staminaPurchaseDialog.SetBusy("正在恢复体力...");
+            StartCoroutine(PurchaseStaminaRoutine());
         }
 
-        private void ApplyImageArtwork(string objectName, string resourcePath, bool preserveAspect, bool sliced)
+        IEnumerator PurchaseStaminaRoutine()
         {
-            foreach (var image in GetComponentsInChildren<Image>(true))
+            var purchase = _session.Request.StaminaPurchase.PurchaseAsync(CancellationToken.None);
+            while (!purchase.IsCompleted)
+                yield return null;
+
+            _purchasingStamina = false;
+            if (purchase.IsFaulted || purchase.IsCanceled)
             {
-                if (image.name == objectName)
+                staminaPurchaseDialog.Show("体力购买失败，请重试。", false, null, staminaPurchaseDialog.Hide);
+                RefreshStaminaStatus();
+                yield break;
+            }
+
+            var receipt = purchase.Result;
+            _currentStamina = receipt.CurrentStamina;
+            _maximumStamina = receipt.MaximumStamina;
+            _coins = receipt.Coins;
+            RefreshStaminaStatus();
+            if (receipt.Succeeded)
+                staminaPurchaseDialog.Hide();
+            else
+                staminaPurchaseDialog.Show(receipt.Message ?? "体力购买失败。", false, null, staminaPurchaseDialog.Hide);
+        }
+
+        void ResolvePresentationReferences()
+        {
+            if (backgroundRenderer == null)
+            {
+                var background = GameObject.Find("Background");
+                if (background != null)
+                    backgroundRenderer = background.GetComponent<SpriteRenderer>();
+            }
+
+            if (presentationCamera == null)
+                presentationCamera = Camera.main;
+
+            if (stone != null && _stoneRenderer == null)
+                _stoneRenderer = stone.GetComponent<SpriteRenderer>();
+
+            if (quarryComposition == null && stone != null)
+                quarryComposition = stone.GetComponentInParent<QuarryFullscreenComposition>();
+
+            quarryComposition?.Configure(presentationCamera, backgroundRenderer, stone);
+        }
+
+        bool BindLocationPresentation(QuarryRequest request)
+        {
+            _presentationReady = false;
+            SetLocationPresentationVisible(false);
+            ResolvePresentationReferences();
+
+            if (request == null)
+                return ReportLocationFailure("采石请求缺失，无法绑定地点资产。");
+            if (locationCatalog == null)
+                return ReportLocationFailure($"地点 '{request.LocationId}' 无法进入：LocationCatalog 未配置。");
+            if (!locationCatalog.TryGetLocation(request.LocationId, out var location))
+                return ReportLocationFailure($"地点 '{request.LocationId}' 未登记在 LocationCatalog 中。");
+            if (location.Assets == null)
+                return ReportLocationFailure($"地点 '{request.LocationId}' 缺少地点资产包。");
+            if (location.Assets.Background == null)
+                return ReportLocationFailure($"地点 '{request.LocationId}' 缺少矿场背景图。");
+            if (location.Assets.Stone == null)
+                return ReportLocationFailure($"地点 '{request.LocationId}' 缺少可敲击矿石图。");
+            if (!ValidateDropPresentation(location))
+                return false;
+            if (backgroundRenderer == null || _stoneRenderer == null || quarryComposition == null)
+                return ReportLocationFailure($"地点 '{request.LocationId}' 的场景缺少背景或矿石渲染器。");
+
+            backgroundRenderer.sprite = location.Assets.Background;
+            backgroundRenderer.color = Color.white;
+            backgroundRenderer.sortingOrder = -100;
+            HandmakeSpriteUtil.EnsureUnlit(backgroundRenderer);
+
+            _stoneRenderer.sprite = location.Assets.Stone;
+            _stoneRenderer.color = _stoneRestColor;
+            quarryComposition.NormalizeStoneSprite(location.Assets.Stone);
+            _stoneRestScale = stone.localScale;
+            _stoneRendererWasEnabled = true;
+            SetLocationPresentationVisible(true);
+            quarryComposition.Refresh(force: true);
+            _presentationReady = true;
+            return true;
+        }
+
+        bool ValidateDropPresentation(LocationCatalogEntry location)
+        {
+            if (location.DropTable == null)
+                return ReportLocationFailure($"地点 '{location.LocationId}' 缺少原石掉落表。");
+            if (artCatalog == null)
+                return ReportLocationFailure($"地点 '{location.LocationId}' 缺少 ArtSpriteCatalog，无法展示原石掉落。");
+            foreach (var candidate in location.DropTable.RawStones)
+            {
+                if (candidate == null || string.IsNullOrWhiteSpace(candidate.RawStoneContentId) ||
+                    !artCatalog.TryGetExact(ArtAssetKey.RawStone(candidate.RawStoneContentId), out var sprite) || sprite == null)
                 {
-                    ApplySprite(image, resourcePath, preserveAspect, sliced);
-                    return;
+                    var id = candidate?.RawStoneContentId ?? "<empty>";
+                    return ReportLocationFailure($"地点 '{location.LocationId}' 的掉落原石图缺失：{id}。");
                 }
             }
+            return true;
         }
 
-        private void ApplyButtonArtwork(Button button, string resourcePath)
+        bool ReportLocationFailure(string message)
         {
-            if (button == null)
-            {
+            Debug.LogError(message, this);
+            return false;
+        }
+
+        void SetLocationPresentationVisible(bool visible)
+        {
+            if (backgroundRenderer != null) backgroundRenderer.enabled = visible;
+            if (_stoneRenderer != null) _stoneRenderer.enabled = visible;
+        }
+
+        void ResolvePickaxePivot()
+        {
+            // 层级约定：
+            //   PickaxeAnchor（旋转中心；编辑器可拖拽改位置，运行时不被脚本移动/旋转）
+            //     └─ PickaxePivot（脚本只旋转此节点，镐子绕 Anchor 公转）
+            //          └─ Pickaxe
+            if (pickaxePivot != null && pickaxePivot.name == "PickaxePivot")
                 return;
-            }
 
-            ApplySprite(button.GetComponent<Image>(), resourcePath, true, false);
-            foreach (var label in button.GetComponentsInChildren<Text>(true))
-            {
-                label.enabled = false;
-            }
+            var pivotGo = GameObject.Find("PickaxePivot");
+            if (pivotGo != null)
+                pickaxePivot = pivotGo.transform;
         }
 
-        private void ApplySprite(Image image, string resourcePath, bool preserveAspect, bool sliced)
+        void ResolveChargeBar()
         {
-            if (image == null)
-            {
+            if (chargeBar == null)
+                chargeBar = GetComponent<MiningChargeBar>() ?? gameObject.AddComponent<MiningChargeBar>();
+
+            // 上方信息区按“力度 → 开采进度”垂直排列，底部完整留给挥镐操作。
+            progressBar?.PlaceBelow(chargeBar.ScreenY);
+        }
+
+        void RefreshChargeBar()
+        {
+            if (chargeBar == null)
                 return;
-            }
 
-            var texture = Resources.Load<Texture2D>(resourcePath);
-            if (texture == null)
-            {
-                Debug.LogWarning($"[Quarry] Missing artwork at Resources/{resourcePath}.");
+            var threshold = maxChargePercent <= 0f ? 0f : minChargePercent / maxChargePercent;
+            chargeBar.SetCharge(NormalizedCharge, threshold);
+        }
+
+        void ResolveRawStoneDropPresenter()
+        {
+            if (rawStoneDropPresenter == null)
+                rawStoneDropPresenter = GetComponent<MiningRawStoneDropPresenter>() ?? gameObject.AddComponent<MiningRawStoneDropPresenter>();
+        }
+
+        void OnEnable()
+        {
+            if (progressBar != null)
+                progressBar.Completed += OnMiningCompleted;
+        }
+
+        void OnDisable()
+        {
+            if (progressBar != null)
+                progressBar.Completed -= OnMiningCompleted;
+        }
+
+#if UNITY_EDITOR
+        void OnValidate()
+        {
+            chargeRatePercentPerSecond = Mathf.Max(0f, chargeRatePercentPerSecond);
+            maxChargePercent = Mathf.Max(1f, maxChargePercent);
+            minChargePercent = Mathf.Clamp(minChargePercent, 0f, maxChargePercent);
+            highChargePercent = Mathf.Clamp(highChargePercent, minChargePercent, maxChargePercent);
+            highChargeMultiplier = Mathf.Max(0f, highChargeMultiplier);
+            miningProgressPerStrike = Mathf.Max(0f, miningProgressPerStrike);
+            strikeAngularGravity = Mathf.Max(0f, strikeAngularGravity);
+            strikeMaxAngularSpeed = Mathf.Max(1f, strikeMaxAngularSpeed);
+            strikeInitialAngularSpeed = Mathf.Max(0f, strikeInitialAngularSpeed);
+            strikeSnapDegrees = Mathf.Max(0.01f, strikeSnapDegrees);
+
+            if (pickaxePivot != null && !Application.isPlaying)
+                CacheDisplayAngleFromTransform();
+        }
+#endif
+
+        void CacheDisplayAngleFromTransform()
+        {
+            if (pickaxePivot == null)
                 return;
+
+            _displayAngle = pickaxePivot.localEulerAngles.z;
+        }
+
+        void ApplyDisplayAngle()
+        {
+            if (pickaxePivot == null)
+                return;
+
+            pickaxePivot.localEulerAngles = new Vector3(0f, 0f, _displayAngle);
+        }
+
+        float WindUpAngle => _displayAngle - swingArc;
+
+        void Update()
+        {
+            if (!_presentationReady || _finished || _session.Request == null)
+                return;
+            if (_savingRound || _purchasingStamina || (staminaPurchaseDialog != null && staminaPurchaseDialog.IsVisible) || _currentStamina < _session.Request.StaminaCost)
+                return;
+
+            var pointer = Pointer.current;
+            if (pointer == null)
+                return;
+
+            if (_state == MiningSwingState.Idle && pointer.press.wasPressedThisFrame)
+                BeginCharge();
+
+            if (_state == MiningSwingState.Charging)
+            {
+                TickCharge(Time.deltaTime);
+                ApplyChargeRotation();
+                RefreshChargeBar();
+
+                if (pointer.press.wasReleasedThisFrame)
+                    BeginStrike();
+            }
+        }
+
+        void BeginCharge()
+        {
+            if (_finished || progressBar != null && progressBar.IsCompleted)
+                return;
+
+            if (_state != MiningSwingState.Idle)
+                return;
+
+            _state = MiningSwingState.Charging;
+            _chargeProgressPercent = 0f;
+            ApplyChargeRotation();
+            RefreshChargeBar();
+        }
+
+        void TickCharge(float deltaTime)
+        {
+            if (chargeRatePercentPerSecond <= 0f)
+                return;
+
+            _chargeProgressPercent = Mathf.Min(
+                maxChargePercent,
+                _chargeProgressPercent + chargeRatePercentPerSecond * deltaTime);
+        }
+
+        void ApplyChargeRotation()
+        {
+            if (pickaxePivot == null)
+                return;
+
+            // 蓄力角度随进度靠近 WindUp；ease-out 使角速度逐渐减小（加速度减少）
+            var t = EaseOutCubic(NormalizedCharge);
+            var angle = _displayAngle + Mathf.DeltaAngle(_displayAngle, WindUpAngle) * t;
+            pickaxePivot.localEulerAngles = new Vector3(0f, 0f, angle);
+        }
+
+        void BeginStrike()
+        {
+            if (_state != MiningSwingState.Charging)
+                return;
+
+            RecordStrikePerformance();
+
+            if (_strikeRoutine != null)
+                StopCoroutine(_strikeRoutine);
+
+            _state = MiningSwingState.Striking;
+            _strikeRoutine = StartCoroutine(StrikeRoutine());
+        }
+
+        IEnumerator StrikeRoutine()
+        {
+            var validHit = IsChargeValid;
+            var multiplier = IsHighCharge ? highChargeMultiplier : 1f;
+
+            yield return StrikeWithGravity();
+
+            if (!_finished && validHit)
+            {
+                _feedback.Play(multiplier > 1f ? FeedbackCue.MiningHeavyHit : FeedbackCue.MiningHit);
+                progressBar?.AddProgress(miningProgressPerStrike * multiplier);
+                TriggerStoneShake();
             }
 
-            var sprite = Sprite.Create(
-                texture,
-                new Rect(0f, 0f, texture.width, texture.height),
-                new Vector2(.5f, .5f),
-                100f,
-                0u,
-                SpriteMeshType.FullRect,
-                GetFrameBorder(resourcePath));
-            runtimeArtSprites.Add(sprite);
-            image.sprite = sprite;
-            image.type = sliced ? Image.Type.Sliced : Image.Type.Simple;
-            image.preserveAspect = preserveAspect;
-            image.color = Color.white;
+            _chargeProgressPercent = 0f;
+            _state = MiningSwingState.Idle;
+            RefreshChargeBar();
+            _strikeRoutine = null;
+            ApplyDisplayAngle();
         }
 
-        private static Vector4 GetFrameBorder(string resourcePath)
+        /// <summary>
+        /// 绕 Anchor 下落：角加速度 α = g · sin(Δθ)，角速度积分，模拟重力加速下砸。
+        /// </summary>
+        IEnumerator StrikeWithGravity()
         {
-            return resourcePath.Contains("MainCardFrame", StringComparison.Ordinal) ? new Vector4(110f, 110f, 110f, 110f) :
-                resourcePath.Contains("ProgressBar", StringComparison.Ordinal) ? new Vector4(75f, 75f, 75f, 75f) :
-                Vector4.zero;
-        }
+            if (pickaxePivot == null)
+                yield break;
 
-        private void SetImageAlpha(string objectName, float alpha)
-        {
-            foreach (var image in GetComponentsInChildren<Image>(true))
+            // 只有达到最低蓄力才带初速度；蓄力不足时从静止开始，仍受重力自然下落。
+            var toRest0 = Mathf.DeltaAngle(pickaxePivot.localEulerAngles.z, _displayAngle);
+            var initialSpeed = IsChargeValid ? strikeInitialAngularSpeed : 0f;
+            var omega = Mathf.Sign(toRest0) * initialSpeed;
+
+            while (!_finished)
             {
-                if (image.name == objectName)
+                var current = pickaxePivot.localEulerAngles.z;
+                var toRest = Mathf.DeltaAngle(current, _displayAngle);
+
+                if (Mathf.Abs(toRest) <= strikeSnapDegrees)
                 {
-                    var color = image.color;
-                    color.a = alpha;
-                    image.color = color;
-                    return;
+                    ApplyDisplayAngle();
+                    yield break;
+                }
+
+                // 重力把镐子往静止角拉；抬得越高 |sin| 越大，加速感越强
+                var alpha = strikeAngularGravity * Mathf.Sin(toRest * Mathf.Deg2Rad);
+                omega += alpha * Time.deltaTime;
+                omega = Mathf.Clamp(omega, -strikeMaxAngularSpeed, strikeMaxAngularSpeed);
+
+                var step = omega * Time.deltaTime;
+
+                // 本帧会越过静止角则直接到位，避免抖动
+                if (Mathf.Abs(step) >= Mathf.Abs(toRest) && Mathf.Sign(step) == Mathf.Sign(toRest))
+                {
+                    ApplyDisplayAngle();
+                    yield break;
+                }
+
+                // 已冲过目标且速度仍向外时，刹住吸附
+                if (Mathf.Sign(toRest) != Mathf.Sign(omega) && Mathf.Abs(toRest) < swingArc * 0.25f)
+                {
+                    ApplyDisplayAngle();
+                    yield break;
+                }
+
+                pickaxePivot.localEulerAngles = new Vector3(0f, 0f, current + step);
+                yield return null;
+            }
+        }
+
+        static float EaseOutCubic(float t)
+        {
+            var u = 1f - Mathf.Clamp01(t);
+            return 1f - u * u * u;
+        }
+
+        void TriggerStoneShake()
+        {
+            if (stone == null || _finished)
+                return;
+
+            if (_shakeRoutine != null)
+                StopCoroutine(_shakeRoutine);
+
+            _shakeRoutine = StartCoroutine(ShakeStoneRoutine());
+        }
+
+        IEnumerator ShakeStoneRoutine()
+        {
+            var elapsed = 0f;
+
+            while (elapsed < shakeDuration)
+            {
+                elapsed += Time.deltaTime;
+                var decay = 1f - Mathf.Clamp01(elapsed / shakeDuration);
+                var offset = Random.insideUnitCircle * (shakeAmplitude * decay);
+                stone.localPosition = _stoneRestPos + new Vector3(offset.x, offset.y, 0f);
+                yield return null;
+            }
+
+            stone.localPosition = _stoneRestPos;
+            _shakeRoutine = null;
+        }
+
+        void OnMiningCompleted()
+        {
+            if (!_presentationReady || _finished)
+                return;
+
+            _finished = true;
+            _state = MiningSwingState.Idle;
+            _chargeProgressPercent = 0f;
+            RefreshChargeBar();
+
+            if (_strikeRoutine != null)
+            {
+                StopCoroutine(_strikeRoutine);
+                _strikeRoutine = null;
+            }
+
+            if (_finishRoutine != null)
+                StopCoroutine(_finishRoutine);
+
+            _finishRoutine = StartCoroutine(FinishMiningRoutine());
+        }
+
+        IEnumerator FinishMiningRoutine()
+        {
+            var request = _session.Request;
+            if (request == null) yield break;
+            _savingRound = true;
+            RefreshStaminaStatus();
+            _pendingRoundId = System.Guid.NewGuid().ToString("N");
+            _saveRetryAvailable = false;
+            var submit = request.RoundSubmission.SubmitAsync(_pendingRoundId, CancellationToken.None);
+            while (!submit.IsCompleted) yield return null;
+            if (submit.IsFaulted)
+            {
+                Debug.LogException(submit.Exception, this);
+                _savingRound = false;
+                RefreshStaminaStatus();
+                ResetMiningRound();
+                yield break;
+            }
+
+            var receipt = submit.Result;
+            ApplyRoundReceipt(receipt);
+            if (receipt.Rewards.Count == 0)
+            {
+                _savingRound = false;
+                RefreshStaminaStatus();
+                ResetMiningRound();
+                if (!string.IsNullOrWhiteSpace(receipt.FailureMessage) && staminaPurchaseDialog != null)
+                    staminaPurchaseDialog.Show(receipt.FailureMessage, false, null, staminaPurchaseDialog.Hide);
+                yield break;
+            }
+
+            if (!receipt.Saved)
+            {
+                _finishRoutine = null;
+                _saveRetryAvailable = true;
+                completionActionView?.Show("重试保存", RetryPendingSave);
+                yield break;
+            }
+
+            yield return PlayCommittedRound(receipt);
+        }
+
+        void RetryPendingSave()
+        {
+            if (string.IsNullOrWhiteSpace(_pendingRoundId) || _finishRoutine != null)
+                return;
+            _saveRetryAvailable = false;
+            _finishRoutine = StartCoroutine(RetryPendingSaveRoutine(_pendingRoundId));
+        }
+
+        IEnumerator RetryPendingSaveRoutine(string roundId)
+        {
+            var retry = _session.Request.RoundSubmission.RetrySaveAsync(roundId, CancellationToken.None);
+            while (!retry.IsCompleted) yield return null;
+            if (retry.IsFaulted)
+            {
+                Debug.LogException(retry.Exception, this);
+                _finishRoutine = null;
+                _saveRetryAvailable = true;
+                yield break;
+            }
+            var receipt = retry.Result;
+            ApplyRoundReceipt(receipt);
+            if (!receipt.Saved)
+            {
+                _saveRetryAvailable = true;
+                completionActionView?.Show("重试保存", RetryPendingSave);
+                _finishRoutine = null;
+                yield break;
+            }
+            yield return PlayCommittedRound(receipt);
+        }
+
+        IEnumerator PlayCommittedRound(QuarryRoundReceipt receipt)
+        {
+            completionActionView?.Hide();
+            _feedback.Play(FeedbackCue.MiningBreak);
+            progressBar?.TriggerScreenShake();
+            var dropOrigin = stone != null ? stone.position : transform.position;
+            yield return ExplodeAndShowDropsRoutine(dropOrigin, ResolveDropSprites(receipt.Rewards));
+            _lastRewards = receipt.Rewards;
+            _savingRound = false;
+            RefreshStaminaStatus();
+            _pendingRoundId = null;
+            completionActionView?.Show("前往选料", () => CompleteQuarry(QuarryCompletionAction.OpenDesign));
+            ResetMiningRound();
+        }
+
+        void ApplyRoundReceipt(QuarryRoundReceipt receipt)
+        {
+            _currentStamina = receipt.CurrentStamina;
+            _maximumStamina = receipt.MaximumStamina;
+            RefreshStaminaStatus();
+        }
+
+        IReadOnlyList<Sprite> ResolveDropSprites(IReadOnlyList<QuarriedStoneRewardSnapshot> rewards)
+        {
+            var sprites = new List<Sprite>(rewards.Count);
+            foreach (var reward in rewards)
+            {
+                if (artCatalog != null && artCatalog.TryGetExact(ArtAssetKey.RawStone(reward.Stone.RawStoneContentId), out var sprite) && sprite != null)
+                    sprites.Add(sprite);
+                else
+                    Debug.LogError($"采石掉落缺少原石图：{reward.Stone.RawStoneContentId}", this);
+            }
+            return sprites;
+        }
+
+        void CompleteQuarry(QuarryCompletionAction action)
+        {
+            if (!_presentationReady || _savingRound || _lastRewards.Count == 0) return;
+            _savingRound = true;
+            _session.Complete(QuarryResult.Succeeded(action, _lastRewards[0].StoneId));
+        }
+
+        void TryCancel()
+        {
+            // 保存失败等待重试时允许离开；奖励已入库，下次修改状态前网关会自动再次保存。
+            if ((_savingRound && !_saveRetryAvailable) || _purchasingStamina ||
+                (staminaPurchaseDialog != null && staminaPurchaseDialog.IsVisible)) return;
+            _session.Complete(QuarryResult.Cancelled());
+        }
+
+        void ResetMiningRound()
+        {
+            if (stone != null)
+            {
+                stone.gameObject.SetActive(true);
+                stone.localPosition = _stoneRestPos;
+                stone.localScale = _stoneRestScale;
+                stone.localRotation = _stoneRestRotation;
+                var stoneRenderer = stone.GetComponent<SpriteRenderer>();
+                if (stoneRenderer != null)
+                {
+                    stoneRenderer.color = _stoneRestColor;
+                    stoneRenderer.enabled = _stoneRendererWasEnabled;
                 }
             }
+
+            progressBar?.ResetProgress();
+            _strikePerformanceSum = 0f;
+            _strikePerformanceCount = 0;
+            _chargeProgressPercent = 0f;
+            _state = MiningSwingState.Idle;
+            RefreshChargeBar();
+            _finished = false;
+            ApplyDisplayAngle();
+            _finishRoutine = null;
         }
 
-        private void HideImages(params string[] objectNames)
+        void RecordStrikePerformance()
         {
-            foreach (var image in GetComponentsInChildren<Image>(true))
+            var span = Mathf.Max(0.01f, maxChargePercent - minChargePercent);
+            var effective = _chargeProgressPercent < minChargePercent
+                ? 0f
+                : Mathf.Clamp01((_chargeProgressPercent - minChargePercent) / span);
+            _strikePerformanceSum += effective;
+            _strikePerformanceCount++;
+        }
+
+        int CalculateRawStoneReward()
+        {
+            var average = _strikePerformanceCount <= 0 ? 0f : _strikePerformanceSum / _strikePerformanceCount;
+            if (average >= 0.8f)
+                return 3;
+            return average >= 0.45f ? 2 : 1;
+        }
+
+        float CalculateMiningScore()
+        {
+            var average = _strikePerformanceCount <= 0 ? 0f : _strikePerformanceSum / _strikePerformanceCount;
+            return Mathf.Clamp01(average) * 100f;
+        }
+
+        IEnumerator ExplodeAndShowDropsRoutine(Vector3 dropOrigin, IReadOnlyList<Sprite> rewardSprites)
+        {
+            if (stone == null)
+                yield break;
+
+            if (_shakeRoutine != null)
             {
-                foreach (var objectName in objectNames)
+                StopCoroutine(_shakeRoutine);
+                _shakeRoutine = null;
+            }
+
+            var stoneRenderer = stone.GetComponent<SpriteRenderer>();
+            var sourceSprite = stoneRenderer != null ? stoneRenderer.sprite : null;
+            var sourceColor = stoneRenderer != null ? stoneRenderer.color : Color.white;
+            var fragmentSortingOrder = stoneRenderer != null ? stoneRenderer.sortingOrder + 1 : 20;
+            var origin = stone.position;
+            var baseScale = stone.lossyScale;
+
+            if (stoneRenderer != null)
+                stoneRenderer.enabled = false;
+
+            var count = Mathf.Max(6, fragmentCount);
+            var fragments = new Transform[count];
+            var velocities = new Vector2[count];
+            var spins = new float[count];
+            var renderers = new SpriteRenderer[count];
+
+            for (var i = 0; i < count; i++)
+            {
+                var go = new GameObject("StoneFragment_" + i);
+                go.transform.position = origin + (Vector3)(Random.insideUnitCircle * 0.12f);
+                go.transform.localScale = baseScale * Random.Range(0.18f, 0.42f);
+                go.transform.rotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
+
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = sourceSprite != null ? sourceSprite : RuntimeWhiteSprite.Get();
+                sr.color = sourceColor;
+                sr.sortingOrder = fragmentSortingOrder;
+                HandmakeSpriteUtil.EnsureUnlit(sr);
+
+                var angle = (i / (float)count) * Mathf.PI * 2f + Random.Range(-0.25f, 0.25f);
+                var speed = explodeSpeed * Random.Range(0.65f, 1.25f);
+                velocities[i] = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * speed;
+                spins[i] = Random.Range(-explodeSpin, explodeSpin);
+                fragments[i] = go.transform;
+                renderers[i] = sr;
+            }
+
+            MiningRawStoneDropPresenter.DropPlayback dropPlayback = default;
+            var hasDrops = rawStoneDropPresenter != null
+                && rewardSprites != null
+                && rawStoneDropPresenter.TryBeginDrops(dropOrigin, rewardSprites, out dropPlayback);
+
+            var dropDuration = hasDrops ? dropPlayback.duration : 0f;
+            var totalDuration = Mathf.Max(explodeDuration, dropDuration);
+            var elapsed = 0f;
+            var fragmentsActive = true;
+            while (elapsed < totalDuration)
+            {
+                elapsed += Time.deltaTime;
+
+                if (fragmentsActive)
                 {
-                    if (image.name == objectName)
+                    if (elapsed >= explodeDuration)
                     {
-                        image.gameObject.SetActive(false);
-                        break;
+                        for (var i = 0; i < count; i++)
+                        {
+                            if (fragments[i] != null)
+                                Destroy(fragments[i].gameObject);
+                        }
+                        fragmentsActive = false;
+                    }
+                    else
+                    {
+                        var t = Mathf.Clamp01(elapsed / explodeDuration);
+                        var fade = 1f - t * t;
+                        for (var i = 0; i < count; i++)
+                        {
+                            var tr = fragments[i];
+                            if (tr == null)
+                                continue;
+
+                            velocities[i] += Physics2D.gravity * 0.35f * Time.deltaTime;
+                            tr.position += (Vector3)(velocities[i] * Time.deltaTime);
+                            tr.Rotate(0f, 0f, spins[i] * Time.deltaTime);
+
+                            var c = renderers[i].color;
+                            c.a = sourceColor.a * fade;
+                            renderers[i].color = c;
+                        }
                     }
                 }
-            }
-        }
 
-        private void HideTextUnder(string objectName)
-        {
-            var root = FindRectTransform(objectName);
-            if (root == null)
-            {
-                return;
-            }
+                if (hasDrops && elapsed <= dropDuration)
+                    rawStoneDropPresenter.TickDrops(dropPlayback, elapsed);
 
-            foreach (var label in root.GetComponentsInChildren<Text>(true))
-            {
-                label.enabled = false;
-            }
-        }
-
-        private static void SetActive(Button button, bool active)
-        {
-            if (button != null)
-            {
-                button.gameObject.SetActive(active);
-            }
-        }
-
-        private RectTransform FindRectTransform(string objectName)
-        {
-            foreach (var rectTransform in GetComponentsInChildren<RectTransform>(true))
-            {
-                if (rectTransform.name == objectName)
-                {
-                    return rectTransform;
-                }
-            }
-
-            return null;
-        }
-
-        private static void SetAnchors(RectTransform rectTransform, float minX, float minY, float maxX, float maxY)
-        {
-            if (rectTransform == null)
-            {
-                return;
-            }
-
-            rectTransform.anchorMin = new Vector2(minX, minY);
-            rectTransform.anchorMax = new Vector2(maxX, maxY);
-            rectTransform.anchoredPosition = Vector2.zero;
-            rectTransform.sizeDelta = Vector2.zero;
-        }
-
-        private void Update()
-        {
-            displayedProgress = Mathf.MoveTowards(displayedProgress, targetProgress, 70f * Time.unscaledDeltaTime);
-            progressFill.fillAmount = displayedProgress / MaximumProgress;
-            progressText.text = $"{Mathf.RoundToInt(displayedProgress)}%";
-            UpdateAutomaticForce();
-
-            if (!striking)
-            {
-                var wave = Mathf.Sin(Time.unscaledTime * 1.8f);
-                var position = floatingStone.anchoredPosition;
-                position.y = floatingBaseY + wave * 7f;
-                floatingStone.anchoredPosition = position;
-                var color = stoneHighlight.color;
-                color.a = .12f + (wave + 1f) * .07f;
-                stoneHighlight.color = color;
-            }
-        }
-
-        private void UpdateAutomaticForce()
-        {
-            if (forceBar == null) return;
-            var rect = forceBar.rect;
-            if (rect.height <= 0f) return;
-
-            // 一个完整周期约 3 秒：顶部平滑移动到底部，再平滑返回顶部。
-            var phase = Mathf.Repeat(Time.unscaledTime - forceMotionStartTime, ForceRoundTripDuration) / ForceRoundTripDuration;
-            var normalizedTopToBottom = .5f - .5f * Mathf.Cos(phase * Mathf.PI * 2f);
-            var y = Mathf.Lerp(rect.yMax, rect.yMin, normalizedTopToBottom);
-            var zone = Mathf.Clamp(Mathf.FloorToInt(normalizedTopToBottom * 6f), 0, 5);
-            if (zone != selectedZone) SetForceZone(zone);
-
-            var pointerPosition = forcePointer.anchoredPosition;
-            pointerPosition.y = y;
-            forcePointer.anchoredPosition = pointerPosition;
-        }
-
-        private void SetForceZone(int zone)
-        {
-            selectedZone = Mathf.Clamp(zone, 0, 5);
-            selectedMultiplier = ZoneMultipliers[selectedZone];
-            currentForceText.text = $"当前力度：×{selectedMultiplier}";
-
-            for (var i = 0; i < forceZoneImages.Length; i++)
-            {
-                var selected = i == selectedZone;
-                var sameMultiplier = ZoneMultipliers[i] == selectedMultiplier;
-                forceZoneImages[i].color = selected
-                    ? Color.Lerp(ZoneBaseColors[i], Color.white, .32f)
-                    : Color.Lerp(ZoneBaseColors[i], Color.white, sameMultiplier ? .09f : 0f);
-            }
-        }
-
-        private void OnStoneClicked()
-        {
-            if (completed)
-            {
-                OpenCurrentStone();
-                return;
-            }
-
-            if (Time.unscaledTime < nextStrikeTime) return;
-            // 在点击处理时再次采样，确保使用点击瞬间的指针倍率。
-            UpdateAutomaticForce();
-            nextStrikeTime = Time.unscaledTime + StrikeCooldown;
-            ShowPickaxeAtMiningRock();
-            var previousProgress = targetProgress;
-            var progressGain = selectedMultiplier * 10;
-            targetProgress = Mathf.Min(MaximumProgress, targetProgress + progressGain);
-            ShowStrikeGain(progressGain);
-
-            if (strikeRoutine != null) StopCoroutine(strikeRoutine);
-            strikeRoutine = StartCoroutine(StrikeAnimation());
-
-            if (previousProgress < MaximumProgress && targetProgress >= MaximumProgress)
-                CompleteMiningOnce();
-        }
-
-        private void ShowPickaxeAtMiningRock()
-        {
-            if (pickaxeCursor == null) return;
-
-            // Input.mousePosition belongs to Unity's legacy Input Manager. This project
-            // uses the new Input System, so reading it throws before a strike can update
-            // progress. The target is already known after the Button click: place the
-            // pickaxe at the centre of the clicked rock without reading either input API.
-            var canvasRect = pickaxeCursor.parent as RectTransform;
-            var miningTarget = stoneButton == null ? null : stoneButton.GetComponent<RectTransform>();
-            if (canvasRect == null || miningTarget == null) return;
-
-            var worldCentre = miningTarget.TransformPoint(miningTarget.rect.center);
-            var localCentre = canvasRect.InverseTransformPoint(worldCentre);
-            pickaxeCursor.anchoredPosition = new Vector2(localCentre.x, localCentre.y) + new Vector2(20f, -20f);
-            pickaxeCursor.gameObject.SetActive(true);
-            if (pickaxeRoutine != null) StopCoroutine(pickaxeRoutine);
-            pickaxeRoutine = StartCoroutine(AnimatePickaxeClick());
-        }
-
-        private IEnumerator AnimatePickaxeClick()
-        {
-            for (var time = 0f; time < PickaxeAnimationDuration; time += Time.unscaledDeltaTime)
-            {
-                var progress = time / PickaxeAnimationDuration;
-                var angle = progress < .56f
-                    ? Mathf.Lerp(24f, -22f, progress / .56f)
-                    : Mathf.Lerp(-22f, 0f, (progress - .56f) / .44f);
-                pickaxeCursor.localRotation = Quaternion.Euler(0f, 0f, angle);
-                var scale = progress < .56f ? 1f : Mathf.Lerp(1f, .82f, (progress - .56f) / .44f);
-                pickaxeCursor.localScale = Vector3.one * scale;
                 yield return null;
             }
 
-            pickaxeCursor.localRotation = Quaternion.identity;
-            pickaxeCursor.localScale = Vector3.one;
-            pickaxeCursor.gameObject.SetActive(false);
-            pickaxeRoutine = null;
-        }
+            if (hasDrops)
+                rawStoneDropPresenter.EndDrops(dropPlayback);
 
-        private void CompleteMiningOnce()
-        {
-            if (completed) return;
-            completed = true;
-            currentStone = DrawStoneOnce();
-            UpdateCompletionControls();
-            PopulateRewardWindow();
-            OpenReward();
-        }
-
-        private static MinedStoneData DrawStoneOnce()
-        {
-            // 0～99 共 100 个等概率整数：50 + 30 + 14 + 5 + 1 = 100。
-            var roll = UnityEngine.Random.Range(0, 100);
-            string grade;
-            int score;
-            float multiplier;
-
-            if (roll < 50)      { grade = "普通石"; score = 12; multiplier = 1.00f; }
-            else if (roll < 80) { grade = "良质石"; score = 14; multiplier = 1.15f; }
-            else if (roll < 94) { grade = "上质石"; score = 16; multiplier = 1.35f; }
-            else if (roll < 99) { grade = "珍稀石"; score = 18; multiplier = 1.70f; }
-            else                { grade = "极品石"; score = 20; multiplier = 2.20f; }
-
-            return new MinedStoneData
-            {
-                StoneId = $"stone_quarry_{Guid.NewGuid():N}",
-                DisplayName = StoneName,
-                MineId = MineId,
-                MineDisplayName = MineName,
-                Grade = grade,
-                StoneScore = score,
-                ValueMultiplier = multiplier,
-                ProcessState = RawProcessState,
-                Description = StoneDescription
-            };
-        }
-
-        private void PopulateRewardWindow()
-        {
-            if (currentStone == null) return;
-            rewardNameText.text = currentStone.DisplayName;
-            rewardIdText.text = $"原石 ID（开发信息）\n{currentStone.StoneId}";
-            rewardMineText.text = $"矿坑名称：{currentStone.MineDisplayName}";
-            rewardGradeText.text = $"原石品级：{currentStone.Grade}";
-            rewardScoreText.text = $"石质分：{currentStone.StoneScore} / 20";
-            rewardMultiplierText.text = $"价值倍率：×{currentStone.ValueMultiplier:F2}";
-            rewardStateText.text = $"工序状态：{currentStone.ProcessState}";
-            rewardDescriptionText.text = $"信息介绍：{currentStone.Description}";
-            var exceptional = currentStone.Grade == "珍稀石" || currentStone.Grade == "极品石";
-            rewardGlow.color = exceptional ? new Color(1f, .78f, .26f, .72f) : new Color(.80f, .66f, .36f, .30f);
-        }
-
-        private void OpenCurrentStone()
-        {
-            if (currentStone == null)
-            {
-                ShowMessage("本轮尚未获得原石。\n完成开采后可查看原石信息。");
-                return;
-            }
-            PopulateRewardWindow();
-            OpenReward();
-        }
-
-        private void OpenReward()
-        {
-            if (rewardRoutine != null) StopCoroutine(rewardRoutine);
-            rewardRoutine = StartCoroutine(AnimateReward(true));
-        }
-
-        private void CloseReward()
-        {
-            if (rewardRoutine != null) StopCoroutine(rewardRoutine);
-            rewardRoutine = StartCoroutine(AnimateReward(false));
-        }
-
-        private IEnumerator AnimateReward(bool show)
-        {
-            rewardWindow.gameObject.SetActive(true);
-            rewardWindow.blocksRaycasts = true;
-            rewardWindow.interactable = show;
-            var startAlpha = rewardWindow.alpha;
-            var endAlpha = show ? 1f : 0f;
-            var startScale = rewardCard.localScale;
-            var endScale = show ? Vector3.one : Vector3.one * .94f;
-            if (show && startAlpha <= .01f)
-            {
-                startScale = Vector3.one * .86f;
-                rewardCard.localScale = startScale;
-            }
-            for (var time = 0f; time < .24f; time += Time.unscaledDeltaTime)
-            {
-                var t = Mathf.SmoothStep(0f, 1f, time / .24f);
-                rewardWindow.alpha = Mathf.Lerp(startAlpha, endAlpha, t);
-                rewardCard.localScale = Vector3.Lerp(startScale, endScale, t);
-                yield return null;
-            }
-            rewardWindow.alpha = endAlpha;
-            rewardCard.localScale = endScale;
-            rewardWindow.interactable = show;
-            rewardWindow.blocksRaycasts = show;
-            rewardWindow.gameObject.SetActive(show);
-            rewardRoutine = null;
-        }
-
-        private void OnDesign()
-        {
-            if (currentStone == null) return;
-            CloseRewardImmediate();
-            completion.TrySetResult(QuarryResult.Succeeded(ToResultStone(currentStone)));
-        }
-
-        private void OnWarehouse()
-        {
-            if (currentStone == null) return;
-            CloseRewardImmediate();
-            completion.TrySetResult(QuarryResult.Succeeded(ToResultStone(currentStone)));
-        }
-
-        private void OnReturn()
-        {
-            completion.TrySetResult(QuarryResult.Cancelled());
-        }
-
-        private QuarriedStoneSnapshot ToResultStone(MinedStoneData stone)
-        {
-            var grade = stone.Grade switch
-            {
-                "极品石" => ("grade.supreme", "极品石"),
-                "珍稀石" => ("grade.rare", "珍稀石"),
-                "上质石" => ("grade.superior", "上质石"),
-                "良质石" => ("grade.fine", "良质石"),
-                _ => ("grade.common", "普通石")
-            };
-            return new QuarriedStoneSnapshot(
-                $"raw-stone.{request.MaterialId}.rectangle",
-                "shape.rectangle",
-                "矩形",
-                request.MaterialId,
-                request.MaterialDisplayName,
-                grade.Item1,
-                grade.Item2,
-                stone.StoneScore);
-        }
-
-        private void RequestRestart()
-        {
-            if (!completed || currentStone == null) return;
-            confirmText.text = "开始新一轮开采？\n当前原石请先通过“设计”或“进入仓库”提交到正式流程。";
-            SetWindowImmediate(confirmWindow, true);
-        }
-
-        private void ConfirmRestart()
-        {
-            SetWindowImmediate(confirmWindow, false);
-            CloseRewardImmediate();
-            ResetRound();
-            ShowMessage("已开始新一轮开采。\n新的原石只会在进度首次达到 100% 时抽取。");
-        }
-
-        private void HideRestartConfirmation()
-        {
-            SetWindowImmediate(confirmWindow, false);
-        }
-
-        private void ResetRound()
-        {
-            completed = false;
-            currentStone = null;
-            targetProgress = 0f;
-            displayedProgress = 0f;
-            nextStrikeTime = 0f;
-            progressFill.fillAmount = 0f;
-            progressText.text = "0%";
-            strikeGainText.text = "点击中间石块采石";
-            strikeGainText.color = new Color(.94f, .90f, .79f, 1f);
-            UpdateCompletionControls();
-        }
-
-        private void UpdateCompletionControls()
-        {
-            designButton.interactable = completed;
-            warehouseButton.interactable = completed;
-            viewStoneButton.interactable = completed;
-            restartButton.interactable = completed;
-        }
-
-        private void ShowStrikeGain(int amount)
-        {
-            if (gainRoutine != null) StopCoroutine(gainRoutine);
-            gainRoutine = StartCoroutine(StrikeGainAnimation(amount));
-        }
-
-        private IEnumerator StrikeGainAnimation(int amount)
-        {
-            strikeGainText.text = $"本次开采 +{amount}%";
-            for (var time = 0f; time < .65f; time += Time.unscaledDeltaTime)
-            {
-                var color = new Color(1f, .78f, .30f, 1f - time / .65f * .35f);
-                strikeGainText.color = color;
-                yield return null;
-            }
-            strikeGainText.text = completed ? "开采完成 · 已获得原石" : "点击中间石块继续采石";
-            strikeGainText.color = new Color(.94f, .90f, .79f, 1f);
-            gainRoutine = null;
-        }
-
-        private IEnumerator StrikeAnimation()
-        {
-            striking = true;
-            floatingStone.anchoredPosition = new Vector2(floatingStone.anchoredPosition.x, floatingBaseY);
-            impactFlash.gameObject.SetActive(true);
-            var flashColor = impactFlash.color;
-            flashColor.a = .9f;
-            impactFlash.color = flashColor;
-            for (var i = 0; i < debrisImages.Length; i++)
-            {
-                debrisImages[i].gameObject.SetActive(true);
-                var color = debrisImages[i].color;
-                color.a = 1f;
-                debrisImages[i].color = color;
-            }
-
-            for (var time = 0f; time < .26f; time += Time.unscaledDeltaTime)
-            {
-                var t = time / .26f;
-                var punch = t < .28f ? Mathf.Lerp(1f, .90f, t / .28f) : Mathf.Lerp(.90f, 1f, (t - .28f) / .72f);
-                floatingStone.localScale = Vector3.one * punch;
-                flashColor.a = Mathf.Lerp(.9f, 0f, t);
-                impactFlash.color = flashColor;
-                for (var i = 0; i < debrisImages.Length; i++)
-                {
-                    var angle = (25f + i * 43f) * Mathf.Deg2Rad;
-                    debrisImages[i].rectTransform.anchoredPosition = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (35f + 105f * t);
-                    var color = debrisImages[i].color;
-                    color.a = 1f - t;
-                    debrisImages[i].color = color;
-                }
-                yield return null;
-            }
-            floatingStone.localScale = Vector3.one;
-            impactFlash.gameObject.SetActive(false);
-            foreach (var debris in debrisImages) debris.gameObject.SetActive(false);
-            striking = false;
-            strikeRoutine = null;
-        }
-
-        private void ShowMessage(string text)
-        {
-            messageText.text = text;
-            SetWindowImmediate(messageWindow, true);
-        }
-
-        private void HideMessage()
-        {
-            SetWindowImmediate(messageWindow, false);
-        }
-
-        private void CloseRewardImmediate()
-        {
-            if (rewardRoutine != null) StopCoroutine(rewardRoutine);
-            rewardRoutine = null;
-            rewardCard.localScale = Vector3.one;
-            SetWindowImmediate(rewardWindow, false);
-        }
-
-        private static void SetWindowImmediate(CanvasGroup group, bool visible)
-        {
-            group.alpha = visible ? 1f : 0f;
-            group.interactable = visible;
-            group.blocksRaycasts = visible;
-            group.gameObject.SetActive(visible);
-        }
-
-        private void ReplaceFontsForChineseText()
-        {
-            runtimeChineseFont = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei", "SimHei", "Arial Unicode MS" }, 30);
-            if (runtimeChineseFont == null) return;
-            foreach (var text in GetComponentsInChildren<Text>(true)) text.font = runtimeChineseFont;
-        }
-
-        private void OnDestroy()
-        {
-            Dispose();
-            if (mineNameButton != null) mineNameButton.onClick.RemoveListener(ShowMineInformation);
-            if (runtimeChineseFont != null) Destroy(runtimeChineseFont);
-            foreach (var sprite in runtimeArtSprites)
-            {
-                if (sprite != null) Destroy(sprite);
-            }
-        }
-
-        public void Dispose()
-        {
-            cancellationRegistration.Dispose();
-            completion.TrySetResult(QuarryResult.Cancelled());
+            stone.gameObject.SetActive(false);
         }
     }
 }

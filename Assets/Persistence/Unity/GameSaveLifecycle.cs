@@ -51,6 +51,13 @@ public sealed class GameSaveLifecycle : MonoBehaviour
         return _saveService.SaveAsync(cancellationToken);
     }
 
+    /// <summary>流程主动退出前的同步保存入口。</summary>
+    public void SaveSynchronously()
+    {
+        EnsureInitialized();
+        SaveSynchronouslyIfAvailable();
+    }
+
     private void Update()
     {
         if (!_isInitialized || _saveService.IsSavingBlocked)

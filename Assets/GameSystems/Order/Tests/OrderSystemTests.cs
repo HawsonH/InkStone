@@ -138,6 +138,36 @@ public sealed class OrderSystemTests
         Assert.That(changeCount, Is.EqualTo(1));
     }
 
+    [Test]
+    public void OrderLookups_WhenIdHasSurroundingWhitespace_UseTrimmedId()
+    {
+        var system = new OrderSystem();
+        system.AddOrder(CreateOrder(" order-1 "));
+
+        Assert.That(system.TryGetOrder("  order-1\t", out var found), Is.True);
+        Assert.That(found.OrderId, Is.EqualTo("order-1"));
+        Assert.That(system.TryRemoveOrder(" order-1", out var removed), Is.True);
+        Assert.That(removed, Is.SameAs(found));
+        Assert.That(system.TryGetOrder("order-1", out _), Is.False);
+    }
+
+    [Test]
+    public void TryCompleteOrder_WhenIdHasSurroundingWhitespace_CompletesTheOrder()
+    {
+        var system = new OrderSystem();
+        system.AddOrder(CreateOrder("order-1"));
+        var record = new OrderCompletionRecord(
+            "order-1", "definition-1", "inkstone-1", "raw-1", "design-1",
+            InkstoneQuality.Good, 75, 360, 100, DateTimeOffset.UtcNow);
+
+        var completed = system.TryCompleteOrder(" order-1 ", record, out var order);
+
+        Assert.That(completed, Is.True);
+        Assert.That(order.OrderId, Is.EqualTo("order-1"));
+        Assert.That(system.TryGetOrder("order-1", out _), Is.False);
+        Assert.That(system.CaptureSnapshot().CompletedRecords.Count, Is.EqualTo(1));
+    }
+
     private static OrderData CreateOrder(
         string id,
         string designId = null,

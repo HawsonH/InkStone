@@ -3,6 +3,8 @@
   "rootNamespace": "InkStone.SceneModules.Carving.Editor",
   "references": [
     "InkStone.Carving",
+    "InkStone.CraftPresentation",
+    "InkStone.Shared",
     "Unity.ugui",
     "Unity.InputSystem"
   ],

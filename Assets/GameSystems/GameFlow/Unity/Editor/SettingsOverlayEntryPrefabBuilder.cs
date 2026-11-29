@@ -23,7 +23,7 @@ public static class SettingsOverlayEntryPrefabBuilder
             typeof(Button),
             typeof(SettingsOverlayButton));
         var rect = owner.GetComponent<RectTransform>();
-        rect.sizeDelta = new Vector2(88f, 88f);
+        rect.sizeDelta = new Vector2(192f, 192f);
         var image = owner.GetComponent<Image>();
         image.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(GearPath);
         image.color = Color.white;

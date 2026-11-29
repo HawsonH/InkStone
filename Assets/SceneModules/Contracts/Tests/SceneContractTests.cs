@@ -31,6 +31,14 @@ public sealed class SceneContractTests
     }
 
     [Test]
+    public void PolishingWaxingResult_AfterPolishing_OnlyContainsPolishingScore()
+    {
+        var result = PolishingWaxingResult.CompletedPolishing(82);
+        Assert.That(result.PolishingScore, Is.EqualTo(82));
+        Assert.That(result.WaxingScore, Is.Null);
+    }
+
+    [Test]
     public void QuarryRequest_ExposesWhetherTheConfiguredCostCanBePaid()
     {
         var request = new QuarryRequest(
@@ -92,6 +100,16 @@ public sealed class SceneContractTests
         Assert.That(result.Outcome, Is.EqualTo(OrderOutcome.DeliveryRequested));
         Assert.That(result.OrderId, Is.EqualTo("order-1"));
         Assert.That(result.InkstoneId, Is.EqualTo("inkstone-1"));
+    }
+
+    [Test]
+    public void OrderResult_SubmitRequested_OnlyCarriesOrderIdentifier()
+    {
+        var result = OrderResult.SubmitRequested(" order-1 ");
+
+        Assert.That(result.Outcome, Is.EqualTo(OrderOutcome.DeliveryRequested));
+        Assert.That(result.OrderId, Is.EqualTo("order-1"));
+        Assert.That(result.InkstoneId, Is.Null);
     }
 
     [Test]

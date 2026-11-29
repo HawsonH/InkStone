@@ -16,7 +16,15 @@ public interface IGameFlowSceneGateway
 
     Task<QuarryIntent> ShowQuarryAsync(string locationId, CancellationToken cancellationToken);
 
-    Task<WarehouseIntent> ShowWarehouseAsync(CancellationToken cancellationToken);
+    Task<MaterialSelectionIntent> ShowMaterialSelectionAsync(
+        string focusStoneId,
+        CancellationToken cancellationToken);
+
+    Task<WarehouseIntent> ShowWarehouseAsync(
+        string feedbackMessage,
+        string initialItemId,
+        WarehouseEntryMode entryMode,
+        CancellationToken cancellationToken);
 
     Task<DesignIntent> ShowDesignAsync(string stoneId, CancellationToken cancellationToken);
 
@@ -28,10 +36,15 @@ public interface IGameFlowSceneGateway
 
     Task<SettlementIntent> ShowSettlementAsync(
         string productionId,
+        string feedbackMessage,
         CancellationToken cancellationToken);
 
-    Task<OrderIntent> ShowOrderAsync(CancellationToken cancellationToken);
+    Task<SettlementIntent> ShowFinishedSettlementAsync(
+        string finishedInkstoneId,
+        CancellationToken cancellationToken);
 
-    Task<ShopIntent> ShowShopAsync(CancellationToken cancellationToken);
+    Task<OrderIntent> ShowOrderAsync(string feedbackMessage, CancellationToken cancellationToken);
+
+    Task<ShopIntent> ShowShopAsync(string feedbackMessage, CancellationToken cancellationToken);
 }
 }

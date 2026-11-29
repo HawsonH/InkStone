@@ -67,6 +67,76 @@ public sealed class ArtSpriteCatalogTests
         Assert.That(first.Value, Is.EqualTo("stone/inkstone/raw-1/design.cloud/process/carving/001"));
     }
 
+    [Test]
+    public void GetProcessFrames_ReturnsContiguousFramesInNumericOrder()
+    {
+        var second = Sprite.Create(_texture, new Rect(0, 1, 1, 1), Vector2.zero);
+        try
+        {
+            _catalog.ReplaceContent(
+                new[]
+                {
+                    new ArtSpriteEntry(
+                        ArtAssetKey.ProcessFrame("raw-1", "design.cloud", ProcessVisualStage.Carving, 2),
+                        second),
+                    new ArtSpriteEntry(
+                        ArtAssetKey.ProcessFrame("raw-1", "design.cloud", ProcessVisualStage.Carving, 1),
+                        _exact)
+                },
+                Array.Empty<ArtSpriteFallback>());
+
+            var frames = _catalog.GetProcessFrames("raw-1", "design.cloud", ProcessVisualStage.Carving);
+
+            Assert.That(frames, Is.EqualTo(new[] { _exact, second }));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(second);
+        }
+    }
+
+    [Test]
+    public void TryGetProcessFramesExact_RejectsAGapInsteadOfSilentlyTruncating()
+    {
+        _catalog.ReplaceContent(
+            new[]
+            {
+                new ArtSpriteEntry(
+                    ArtAssetKey.ProcessFrame("raw-1", "design.cloud", ProcessVisualStage.Polishing, 1),
+                    _exact),
+                new ArtSpriteEntry(
+                    ArtAssetKey.ProcessFrame("raw-1", "design.cloud", ProcessVisualStage.Polishing, 3),
+                    _fallback)
+            },
+            Array.Empty<ArtSpriteFallback>());
+
+        Assert.That(_catalog.TryGetProcessFramesExact(
+            "raw-1", "design.cloud", ProcessVisualStage.Polishing, out var frames, out var error), Is.False);
+        Assert.That(frames, Is.Empty);
+        Assert.That(error, Does.Contain("002"));
+    }
+
+    [Test]
+    public void TryGetProcessFramesExact_RejectsRegisteredNullFrame()
+    {
+        _catalog.ReplaceContent(
+            new[]
+            {
+                new ArtSpriteEntry(
+                    ArtAssetKey.ProcessFrame("raw-1", "design.cloud", ProcessVisualStage.Waxing, 1),
+                    _exact),
+                new ArtSpriteEntry(
+                    ArtAssetKey.ProcessFrame("raw-1", "design.cloud", ProcessVisualStage.Waxing, 2),
+                    null)
+            },
+            Array.Empty<ArtSpriteFallback>());
+
+        Assert.That(_catalog.TryGetProcessFramesExact(
+            "raw-1", "design.cloud", ProcessVisualStage.Waxing, out var frames, out var error), Is.False);
+        Assert.That(frames, Is.Empty);
+        Assert.That(error, Does.Contain("映射为空"));
+    }
+
     [TestCase("../card")]
     [TestCase("card/../frame")]
     [TestCase("card/..")]

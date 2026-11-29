@@ -3,6 +3,8 @@
   "rootNamespace": "InkStone.SceneModules.Warehouse.PlayModeTests",
   "references": [
     "InkStone.Bootstrap",
+    "InkStone.Global.Contracts",
+    "InkStone.SceneModules.Contracts",
     "InkStone.Warehouse",
     "Unity.ugui"
   ],

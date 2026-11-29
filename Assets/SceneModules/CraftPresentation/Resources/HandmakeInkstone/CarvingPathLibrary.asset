@@ -1,0 +1,285 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ec21bfd28d9e00439c7e269215fe1fe, type: 3}
+  m_Name: CarvingPathLibrary
+  m_EditorClassIdentifier: InkStone.CraftPresentation::InkStone.SceneModules.CraftPresentation.CarvingPathLibrary
+  entries:
+  - rawStoneContentId: raw-stone.material.duan.rectangle
+    designId: design.plain-rectangle
+    transitionSequence: 1
+    transitionPath: {fileID: 11400000, guid: 0c6c0025db10a1d4b894367bde6e9b7e, type: 2}
+    stoneKind: 0
+    templateId: plain
+    stepIndex: 0
+    stepSprite: {fileID: 21300000, guid: 8be5d959fd184cd4c83915251fc515de, type: 3}
+    path: {fileID: 11400000, guid: 0c6c0025db10a1d4b894367bde6e9b7e, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.rectangle
+    designId: design.plain-rectangle
+    transitionSequence: 2
+    transitionPath: {fileID: 11400000, guid: 13433cf201534344db78777764af6e48, type: 2}
+    stoneKind: 0
+    templateId: plain
+    stepIndex: 1
+    stepSprite: {fileID: 21300000, guid: b6b4111a490838e4eaaac8ce1043497f, type: 3}
+    path: {fileID: 11400000, guid: 13433cf201534344db78777764af6e48, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.rectangle
+    designId: design.cloud-rectangle
+    transitionSequence: 1
+    transitionPath: {fileID: 11400000, guid: 74fd46f94a21e0641989bf5eeb97060e, type: 2}
+    stoneKind: 0
+    templateId: cloud
+    stepIndex: 0
+    stepSprite: {fileID: 21300000, guid: 0d6aceb14420ac44f9a8b019d453b3eb, type: 3}
+    path: {fileID: 11400000, guid: 74fd46f94a21e0641989bf5eeb97060e, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.rectangle
+    designId: design.cloud-rectangle
+    transitionSequence: 2
+    transitionPath: {fileID: 11400000, guid: 7a950a71b7d3177488f27d7e0a7fda96, type: 2}
+    stoneKind: 0
+    templateId: cloud
+    stepIndex: 1
+    stepSprite: {fileID: 21300000, guid: c55daa5fb85740f4dac2799f79b388a6, type: 3}
+    path: {fileID: 11400000, guid: 7a950a71b7d3177488f27d7e0a7fda96, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.rectangle
+    designId: design.crane-rectangle
+    transitionSequence: 1
+    transitionPath: {fileID: 11400000, guid: e711314301ae1fb4f96894a806a9a818, type: 2}
+    stoneKind: 0
+    templateId: crane
+    stepIndex: 0
+    stepSprite: {fileID: 21300000, guid: d7f7265bb06a8754f972019eb6560304, type: 3}
+    path: {fileID: 11400000, guid: e711314301ae1fb4f96894a806a9a818, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.rectangle
+    designId: design.crane-rectangle
+    transitionSequence: 2
+    transitionPath: {fileID: 11400000, guid: ae6e09d70ae8a444f9262e2340b0bae7, type: 2}
+    stoneKind: 0
+    templateId: crane
+    stepIndex: 1
+    stepSprite: {fileID: 21300000, guid: 6563a3b1c0825d848acd300b077d9cfa, type: 3}
+    path: {fileID: 11400000, guid: ae6e09d70ae8a444f9262e2340b0bae7, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.rectangle
+    designId: design.landscape-rectangle
+    transitionSequence: 1
+    transitionPath: {fileID: 11400000, guid: 3776264811923984ea43deaaf4e6e7a4, type: 2}
+    stoneKind: 0
+    templateId: landscape
+    stepIndex: 0
+    stepSprite: {fileID: 21300000, guid: 03a0ae5a0e2e0b0489fd9aa83a3e25ef, type: 3}
+    path: {fileID: 11400000, guid: 3776264811923984ea43deaaf4e6e7a4, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.rectangle
+    designId: design.landscape-rectangle
+    transitionSequence: 2
+    transitionPath: {fileID: 11400000, guid: a8e47f1f913a4ee41a08aa8047f4a146, type: 2}
+    stoneKind: 0
+    templateId: landscape
+    stepIndex: 1
+    stepSprite: {fileID: 21300000, guid: 537dda07206664b44b1eb1dc7964c8bc, type: 3}
+    path: {fileID: 11400000, guid: a8e47f1f913a4ee41a08aa8047f4a146, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.rectangle
+    designId: design.bamboo-rectangle
+    transitionSequence: 1
+    transitionPath: {fileID: 11400000, guid: cb06157d0c4e7c1488bed50925d70dfa, type: 2}
+    stoneKind: 0
+    templateId: bamboo
+    stepIndex: 0
+    stepSprite: {fileID: 21300000, guid: 9703f275cd3eba04d9f09bb315d54daf, type: 3}
+    path: {fileID: 11400000, guid: cb06157d0c4e7c1488bed50925d70dfa, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.rectangle
+    designId: design.bamboo-rectangle
+    transitionSequence: 2
+    transitionPath: {fileID: 11400000, guid: 93af680e6b5f23144bc223d75c695e0b, type: 2}
+    stoneKind: 0
+    templateId: bamboo
+    stepIndex: 1
+    stepSprite: {fileID: 21300000, guid: 2c0c40fede58f074d823912ce58f6e9f, type: 3}
+    path: {fileID: 11400000, guid: 93af680e6b5f23144bc223d75c695e0b, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.bar
+    designId: design.ancient-jade-bar
+    transitionSequence: 1
+    transitionPath: {fileID: 11400000, guid: a31f93065dfb4c29a746198fe8c174a1, type: 2}
+    stoneKind: 0
+    templateId: ancient-jade-bar
+    stepIndex: 0
+    stepSprite: {fileID: 21300000, guid: 157d3cd2fc847944280bfd2b1182a9fd, type: 3}
+    path: {fileID: 11400000, guid: a31f93065dfb4c29a746198fe8c174a1, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.bar
+    designId: design.ancient-jade-bar
+    transitionSequence: 2
+    transitionPath: {fileID: 11400000, guid: b42e0417af1d4b69a203c8f5d7e9a422, type: 2}
+    stoneKind: 0
+    templateId: ancient-jade-bar
+    stepIndex: 1
+    stepSprite: {fileID: 21300000, guid: 2164f821518430d43a5583643c5d7535, type: 3}
+    path: {fileID: 11400000, guid: b42e0417af1d4b69a203c8f5d7e9a422, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.bar
+    designId: design.mist-valley-bar
+    transitionSequence: 1
+    transitionPath: {fileID: 11400000, guid: c53f1528be2c4a78b914d7e6f8a9b533, type: 2}
+    stoneKind: 0
+    templateId: mist-valley-bar
+    stepIndex: 0
+    stepSprite: {fileID: 21300000, guid: e86bafa2149859e42ba0d7ab2561867d, type: 3}
+    path: {fileID: 11400000, guid: c53f1528be2c4a78b914d7e6f8a9b533, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.bar
+    designId: design.mist-valley-bar
+    transitionSequence: 2
+    transitionPath: {fileID: 11400000, guid: d64a2639cf3d4b87ca25e8f709bac644, type: 2}
+    stoneKind: 0
+    templateId: mist-valley-bar
+    stepIndex: 1
+    stepSprite: {fileID: 21300000, guid: 5a4605830f6827240b88a6ba3bbb3376, type: 3}
+    path: {fileID: 11400000, guid: d64a2639cf3d4b87ca25e8f709bac644, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.bar
+    designId: design.mystic-qilin-bar
+    transitionSequence: 1
+    transitionPath: {fileID: 11400000, guid: e75b374ad04e4c96db36f8091acbd755, type: 2}
+    stoneKind: 0
+    templateId: mystic-qilin-bar
+    stepIndex: 0
+    stepSprite: {fileID: 21300000, guid: d9f9c4ec1eb491a4595115137fee048d, type: 3}
+    path: {fileID: 11400000, guid: e75b374ad04e4c96db36f8091acbd755, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.bar
+    designId: design.mystic-qilin-bar
+    transitionSequence: 2
+    transitionPath: {fileID: 11400000, guid: f86c485be15f4da5ec47091a2bdce866, type: 2}
+    stoneKind: 0
+    templateId: mystic-qilin-bar
+    stepIndex: 1
+    stepSprite: {fileID: 21300000, guid: 1a30d9c7f45261d4f8936ced06cf057a, type: 3}
+    path: {fileID: 11400000, guid: f86c485be15f4da5ec47091a2bdce866, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.bar
+    designId: design.plum-bar
+    transitionSequence: 1
+    transitionPath: {fileID: 11400000, guid: a97d596cf2604eb4fd581a2b3cedf977, type: 2}
+    stoneKind: 0
+    templateId: plum-bar
+    stepIndex: 0
+    stepSprite: {fileID: 21300000, guid: e2a493b1f11cb4f43bca487fcfec6bda, type: 3}
+    path: {fileID: 11400000, guid: a97d596cf2604eb4fd581a2b3cedf977, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.bar
+    designId: design.plum-bar
+    transitionSequence: 2
+    transitionPath: {fileID: 11400000, guid: b08e6a7d03714fc30e692b3c4df0a088, type: 2}
+    stoneKind: 0
+    templateId: plum-bar
+    stepIndex: 1
+    stepSprite: {fileID: 21300000, guid: 7a425260da5db344bb7478d17ebdd0da, type: 3}
+    path: {fileID: 11400000, guid: b08e6a7d03714fc30e692b3c4df0a088, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.bar
+    designId: design.plain-heart-bar
+    transitionSequence: 1
+    transitionPath: {fileID: 11400000, guid: c19f7b8e14824ad41f7a3c4d5e0b1a99, type: 2}
+    stoneKind: 0
+    templateId: plain-heart-bar
+    stepIndex: 0
+    stepSprite: {fileID: 21300000, guid: 03ba25a93eb4e104ea633122c0116ab8, type: 3}
+    path: {fileID: 11400000, guid: c19f7b8e14824ad41f7a3c4d5e0b1a99, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.bar
+    designId: design.plain-heart-bar
+    transitionSequence: 2
+    transitionPath: {fileID: 11400000, guid: d2a08c9f25934be52a8b4d5e6f1c2baa, type: 2}
+    stoneKind: 0
+    templateId: plain-heart-bar
+    stepIndex: 1
+    stepSprite: {fileID: 21300000, guid: a01e50f77df1ee84ca6502b42265e3b3, type: 3}
+    path: {fileID: 11400000, guid: d2a08c9f25934be52a8b4d5e6f1c2baa, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.rectangle
+    designId: design.plain-rectangle
+    transitionSequence: 0
+    transitionPath: {fileID: 11400000, guid: c1c306a47d1df5f4ba2c9bb3ab4ef922, type: 2}
+    stoneKind: 0
+    templateId: 
+    stepIndex: 0
+    stepSprite: {fileID: 21300000, guid: 6e4c83d09e00ffc4a927c63f4d2e9c11, type: 3}
+    path: {fileID: 11400000, guid: c1c306a47d1df5f4ba2c9bb3ab4ef922, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.rectangle
+    designId: design.cloud-rectangle
+    transitionSequence: 0
+    transitionPath: {fileID: 11400000, guid: 9fb3d3a4fc10f2f44b03b282d9760e9f, type: 2}
+    stoneKind: 0
+    templateId: 
+    stepIndex: 0
+    stepSprite: {fileID: 21300000, guid: b3fa28638e929094cba54813732976dd, type: 3}
+    path: {fileID: 11400000, guid: 9fb3d3a4fc10f2f44b03b282d9760e9f, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.rectangle
+    designId: design.crane-rectangle
+    transitionSequence: 0
+    transitionPath: {fileID: 11400000, guid: f21b3409b558905408092b543b391b2b, type: 2}
+    stoneKind: 0
+    templateId: 
+    stepIndex: 0
+    stepSprite: {fileID: 21300000, guid: b82541cea26542f45866540f2e7a6fb7, type: 3}
+    path: {fileID: 11400000, guid: f21b3409b558905408092b543b391b2b, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.rectangle
+    designId: design.landscape-rectangle
+    transitionSequence: 0
+    transitionPath: {fileID: 11400000, guid: cb5f745ccd2cdec41abe2a76deb3d066, type: 2}
+    stoneKind: 0
+    templateId: 
+    stepIndex: 0
+    stepSprite: {fileID: 21300000, guid: b2e26cd9b24cad840a3a0e1d6f9d7c55, type: 3}
+    path: {fileID: 11400000, guid: cb5f745ccd2cdec41abe2a76deb3d066, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.rectangle
+    designId: design.bamboo-rectangle
+    transitionSequence: 0
+    transitionPath: {fileID: 11400000, guid: 79ed56d4bc6b9f94b9d227c5dbeeba9d, type: 2}
+    stoneKind: 0
+    templateId: 
+    stepIndex: 0
+    stepSprite: {fileID: 21300000, guid: 86064171d6da4d744ba9341f6ae929a8, type: 3}
+    path: {fileID: 11400000, guid: 79ed56d4bc6b9f94b9d227c5dbeeba9d, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.bar
+    designId: design.ancient-jade-bar
+    transitionSequence: 0
+    transitionPath: {fileID: 11400000, guid: 9abe96170c7f04649a0fdf3afdaad1de, type: 2}
+    stoneKind: 0
+    templateId: 
+    stepIndex: 0
+    stepSprite: {fileID: 21300000, guid: 0b7cedd3469f750469298f137c3b67a0, type: 3}
+    path: {fileID: 11400000, guid: 9abe96170c7f04649a0fdf3afdaad1de, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.bar
+    designId: design.mist-valley-bar
+    transitionSequence: 0
+    transitionPath: {fileID: 11400000, guid: 299f6e0074843b14698ca3e517a0ab22, type: 2}
+    stoneKind: 0
+    templateId: 
+    stepIndex: 0
+    stepSprite: {fileID: 21300000, guid: 0fce3314766300147808961201442315, type: 3}
+    path: {fileID: 11400000, guid: 299f6e0074843b14698ca3e517a0ab22, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.bar
+    designId: design.mystic-qilin-bar
+    transitionSequence: 0
+    transitionPath: {fileID: 11400000, guid: 62bd56daa81dff44d80d446f113e8e49, type: 2}
+    stoneKind: 0
+    templateId: 
+    stepIndex: 0
+    stepSprite: {fileID: 21300000, guid: 196cbc5b08c2f7248a2f4ad2041c3fb9, type: 3}
+    path: {fileID: 11400000, guid: 62bd56daa81dff44d80d446f113e8e49, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.bar
+    designId: design.plum-bar
+    transitionSequence: 0
+    transitionPath: {fileID: 11400000, guid: aedbc5c6e934e584d9189d4039510855, type: 2}
+    stoneKind: 0
+    templateId: 
+    stepIndex: 0
+    stepSprite: {fileID: 21300000, guid: 2b38b3e312223e24e9c121c54375b5b6, type: 3}
+    path: {fileID: 11400000, guid: aedbc5c6e934e584d9189d4039510855, type: 2}
+  - rawStoneContentId: raw-stone.material.duan.bar
+    designId: design.plain-heart-bar
+    transitionSequence: 0
+    transitionPath: {fileID: 11400000, guid: f6595a1f89eb5e94f974c5917706844f, type: 2}
+    stoneKind: 0
+    templateId: 
+    stepIndex: 0
+    stepSprite: {fileID: 21300000, guid: 66bb4546b1a085e44bd1eecd1049b551, type: 3}
+    path: {fileID: 11400000, guid: f6595a1f89eb5e94f974c5917706844f, type: 2}

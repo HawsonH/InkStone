@@ -1,0 +1,2606 @@
+[
+  {
+    "path": ".gitignore",
+    "sha256": "e2eb93a61ffd7877ea5c751abcb3a618e8e2e9a2073a27f66d4114fe10819f86"
+  },
+  {
+    "path": "CHANGELOG.md",
+    "sha256": "a5c6c66f419a06a747fd5e2e9cfbf421677e5951c891d5d985a052a4d0110b2b"
+  },
+  {
+    "path": "CHANGELOG.md.meta",
+    "sha256": "8d62ab1e0ae4800e7d66e68cc6cc00a99a82f0f532024b020385c3b3013a8517"
+  },
+  {
+    "path": "Editor.meta",
+    "sha256": "3cd97ae33cf3da367955dea72e53a50f2064542e0a079702acbee3c3d3be5cbe"
+  },
+  {
+    "path": "Editor/Brotli.meta",
+    "sha256": "2994f978b60efa0fa3305d3490d4b46a561358283c5293a9a70e815bad3460c4"
+  },
+  {
+    "path": "Editor/Brotli/commits.txt",
+    "sha256": "4e4808fe2ffdddd0218034374ee03cc4e940bb64801251baf2402d4787a0520a"
+  },
+  {
+    "path": "Editor/Brotli/commits.txt.meta",
+    "sha256": "4c90ad352a3495966d43ca820eb7710fe648e4806778af8051b9e40ce3260ca3"
+  },
+  {
+    "path": "Editor/Brotli/LICENSE.txt",
+    "sha256": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94"
+  },
+  {
+    "path": "Editor/Brotli/LICENSE.txt.meta",
+    "sha256": "81726dfeaadcfef5425947a3db3bd3e4ddb9c1d25ed2705b4cf021f7b9e8774c"
+  },
+  {
+    "path": "Editor/Brotli/linux_x86_64.meta",
+    "sha256": "5433569f97fa32945f6c1a7a901932778de4da53e9ee8cc0778941fe80bdde26"
+  },
+  {
+    "path": "Editor/Brotli/linux_x86_64/brotli",
+    "sha256": "cef2a41c929821b7abdc2276ffb735f9f7b4b7d913331a215fb45f07ba95ae5d"
+  },
+  {
+    "path": "Editor/Brotli/linux_x86_64/brotli.meta",
+    "sha256": "f128730561ac30af0b68550dd2e00df1af73e0fcee3fe400520c47d1b00101ad"
+  },
+  {
+    "path": "Editor/Brotli/linux_x86_64/libbrotlicommon.so",
+    "sha256": "c3e33564197cfad710d7fc11d5c1c85a2b73aac9198ae7208dcd523f3a0c437b"
+  },
+  {
+    "path": "Editor/Brotli/linux_x86_64/libbrotlicommon.so.meta",
+    "sha256": "0a260e4f73b41b185dc3ec3f7992985576c4b04c81eebf557ac1cb78b85e5e08"
+  },
+  {
+    "path": "Editor/Brotli/linux_x86_64/libbrotlienc.so",
+    "sha256": "479035010432447c3e98cff954af4ba86c026fe5b0d6776d5917ac248324357f"
+  },
+  {
+    "path": "Editor/Brotli/linux_x86_64/libbrotlienc.so.meta",
+    "sha256": "6c69fb062db76c0ed4affa7ba21fac97683b94496687a0c2385d22771ee3f830"
+  },
+  {
+    "path": "Editor/Brotli/macos.meta",
+    "sha256": "4e6a975540a9bb0f5a7a69a16d3ec7753383bd94bea94de16858907fe05b4a6d"
+  },
+  {
+    "path": "Editor/Brotli/macos/brotli",
+    "sha256": "6acd96976472377af3f71786be2bec7c26e733d186ff5a1bbe45c69d9358655d"
+  },
+  {
+    "path": "Editor/Brotli/macos/brotli.meta",
+    "sha256": "93bb5a08fcf02a6988567f879853d185d240630e40538dd9a1a15f121280c87f"
+  },
+  {
+    "path": "Editor/Brotli/macos/libbrotlicommon.dylib",
+    "sha256": "3e2a49ddc705bfaa8ad0879b60bf4ea3c06b63cd84f60dc655746c6172bcd1d0"
+  },
+  {
+    "path": "Editor/Brotli/macos/libbrotlicommon.dylib.meta",
+    "sha256": "4429d9d9db64d566d6cf60168d70724d837d225827a9c7ecd5b81df08f1733c5"
+  },
+  {
+    "path": "Editor/Brotli/macos/libbrotlienc.dylib",
+    "sha256": "e610167aca7cffe78baad1f166c6bc4764403fbcf6f1d9be2d29b0eea530f311"
+  },
+  {
+    "path": "Editor/Brotli/macos/libbrotlienc.dylib.meta",
+    "sha256": "1f6bb870a160006c2638f258e575543e8b42e8589019cc6ccce5cb062cdee034"
+  },
+  {
+    "path": "Editor/Brotli/win_x86_64.meta",
+    "sha256": "c283bbd19e4e90b24548ea56940bd658c99c44e32cd5988170d602ddaf48af4b"
+  },
+  {
+    "path": "Editor/Brotli/win_x86_64/brotli.exe",
+    "sha256": "26501f636eb41473feb38d05251c71a6e7c4dec6006c459e7c5acf8442cd4394"
+  },
+  {
+    "path": "Editor/Brotli/win_x86_64/brotli.exe.meta",
+    "sha256": "a77299dc41dd1a27daf89361720114912b82ab9663165214d9e0db4a5ed29cb8"
+  },
+  {
+    "path": "Editor/Brotli/win_x86_64/libbrotlicommon.dll",
+    "sha256": "16a4e31f18cf9a8e0bd2ff5093d1ab9dd73f1d28577305ef936813a3f6fddab1"
+  },
+  {
+    "path": "Editor/Brotli/win_x86_64/libbrotlicommon.dll.meta",
+    "sha256": "0126fa8eb85e21cc955df03ec8157d885622e4014ade9d7b052fc24f93136421"
+  },
+  {
+    "path": "Editor/Brotli/win_x86_64/libbrotlienc.dll",
+    "sha256": "af79a66fc39ed13ca469a0a51868237d267f40fb42512783c7a1e3b909b6ce35"
+  },
+  {
+    "path": "Editor/Brotli/win_x86_64/libbrotlienc.dll.meta",
+    "sha256": "fbc144014d796a11f8a1816ac3f0e4deedfaf65cb45c6ed5e23347f81c281bae"
+  },
+  {
+    "path": "Editor/Brotli/win_x86_64/msvcp140_1.dll",
+    "sha256": "d8a6c4f6a8da4dfc33cd956d59554cda144d0111d0e750ace8a77555e93365bd"
+  },
+  {
+    "path": "Editor/Brotli/win_x86_64/msvcp140_1.dll.meta",
+    "sha256": "075d985bd1beb8373039cbe941510da500740db375875382ae31f4d0f16682dc"
+  },
+  {
+    "path": "Editor/Brotli/win_x86_64/msvcp140_2.dll",
+    "sha256": "9cdbab1a0a1b70228d781c5e19a0d055f42c9914cf8d9e93e7fe1709196e3e80"
+  },
+  {
+    "path": "Editor/Brotli/win_x86_64/msvcp140_2.dll.meta",
+    "sha256": "3cf256d30ad273151f856f16b601c1b2fe1ff83e366bead83c5a6db4775be039"
+  },
+  {
+    "path": "Editor/Brotli/win_x86_64/msvcp140.dll",
+    "sha256": "2cc02c5e6654aa9175d5963f811cac222f4a2604dc28553139c675b1a78995a7"
+  },
+  {
+    "path": "Editor/Brotli/win_x86_64/msvcp140.dll.meta",
+    "sha256": "572a1935751ecd0aee101c6f6f3e4c681b3c73720e8934212ac608bc1ef9db79"
+  },
+  {
+    "path": "Editor/Brotli/win_x86_64/vcruntime140_1.dll",
+    "sha256": "da5d3440dd53261bffec0f9163a46eb12e46b2a4e1bd72dd1b62c6bca9cca280"
+  },
+  {
+    "path": "Editor/Brotli/win_x86_64/vcruntime140_1.dll.meta",
+    "sha256": "dd6589fc7fec873417b95dea7ad86f0a66f8c3b29d88d7c19b3b4fd3f3b7ad44"
+  },
+  {
+    "path": "Editor/Brotli/win_x86_64/vcruntime140.dll",
+    "sha256": "263988a0868053b6b01835cd2959c8f71e3f943610421b269da646f2d9e3b333"
+  },
+  {
+    "path": "Editor/Brotli/win_x86_64/vcruntime140.dll.meta",
+    "sha256": "0179803739e7353cdc20319f2ab124ae6fce298c698e90c705e89055a2240827"
+  },
+  {
+    "path": "Editor/BuildProfile.meta",
+    "sha256": "1065773ccb7fc9951e971570eb013e2d6e539f922dfedcf864f64eea88f47063"
+  },
+  {
+    "path": "Editor/BuildProfile/lib.meta",
+    "sha256": "8d0a58603c9bd26394a1d3d293cb0659d63fbb24ef875f99b6dda044e5932131"
+  },
+  {
+    "path": "Editor/BuildProfile/lib/libwx-metal-cpp.bc",
+    "sha256": "1d84425ec57197f0f74464e4a9ebedbd1bfa3e40f1949c675e25b98fe2803b5c"
+  },
+  {
+    "path": "Editor/BuildProfile/lib/libwx-metal-cpp.bc.meta",
+    "sha256": "7b359ae4f3a91b41d1dd4fef07bf44aebdd1abb1047f74d662a52f8836f56bc2"
+  },
+  {
+    "path": "Editor/BuildProfile/lib/mtl_library.jslib",
+    "sha256": "983bc417da173678ac912eeea15087f8ffb106dc18b67699de3aab202681ccf5"
+  },
+  {
+    "path": "Editor/BuildProfile/lib/mtl_library.jslib.meta",
+    "sha256": "a6a5e05931c731730805bb4ae3e8a3df50b84ac4cd64962bf841643e85d3a830"
+  },
+  {
+    "path": "Editor/BuildProfile/WeixinBuildProfileUpdater.cs",
+    "sha256": "5be88115f14529006bf6b8caad934a88b521f4ecb04fdd051120a11d3054b247"
+  },
+  {
+    "path": "Editor/BuildProfile/WeixinBuildProfileUpdater.cs.meta",
+    "sha256": "4b07f71822876693fe443d461a3e0f0af3fe9fe2786b38d4bf424ec56e3e12d5"
+  },
+  {
+    "path": "Editor/BuildProfile/WeixinMiniGameSettings.cs",
+    "sha256": "d7d9aac1c339b08b987c80baa14fbd2ca1124750d8304901c56806b3c140882a"
+  },
+  {
+    "path": "Editor/BuildProfile/WeixinMiniGameSettings.cs.meta",
+    "sha256": "7d141c00ed34b3999d63d4ad6cef05a1fe2c0036e3f16e6f1ef5d94019e7d4e0"
+  },
+  {
+    "path": "Editor/BuildProfile/WeixinMiniGameSettingsEditor.cs",
+    "sha256": "60c60fb97c86bbe722558539db788000b66355ff41784349a66f627470d4f44a"
+  },
+  {
+    "path": "Editor/BuildProfile/WeixinMiniGameSettingsEditor.cs.meta",
+    "sha256": "72f1e3e6da0ea0cc3d3dbe24c2990cdfe51e0513475cb9e12f70c1b3c9064f26"
+  },
+  {
+    "path": "Editor/BuildProfile/WeixinSubplatformInterface.cs",
+    "sha256": "0cfb426bf72e5288d52f663347153453c7521ea5196aac4b57e5edb32b4682a1"
+  },
+  {
+    "path": "Editor/BuildProfile/WeixinSubplatformInterface.cs.meta",
+    "sha256": "b856e96ca11d7cdfa8642a6f2efce90b5859e57392df57f2e4bab5d2b5ca38ef"
+  },
+  {
+    "path": "Editor/convert.exe",
+    "sha256": "ae0eb6b1c5a20c3482e60b49a3e4468ad6f8e9dc71f7efb3f5ed5a11f6aa9769"
+  },
+  {
+    "path": "Editor/convert.exe.meta",
+    "sha256": "d5779b05a68f7c01ef2a8b80d355e60c8e6d8e21d93a8d8aea1c6c82ceab723f"
+  },
+  {
+    "path": "Editor/LuaHooker.meta",
+    "sha256": "06f792e1abc5d58f9f1861fbb7ffcbfdf56da8c1e5c134de5906c302b3efeed1"
+  },
+  {
+    "path": "Editor/LuaHooker/mac.meta",
+    "sha256": "fc6737db0757e6a0960a05dcf3f4a416780426afe289e5d31b1517a37a647155"
+  },
+  {
+    "path": "Editor/LuaHooker/mac/newstatehooker.dylib",
+    "sha256": "6852d71738c72e626bfd838d498aad883680fb571135a5c94ad375924cc5f7eb"
+  },
+  {
+    "path": "Editor/LuaHooker/mac/newstatehooker.dylib.meta",
+    "sha256": "b0431c8158822533e540f49cbccf39886f265211e07f3d0d9318304d9602b299"
+  },
+  {
+    "path": "Editor/LuaHooker/win.meta",
+    "sha256": "ce5a804b53581f01a872ae78d3029c212793ee82443a57bb618fa88cfb21e14b"
+  },
+  {
+    "path": "Editor/LuaHooker/win/newstatehooker.dll",
+    "sha256": "958017e52455d00df130910a671a7661ddde63b66a36e40ea1c7e0babd317c50"
+  },
+  {
+    "path": "Editor/LuaHooker/win/newstatehooker.dll.meta",
+    "sha256": "353bd8688c5aee0d54ebb9e56841847d73cdc60d742e90fb503024d766cfaca6"
+  },
+  {
+    "path": "Editor/LuaHooker/win/ucrtbased.dll",
+    "sha256": "bed98a14f107cabd8e5e4ad43aedd0b357656ca1b577167c22d2829134d4e52e"
+  },
+  {
+    "path": "Editor/LuaHooker/win/ucrtbased.dll.meta",
+    "sha256": "3a426ffe785ce20a1fac5a68133e457d268741fe364ddf39881eb3ad57143ae9"
+  },
+  {
+    "path": "Editor/MiniGameConfig.asset",
+    "sha256": "be9def00391429090a65b5fe821af958025ba789fdabc6ab1c6f43c5d01a117c"
+  },
+  {
+    "path": "Editor/MiniGameConfig.asset.meta",
+    "sha256": "6a8bc560cb7d2a84c39f00b23ee5c1d773207962a1c1988984698ec4c1b603a4"
+  },
+  {
+    "path": "Editor/Node.meta",
+    "sha256": "c2f922e2f4a38898a4ed8340438dbd5d7ee2cea2ded5cdfda0e89d87efa29c17"
+  },
+  {
+    "path": "Editor/Node/dump_wasm_symbol.mjs",
+    "sha256": "0d850cfd0ec24c23269d64df10bae33082cf34aa17ab9d31d529050c70dad00d"
+  },
+  {
+    "path": "Editor/Node/dump_wasm_symbol.mjs.meta",
+    "sha256": "607eaa0c6eb05a734730c44b2aa428e6ae3c11739521cc22417acb943e9be429"
+  },
+  {
+    "path": "Editor/Node/node_modules.meta",
+    "sha256": "9f2d8609f0d6c0617e269956e9329aad145c89cba15210d7d535b481ad809356"
+  },
+  {
+    "path": "Editor/Node/node_modules/binaryen.meta",
+    "sha256": "800003b63c20d6b7ffe9bcf0cc8431993f0c0865b4d38f10936cbc579d5bb558"
+  },
+  {
+    "path": "Editor/Node/node_modules/binaryen/bin.meta",
+    "sha256": "25520dfdcb7f6c70df364b5d29f5f49b72f5f9e7e826cea64f8e1e990f9dec26"
+  },
+  {
+    "path": "Editor/Node/node_modules/binaryen/bin/package.json",
+    "sha256": "8005a3491db7d92f36ac66369861589f9c47123d3a7c71e643fc2c06168cd45a"
+  },
+  {
+    "path": "Editor/Node/node_modules/binaryen/bin/package.json.meta",
+    "sha256": "178cdb5d56a392d7edc278065f8018ae95a53f72c31f9d55257199502c78975d"
+  },
+  {
+    "path": "Editor/Node/node_modules/binaryen/bin/wasm-opt",
+    "sha256": "74d74ff270b483c93b6c768328e1d37593ee604237c05467fb53f2ea5c5c0f8b"
+  },
+  {
+    "path": "Editor/Node/node_modules/binaryen/bin/wasm-opt.meta",
+    "sha256": "9f3917b215e18bc951227bc2ee26836646a7c33a21daae48e23a2ba23665f5ed"
+  },
+  {
+    "path": "Editor/Node/node_modules/binaryen/bin/wasm2js",
+    "sha256": "ee363a2bc1dd668446874c6fd38b723755be9037b2afb8623bdc92d1c1ac06ee"
+  },
+  {
+    "path": "Editor/Node/node_modules/binaryen/bin/wasm2js.meta",
+    "sha256": "babe30789d4623cd7b88e60c3b17286ddb16d8fd49aade770d7dc85cc61b8936"
+  },
+  {
+    "path": "Editor/Node/node_modules/binaryen/index.d.ts",
+    "sha256": "f9e5f46910a04c95f4f511322aa05f676bfe773d40fd48f0479924dd83dbb96b"
+  },
+  {
+    "path": "Editor/Node/node_modules/binaryen/index.d.ts.meta",
+    "sha256": "83d18e9ae6672174bde02b85253637cfcc266a77a8f6de6a84eae63681b8a9b5"
+  },
+  {
+    "path": "Editor/Node/node_modules/binaryen/index.js",
+    "sha256": "48749b8967512675a107971dcd7d0c76a20e9fdb6b00f3bc3067b4947190f0d6"
+  },
+  {
+    "path": "Editor/Node/node_modules/binaryen/index.js.meta",
+    "sha256": "9d5ac86121388343379c09fd77890402bff1639959efe32248b8d3d09f9c840c"
+  },
+  {
+    "path": "Editor/Node/node_modules/binaryen/LICENSE",
+    "sha256": "c5accbbd8546e94c34aed24afe689a617627d18eed5a6c48277e48db57c23851"
+  },
+  {
+    "path": "Editor/Node/node_modules/binaryen/LICENSE.meta",
+    "sha256": "aba1be3cc175dfafdb6a8bb05678b621dd05d9c677fc766b5a905a04d59a608b"
+  },
+  {
+    "path": "Editor/Node/node_modules/binaryen/package.json",
+    "sha256": "90a5e5740260046247105210d99f6493d9d7c20dee934dd99fd7115daa176ede"
+  },
+  {
+    "path": "Editor/Node/node_modules/binaryen/package.json.meta",
+    "sha256": "9b9735a3607f75352bca7655f63b356a473da18ea19ac4495088dfaaa4474f6b"
+  },
+  {
+    "path": "Editor/Node/node_modules/binaryen/README.md",
+    "sha256": "e79c00d33c7422da9dbdb992dc403f3c72d70a2384a77cf6eff5d15bc633bf03"
+  },
+  {
+    "path": "Editor/Node/node_modules/binaryen/README.md.meta",
+    "sha256": "452579f86ebbefda7f59c815ac09b33d859f8ec0bb1bd76c448417fa54cc8a42"
+  },
+  {
+    "path": "Editor/Node/package.json",
+    "sha256": "89291b451fa8ed256f3bc0969b507acdc606b3e41c728abdfcf49c75447cd609"
+  },
+  {
+    "path": "Editor/Node/package.json.meta",
+    "sha256": "5cd3c0b724156137c5d90e32a458847f934ec6b2e08ed6fac6adca04eda05f7a"
+  },
+  {
+    "path": "Editor/PicCompressor.cs",
+    "sha256": "851c1eaea2dd7966fb2590c7c41a84a116ed8b6c0a5228833874afc3ff2b0c6e"
+  },
+  {
+    "path": "Editor/PicCompressor.cs.meta",
+    "sha256": "5cdd4c7a4ac4eac71a23d3b1a64ff32dcc0a0e645925ab162668383d1a6ced98"
+  },
+  {
+    "path": "Editor/Playable.meta",
+    "sha256": "dd01f4724e0efeac382050d234d357af58dda3af14a5b56d75c942e5d35122a0"
+  },
+  {
+    "path": "Editor/Playable/WXPlayableConvertCore.cs",
+    "sha256": "b900cf7c614a97644e4c5b8df61545e8a3b4903a1980ddd63c1ba916769844ca"
+  },
+  {
+    "path": "Editor/Playable/WXPlayableConvertCore.cs.meta",
+    "sha256": "dea962e2c73653b610684620fdf05c32073d513d86c5879693b26923ea54423b"
+  },
+  {
+    "path": "Editor/Playable/WXPlayableEditorSettingHelper.cs",
+    "sha256": "16e9a7e6114ca997a9b9707770c2f9c47651ccbe606e2dc940d797abc35d6252"
+  },
+  {
+    "path": "Editor/Playable/WXPlayableEditorSettingHelper.cs.meta",
+    "sha256": "8b3f1915b33a7d9794ba3f9d35ecaab5e6c030028487b006daa47a073e74e7ef"
+  },
+  {
+    "path": "Editor/Playable/WXPlayableWindow.cs",
+    "sha256": "d79724917000adff887b7f047fed7f9ce0a6f84c864cd2a314095ad1040fa69d"
+  },
+  {
+    "path": "Editor/Playable/WXPlayableWindow.cs.meta",
+    "sha256": "249b353d061b3759e9cddab6464ecf5e65058efc5b44c9eec0c984148267189e"
+  },
+  {
+    "path": "Editor/TextureEditor.meta",
+    "sha256": "c4ee1f634dcf138d721dd6a9f3f4d78050b0e0b03aeb32f3d7d9232614bfd2f4"
+  },
+  {
+    "path": "Editor/TextureEditor/classdata.tpk",
+    "sha256": "4d7611e9bf424764824861e678616c234fd06b4ec49a9215f4decfedb0e49398"
+  },
+  {
+    "path": "Editor/TextureEditor/classdata.tpk.meta",
+    "sha256": "0a5b0ba313ebdf3860ef921c8876837e6030bb3bc758a791ba30736f66cba635"
+  },
+  {
+    "path": "Editor/TextureEditor/Node.meta",
+    "sha256": "7559a48383d0a3d165f741666416eff8376ee908e83b5af1bb8d174f3f7e627c"
+  },
+  {
+    "path": "Editor/TextureEditor/Node/astcenc-avx2",
+    "sha256": "f98d53f9753c17ea4ba2140832a1a0942cfdd74caf41babe9d950de9c4497b50"
+  },
+  {
+    "path": "Editor/TextureEditor/Node/astcenc-avx2.exe",
+    "sha256": "18b199c44173b1b00ef44a8aa34f97d8218bd384687522dadfe88850513770ee"
+  },
+  {
+    "path": "Editor/TextureEditor/Node/astcenc-avx2.exe.meta",
+    "sha256": "ce5f878521c42fcc0e6cd4b8ed0495333e5da675f2332116eaf50db36ecb376e"
+  },
+  {
+    "path": "Editor/TextureEditor/Node/astcenc-avx2.meta",
+    "sha256": "78726c1f94efb6f7b90e63da9c0c356a9b3a30a73b02ea63250e0bcbb9b4a3f7"
+  },
+  {
+    "path": "Editor/TextureEditor/Node/astcenc-neon",
+    "sha256": "4f29565b8722eac89b698db11773a5c55ead685bea080f6cb30171021cf99b15"
+  },
+  {
+    "path": "Editor/TextureEditor/Node/astcenc-neon.meta",
+    "sha256": "fe42a98fcb43fc93bcc67e9d49621cdad46a0ad8432a7168bb732526388006cd"
+  },
+  {
+    "path": "Editor/TextureEditor/Node/astcenc-sse4.1.exe",
+    "sha256": "aeeb7e850ecc91a85bbfd9a06fb5e031bc4a2cbe8621a688ce2e02a5e1cf5161"
+  },
+  {
+    "path": "Editor/TextureEditor/Node/astcenc-sse4.1.exe.meta",
+    "sha256": "9742a847ada9f74dfcc718aff8218e544855cb1abdfcd95dfa11bda522fc1225"
+  },
+  {
+    "path": "Editor/TextureEditor/Node/pngquant",
+    "sha256": "eca7aa3b689b50d7577d9bc9853c644e566b5ec2e13fe32a9bdeb2e60de53463"
+  },
+  {
+    "path": "Editor/TextureEditor/Node/pngquant.exe",
+    "sha256": "76e383f1b3962cb19d3ea322f632b8778a0770a31e5d09dcb1466ddf19e26f7a"
+  },
+  {
+    "path": "Editor/TextureEditor/Node/pngquant.exe.meta",
+    "sha256": "ebbc4aace90a28ab74bfc274611c1f635b2b77d846ca0e93c55c4ffaa843a1d6"
+  },
+  {
+    "path": "Editor/TextureEditor/Node/pngquant.meta",
+    "sha256": "722b51fd1261e27aa326e8c8df2b1a6d25139bdaabda663505dc36bdf91dd8cf"
+  },
+  {
+    "path": "Editor/TextureEditor/Node/PVRTexToolCLI",
+    "sha256": "438f57a7e1c5384015b38b4b9dd2eb1f824a8747681b6bb83f4b286e5382eee3"
+  },
+  {
+    "path": "Editor/TextureEditor/Node/PVRTexToolCLI.exe",
+    "sha256": "edfc7866faaa57419223555d25965bf7c9482133a07b8401c138ed2696df94d0"
+  },
+  {
+    "path": "Editor/TextureEditor/Node/PVRTexToolCLI.exe.meta",
+    "sha256": "5404dbdc551fc564d58ee8d61bbc0a1f21c7989547922dac55b19e4e5ffb20ae"
+  },
+  {
+    "path": "Editor/TextureEditor/Node/PVRTexToolCLI.meta",
+    "sha256": "ed97b00adacda383b1f78129e2a57dfcc8bb803f617fd5481e1df0efb2360f54"
+  },
+  {
+    "path": "Editor/TextureEditor/Release.meta",
+    "sha256": "59a35c705d0b4cc3218e473ac3e1dacf82eb938846b179e9b2ca0d444579f1cb"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/AssetRipper.TextureDecoder.dll",
+    "sha256": "a5aa7cbe87ec00b579ba49832e0d75698ed92973754c8f91e619099ca5d1bbd3"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/AssetRipper.TextureDecoder.dll.meta",
+    "sha256": "236d9e9ca03bef0a3a30b2490af2c756a709e773c688484de798348ec9c34f0b"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/AssetsTools.NET.dll",
+    "sha256": "94ed77a6277d55921618a79cfa54795c235243b69d76be2d81fef1aaa2ec3ef1"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/AssetsTools.NET.dll.meta",
+    "sha256": "a5ab2a0d8d9e517da8127d444f404bc8c70e0cb801fc6efa555050ad93c29b62"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/AssetsTools.NET.Texture.dll",
+    "sha256": "d2ccd4e16374e72a0f5135d7845252eb39022c839adfc89a00c8adf88c575d15"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/AssetsTools.NET.Texture.dll.meta",
+    "sha256": "3a18a98107b310729ef1e3dba10eee4b01dcbfb5f1336eabb5c4d10582bebd11"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/Mono.Cecil.dll",
+    "sha256": "2c91802e6e95afc1d113f486df8c9c03792cb4898da219f0eb212bdd04fb3478"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/Mono.Cecil.dll.meta",
+    "sha256": "d765ccfa758345c0829f7ea571c4e5fd1afa9f21b05f6489df39c06886a26eae"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/Mono.Cecil.Mdb.dll",
+    "sha256": "f5104aa2f42fd15d36a3c82c0d60b98c4f4e14e2dd0c027bcaf952ba1ecc1c2a"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/Mono.Cecil.Mdb.dll.meta",
+    "sha256": "4b83e5dac87f26daeea9d203b6896fb71642593f3057221c70b38afc753f8597"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/Mono.Cecil.Pdb.dll",
+    "sha256": "a4788b2153629c49ab75297fa273ac0ca7ab0b799d36442ada968ed037023c71"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/Mono.Cecil.Pdb.dll.meta",
+    "sha256": "712d4f9afc9bb3b1effed1c5e6b72062605c91bcfcb738e6f775c1f874ae0850"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/Mono.Cecil.Rocks.dll",
+    "sha256": "31183b063f8043437c07fd3e7168517e0a7ad588b9270190f3cf74556db955ee"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/Mono.Cecil.Rocks.dll.meta",
+    "sha256": "f45c9bed156c12755c0ed23b5c73128ccf76ce607582175ed26c78c8c8f9cd36"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/SixLabors.ImageSharp.dll",
+    "sha256": "69588c5a315ecb02e27fc841465d62c8b41c91ffb0b40c19582bade8fac61451"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/SixLabors.ImageSharp.dll.meta",
+    "sha256": "8ce2aa3cc7fa07cdea4a78e4357884931f77e5d3f50bc413b15b828d7829ff8f"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/SixLabors.ImageSharp.xml",
+    "sha256": "f255e023999c3f89c95ed52805f51f5d94a9e01cb4e886abf8819536f67bc305"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/SixLabors.ImageSharp.xml.meta",
+    "sha256": "c39847eb64dc1dddb58b021b4ff23c1f6caf0c3ca8a6166d38a068dc7a61e5a4"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/System.Buffers.dll",
+    "sha256": "accccfbe45d9f08ffeed9916e37b33e98c65be012cfff6e7fa7b67210ce1fefb"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/System.Buffers.dll.meta",
+    "sha256": "d52866eae8be25e99b82481ce34a6028da4a756f0a403c3c1e8e60a6e4a9a204"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/System.Buffers.xml",
+    "sha256": "e6191e340a6b07a65d0e59c672c37bfa26095d7ef5c5a95b6e15a6c89c45f733"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/System.Buffers.xml.meta",
+    "sha256": "2fb5ca699f6cad72b2c7adaa03a648e1e5c57f672499280d2f9b9f78517f26a1"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/System.Half.dll",
+    "sha256": "b1fb190a77169e4a561acfc7883adca479ba43d36f95d85ec36db1b0fa11d0c0"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/System.Half.dll.meta",
+    "sha256": "682100ff915b21863dd66a795f3d57c2a85f16b3b32b4b8ec06cbd86368403b5"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/System.Memory.dll",
+    "sha256": "bf3fb84664f4097f1a8a9bc71a51dcf8cf1a905d4080a4d290da1730866e856f"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/System.Memory.dll.meta",
+    "sha256": "d0368188134cdb824a9183872f6c114b483c4941eb0c1850a0577ddb2fcaa38b"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/System.Memory.xml",
+    "sha256": "5d68c92d2372f23da7cb9ecd61ea6da6ebcb3eb5145f97463e64b4845cd8fd0b"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/System.Memory.xml.meta",
+    "sha256": "a4d409f314e3ff63ff91b78b663647153c049476f5f361be3a2d13e4e3802415"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/System.Numerics.Vectors.dll",
+    "sha256": "1d3ef8698281e7cf7371d1554afef5872b39f96c26da772210a33da041ba1183"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/System.Numerics.Vectors.dll.meta",
+    "sha256": "53798ee71684af56ed27327f8f9ab0882b9e2027231a97f580765e821f2ee16b"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/System.Numerics.Vectors.xml",
+    "sha256": "ee6c0cd10f585f83711e58a377284c883b12f2d77fb35c1b0fe6aef2f1259673"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/System.Numerics.Vectors.xml.meta",
+    "sha256": "1b10b27eb7554fc3a19add4c90fee9fd9c6192aabb4ab1425572ace60042b521"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/System.Runtime.CompilerServices.Unsafe.dll",
+    "sha256": "66409f670315afe8610f17a4d3a1ee52d72b6a46c544cec97544e8385f90ad74"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/System.Runtime.CompilerServices.Unsafe.dll.meta",
+    "sha256": "510818ccfff1f01511fa57d6d4010b151f5e15e9e902b24679b7322cd7427228"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/System.Runtime.CompilerServices.Unsafe.xml",
+    "sha256": "ac87b3d560d5c1b65d2f3a1c13127d3bf194af3ea6f49cd27e3e75e6ec772d85"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/System.Runtime.CompilerServices.Unsafe.xml.meta",
+    "sha256": "d88c236fdc1ef62344e3dbae4d7c4c66c34ad6ae2e790b233564c3327aff55ee"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/System.Text.Encoding.CodePages.dll",
+    "sha256": "93da6a111239a3804da2efd6a6faa92bf5cbfe3b2b079ad3c04be643179f4088"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/System.Text.Encoding.CodePages.dll.meta",
+    "sha256": "258a946162f3648e1e22050ecde176e296d77da89516be06d8e17713beb78559"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/System.Text.Encoding.CodePages.xml",
+    "sha256": "45c2e87787ea8aca93fe1d670bec6e7c7f7fa1ff2ba8ddbbd61b9d3180081d89"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/System.Text.Encoding.CodePages.xml.meta",
+    "sha256": "017745d55bff2b1925d8399996910a7b8738e45519f41843ad32739bdc3f260e"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/wxlog.dll",
+    "sha256": "7557aeaab63d8e3315c6466afd8dae98d7473cb079a69b3e2acda8c65937e469"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/wxlog.dll.meta",
+    "sha256": "ea83e3ebd2b7519d9f3904e0031defafdc4eadd0f88f1ec360948e55dcfdcf73"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/WXTextureTools.exe",
+    "sha256": "b3087b50f2616dada9ecfa3748bcc483a52acc329e363da921fd297e3cf8d2b6"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/WXTextureTools.exe.config",
+    "sha256": "e438dc9a13e51181843a433f54e47e9b49e14a80efa5f969397cf54347ff29de"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/WXTextureTools.exe.config.meta",
+    "sha256": "a67372ea9d814b5131f34cdd3a47609590ea2f065213f853792a0f8133f282be"
+  },
+  {
+    "path": "Editor/TextureEditor/Release/WXTextureTools.exe.meta",
+    "sha256": "beadcd4edb3a32b5d4e3d4950e507c9aaabeb2e12f191cc8927455edd4d4b40a"
+  },
+  {
+    "path": "Editor/TextureEditor/slim.conf",
+    "sha256": "0a282ee44ffe3c60595502ca4be5b77b6fdeab2ac6c5b5a97cc00382d9fe7f89"
+  },
+  {
+    "path": "Editor/TextureEditor/slim.conf.meta",
+    "sha256": "73798739480aabf63a9dbb9029ca302d3cf6fa6ebdf95a46cb4d0ed945ea4e52"
+  },
+  {
+    "path": "Editor/wx-editor.dll",
+    "sha256": "14886348d2f1435a762684a1f415130bea405ccd7664ed7076610130054fdcc8"
+  },
+  {
+    "path": "Editor/wx-editor.dll.meta",
+    "sha256": "3fcd6fca2c8c6ef55732e1d5f7f40f6a6b41981427f982b78624fab9eadf789f"
+  },
+  {
+    "path": "Editor/wx-editor.xml",
+    "sha256": "bcd92b6606c7dc1e1eed112f738b7c099c6b07ef68baaf0619c389909cff8259"
+  },
+  {
+    "path": "Editor/wx-editor.xml.meta",
+    "sha256": "960fd41a2ad52bb672cb5b3844f1e10a40683280afb36ed3a76f8bca4a60cdd9"
+  },
+  {
+    "path": "Editor/WXAssetPostprocessor.cs",
+    "sha256": "727b5dd3c9f51840d9aeac7ca2cccf1223eef00c8577cb272795a96de0470244"
+  },
+  {
+    "path": "Editor/WXAssetPostprocessor.cs.meta",
+    "sha256": "9fcc1bb398b282908e62926ef0f48da437eb70b33866b2817fa50bef343d921f"
+  },
+  {
+    "path": "Editor/WXConvertCore.cs",
+    "sha256": "b096efa0ed37dbf2ef94d06242991a3e74d350308043f0902eb98851bbd39ef7"
+  },
+  {
+    "path": "Editor/WXConvertCore.cs.meta",
+    "sha256": "7739d6a7f11c297b93900502a5217036bda1f046a8d625c0f24b90f0466cd301"
+  },
+  {
+    "path": "Editor/WXEditorSettingHelper.cs",
+    "sha256": "e2dd228c46ecf62299cf49490cd52fdc940b96fd1f2d87a39617bcc28e0314d9"
+  },
+  {
+    "path": "Editor/WXEditorSettingHelper.cs.meta",
+    "sha256": "67232ee762fa708edd6940ad3506f3917f75fc3c56cfa6bea3b1f6ed4561f63e"
+  },
+  {
+    "path": "Editor/WXEditorWindow.cs",
+    "sha256": "900590d5c421d0e658d18a1a1b8a345006d7196cba265cd94395a6a1a8ef12fe"
+  },
+  {
+    "path": "Editor/WXEditorWindow.cs.meta",
+    "sha256": "971bbe65af3732b524ca2712dc82508f65e841a9f9991273ed19c1233ac4e631"
+  },
+  {
+    "path": "Editor/WXExtDef.cs",
+    "sha256": "68e27312cf0a519ddaa86dac8702f97feb7c4d0eb00db3c9209e81d41daca6ed"
+  },
+  {
+    "path": "Editor/WXExtDef.cs.meta",
+    "sha256": "2b9372bad36e65f18b860667aac6774e2e09dacf6602fc719b1616f177401240"
+  },
+  {
+    "path": "Editor/WXMultiPackageMergeWindow.cs",
+    "sha256": "58c07d1a8ab8b7a893147be9731b6e40a0730cc78ee67815d714cf0aa980632d"
+  },
+  {
+    "path": "Editor/WXMultiPackageMergeWindow.cs.meta",
+    "sha256": "d2362f6ae909156d73dfd5532a94031536c586ecbd86895544cd5b8ca51c9318"
+  },
+  {
+    "path": "Editor/WXPluginVersion.cs",
+    "sha256": "1439fb3b780db1baa8715f4c5a464762a253e836ef2111b0fed980bb2ec924c0"
+  },
+  {
+    "path": "Editor/WXPluginVersion.cs.meta",
+    "sha256": "617bf7ed4337087ba9c002ef1e00beb7d2fd37545b74d51bb7e17a802a0c7de8"
+  },
+  {
+    "path": "Editor/WxWasmSDKEditor.asmdef",
+    "sha256": "c66f404bd4bce9175a5f92a23d48bfc50e07c9f6dce737db0411b4898dc115d3"
+  },
+  {
+    "path": "Editor/WxWasmSDKEditor.asmdef.meta",
+    "sha256": "3feedcb2bce06dee95eea1e7c15e97203041b8d5685627c7948b7ac27ac1dfa4"
+  },
+  {
+    "path": "LICENSE",
+    "sha256": "9223170188b2dfafcafc2b89d96da21ffa8396fd97485671fc579756999aeb21"
+  },
+  {
+    "path": "LICENSE.meta",
+    "sha256": "c05ca1d54e899ac55651ca17c9cc86e5962d02fb9252726eecfadad6554fb009"
+  },
+  {
+    "path": "mainifest.json",
+    "sha256": "06d3eb3d7352f5331ebf2b28f6f5c046d04de62fd5249655c79d851a0781fc3a"
+  },
+  {
+    "path": "mainifest.json.meta",
+    "sha256": "eac96b27b59fc64197ca4cfb3d52cba4b27d945e37f6c1138903d3ff2b78798b"
+  },
+  {
+    "path": "package.json",
+    "sha256": "4ccaa7aadc4495a286df7cb57b2c2734803fdef6b65d91cf029466e5ff0873fe"
+  },
+  {
+    "path": "package.json.meta",
+    "sha256": "c6bca6ccc02118341a4a1e79089a210b00a8fd99cf4a8af0b00b41238152584e"
+  },
+  {
+    "path": "README.md",
+    "sha256": "74dbf8cfb3c1c50559d00637960c25ec53cbb2018b179b1b67c72ac5e56c3b3e"
+  },
+  {
+    "path": "README.md.meta",
+    "sha256": "b777b92e82cc921c563aab89cf1c1ab76d3ca72347e44abcf246513c0dd279d8"
+  },
+  {
+    "path": "Runtime.meta",
+    "sha256": "cce01f53953522b7800f9beac790ebf8309413985671ef07f6ff8dfc4ab20eb7"
+  },
+  {
+    "path": "Runtime/DisableKeyboardInput.cs",
+    "sha256": "62c5f624ea24c1d7a9d4297bd2fda820240c0961d52d7fdfc9eb2bf764413ca2"
+  },
+  {
+    "path": "Runtime/DisableKeyboardInput.cs.meta",
+    "sha256": "e7d944dc27dee231654396f5313f793c23155028a28907047e32609595a78b56"
+  },
+  {
+    "path": "Runtime/HideLoadingPage.cs",
+    "sha256": "78ffc1485b6e992299c331bfa5b4f5b4538e6a0f2e053c17dff06e7479b9d2d5"
+  },
+  {
+    "path": "Runtime/HideLoadingPage.cs.meta",
+    "sha256": "41f8b0c804f0cb31c484775a678bb796704bb53c1563163b7117019d160e8d0d"
+  },
+  {
+    "path": "Runtime/playable-default.meta",
+    "sha256": "a57c0bcc7f17754df09d5b3d4f673e599490c17681553d5ae87df5b38cc84479"
+  },
+  {
+    "path": "Runtime/playable-default/check-version.js",
+    "sha256": "599b2656f6b77962c358e0f4be6e1f3e6536a7eaa804ce76a58d028a0d007dc8"
+  },
+  {
+    "path": "Runtime/playable-default/check-version.js.meta",
+    "sha256": "695e8116ef0c6fb92db9308ece2a74b5c9e7270741e47d68550341b2aff8f544"
+  },
+  {
+    "path": "Runtime/playable-default/data-package.meta",
+    "sha256": "162dc59af9847828a219d2eda8504b126c7aa81fc71458896967915a0bbc78a0"
+  },
+  {
+    "path": "Runtime/playable-default/data-package/game.js",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "Runtime/playable-default/data-package/game.js.meta",
+    "sha256": "ae466f2ac8546d08c35c87e0742b92f1bca94c5a737e88b8d2a78e1199ac2947"
+  },
+  {
+    "path": "Runtime/playable-default/events.js",
+    "sha256": "0e8d53bd4cd51e8833018558abf50a27e28c6294faf16da100142e7b27a41681"
+  },
+  {
+    "path": "Runtime/playable-default/events.js.meta",
+    "sha256": "9db5debc90eca0c11755733ec662978e52c59002cad44378fbd8ecd4996fac81"
+  },
+  {
+    "path": "Runtime/playable-default/game.js",
+    "sha256": "ff1ed459ad39ed127a1dbbd972b6879d0a3d7bdab51c7f5290a5d81efb5f9b53"
+  },
+  {
+    "path": "Runtime/playable-default/game.js.meta",
+    "sha256": "0af35bc479c09b10971bd36e20b21379d4f33021323754bbfdab5fc62722236b"
+  },
+  {
+    "path": "Runtime/playable-default/game.json",
+    "sha256": "a8b4ca92b89dc6849c1c03d3d1e9636099669efb4a015260096c4783ee6a06c0"
+  },
+  {
+    "path": "Runtime/playable-default/game.json.meta",
+    "sha256": "f8fed666d0a34a4a553d45a785926a915c02fdcfdd6f28e6ee3f1bb3d5afbc0d"
+  },
+  {
+    "path": "Runtime/playable-default/playable-fix.js",
+    "sha256": "4a90a197cb694e97c09274f3bc818a2eacea25b1939e16a9d9f37c0ce1059ac8"
+  },
+  {
+    "path": "Runtime/playable-default/playable-fix.js.meta",
+    "sha256": "31f08ebccb6e5fd7e2d51044522e6d386475640203175db64335c740a293a310"
+  },
+  {
+    "path": "Runtime/playable-default/plugin-config.js",
+    "sha256": "00fc1c1d6765f328b5cea31de6aa093e493a78bb6c70fc1ff4f20f2f5b47d658"
+  },
+  {
+    "path": "Runtime/playable-default/plugin-config.js.meta",
+    "sha256": "c83df40323979f120e6b9192dc65586e5abb70475258d11e29fdf0de3b4948b7"
+  },
+  {
+    "path": "Runtime/playable-default/plugins.meta",
+    "sha256": "0ed4dfe049e5b3dd1907d8df7535e585e3f3f3c33cc902a82b17c15fdeb5c187"
+  },
+  {
+    "path": "Runtime/playable-default/plugins/check-update.js",
+    "sha256": "8723f7b849d6ff531301139470105d22abbc4e1022b3971942c2d5e945a75d71"
+  },
+  {
+    "path": "Runtime/playable-default/plugins/check-update.js.meta",
+    "sha256": "c1110419853815f5af62e3285ce465adeecc20f5323c317f26e004f6615370ff"
+  },
+  {
+    "path": "Runtime/playable-default/plugins/screen-adapter.js",
+    "sha256": "14162739f3761ed1883ea76df0103259687b646bc2b5bdf5933ed22912e49527"
+  },
+  {
+    "path": "Runtime/playable-default/plugins/screen-adapter.js.meta",
+    "sha256": "25379e1bf012d8b5b295fc2d2051bb7826a027d58785136ef0905bf618e1f52b"
+  },
+  {
+    "path": "Runtime/playable-default/project.config.json",
+    "sha256": "80ee6721578830cdef6f812ebc3b34480a5a4060e548f38b3ef627082979847f"
+  },
+  {
+    "path": "Runtime/playable-default/project.config.json.meta",
+    "sha256": "0a5d5ac81f9602005ac86ce4703ebcfb9e100b5f8dc9f6276d2ecc78617a29b6"
+  },
+  {
+    "path": "Runtime/playable-default/texture-config.js",
+    "sha256": "7f7726142203ab208fd7a062af4bb04951ab8296d634b28dff7a63a65688e515"
+  },
+  {
+    "path": "Runtime/playable-default/texture-config.js.meta",
+    "sha256": "a34b679201f26e41dfa8e0bd0f64e78d8c9b3ca585859a52c0a2b8607e7068a6"
+  },
+  {
+    "path": "Runtime/playable-default/unity-namespace.js",
+    "sha256": "57a8941c93d7a3a9857e0ce98c14c9f98411297b656f052045dbbbeb2be3fd7f"
+  },
+  {
+    "path": "Runtime/playable-default/unity-namespace.js.meta",
+    "sha256": "6f183f139c7874f94c4b446973258c81e74ac2c425820a61afc98faf2f1da0bd"
+  },
+  {
+    "path": "Runtime/playable-default/unity-playable-plugin.meta",
+    "sha256": "de51e6805ec7521fbda283b86d69581c3e1cef7da228d41965eb9c164b9c3d15"
+  },
+  {
+    "path": "Runtime/playable-default/unity-playable-plugin/index.js",
+    "sha256": "53df65173e4e24d99731cb3ce9ddd0e82d2e86aa4912a6009c6122eb4c79aa26"
+  },
+  {
+    "path": "Runtime/playable-default/unity-playable-plugin/index.js.meta",
+    "sha256": "6523757bd8f56b09bb6201bd7825440e1f1f9e749aa807ebe217a488c86c6e65"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk.meta",
+    "sha256": "7b94e14c8d4756c0f3deffc797fec37ef530090bdb20ee066a102862d8c92361"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/audio.meta",
+    "sha256": "06c3c6ac545ac872767f81cd9c8341f7a58e1a9bd9b9f3d5b4b9ea7c71c2d141"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/audio/common.js",
+    "sha256": "daebe0c943184912dbbdfb9abd32fe58cfdfc2fc502a9df869e44b5cf617dc10"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/audio/common.js.meta",
+    "sha256": "0bf5df26b5ff48a31a934250a2623713da6795018bb210c650ee50d6782cdc89"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/audio/const.js",
+    "sha256": "31a941dae51b6e28bd78520284ce896dae4307f91e1c70ea2311826e4fcf79b9"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/audio/const.js.meta",
+    "sha256": "6f1dca59768c2cce6fa42f0db384f0b30195ac48e6014d7e7ef2f0768a8731f5"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/audio/index.js",
+    "sha256": "596885e8def00ca4cbc47421b94d4a9e1d9d8f666c0444733ada04a33f0b27b1"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/audio/index.js.meta",
+    "sha256": "441328964eafccbf123b77d5262104ad7a6e518cae9db5704ac62aee82fb318d"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/audio/inner-audio.js",
+    "sha256": "41657bb73852f50f7e996d663ce1184fea4b4c5819fec459680db52152588425"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/audio/inner-audio.js.meta",
+    "sha256": "9103a4342391b91fb0c83decce36c8654de0fc686fe1f5cebb0b74543b44d8e2"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/audio/store.js",
+    "sha256": "d52bb7e2ed9de12b8182d48341e15fddd9c36e2f42484c878401206e90624dc7"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/audio/store.js.meta",
+    "sha256": "8abc3e322e8b13d2d9637da8de20674334a08fb9e2a44eb4d78c1383831a04b8"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/audio/unity-audio.js",
+    "sha256": "de7aed485a4b0628ee12e2d28a8b6aabeef2088ef63fd8a67b6e4c6c41955afa"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/audio/unity-audio.js.meta",
+    "sha256": "676fb2fc3c5cb360f59dd81027d74561eaf5e8c3116a68ddf9d9a380032995e2"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/audio/utils.js",
+    "sha256": "401b07b84ab2745020ba15b0deb9fd68e8b96f5e4e4ecdc6aabe20fc2364e780"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/audio/utils.js.meta",
+    "sha256": "538fb452abe8e9172d317f359c8f206464b468fdf71b18480bac1a7380eda595"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/canvas-context.js",
+    "sha256": "dfdc1d383529c529afd74d61eb3555ebce0303eae5dddf585c611b27fb783334"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/canvas-context.js.meta",
+    "sha256": "401c5f4c48977b34f7dce1fd5de853bc612c0a6ccf35388e6f44485e884185dc"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/canvas.js",
+    "sha256": "8e4a0fd95e0ab4c4935f58a6201e23468a8ec74c9e3efaeef36329397aef8af5"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/canvas.js.meta",
+    "sha256": "b33199280e7e9d349c10975fb465bce51c7c2f544248fa7e2098379f1ab65102"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/conf.js",
+    "sha256": "b1dd63338c3f2689ae3077902a39f3720d45e40db163e4f1979cde4f10f03d36"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/conf.js.meta",
+    "sha256": "6e367a9a5e9012e4614b7c965a3a7566de488ebabc0acd5482d596cb47c1a8b0"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/file-info.js",
+    "sha256": "f0db1cc7c28a00bf1647325d2ade29f9175c3889d97e58a9f4cf5762b2162c4d"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/file-info.js.meta",
+    "sha256": "f946c9c2c7deaaa5708377100275a1978b1df97e40da650cad2931e603185ee2"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/fix.js",
+    "sha256": "221fbd407c603fed4592ca6df54a4b696ce05eaff97c515caf78bb38fa60aadb"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/fix.js.meta",
+    "sha256": "ce3c85c3d5288f1f5002cbc55e31499db44f17e6a52bb0b847843fd1d81f35d7"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/fs.js",
+    "sha256": "d28ff7791372fcdf6ab40c1390131d57b256625e7b7288ca5aa7e3bbc6e95d08"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/fs.js.meta",
+    "sha256": "9a232922c72c19315d18bccdc88b75bd9b97315d24dfe6e326a1c04b9b51afa9"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/index.js",
+    "sha256": "fe53546589f071aebb4df4dd14f018cded72e9421be3ec49c2fa7bbf479f865b"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/index.js.meta",
+    "sha256": "a2833df9abd48d4308112afbe50f84f0e804f8619db636a8b174e5a3c641a41e"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/logger.js",
+    "sha256": "7d765a2c857a05424d08fc4cca83ba32393558f79fbc46c653a98bf440b03013"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/logger.js.meta",
+    "sha256": "c69d310dce7d49e02072454536bc1bd4f88689631ed505360af3a41c97e3f506"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/mobileKeyboard.meta",
+    "sha256": "f679c985713db82d9bf6e5e099c4b898af2fd507e7dff1037e731a37bc0494d5"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/mobileKeyboard/index.js",
+    "sha256": "fff32a092621032170bd2ef8f92bf95d0a2607a239634e659e6b9bee6f01be0b"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/mobileKeyboard/index.js.meta",
+    "sha256": "c3694f85656bea2342fe71162fd922c8b06bc5e16495de40a4b6bef47cea78dc"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/module-helper.js",
+    "sha256": "5be6623e72561c69479b279dbb423b09e70041c914a465d9ff2837d03cb8e913"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/module-helper.js.meta",
+    "sha256": "b005e30cbc8bdced11bc392369d8f1741ba109fffb18244c22e24bea1d38b642"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/recorder.js",
+    "sha256": "eaba87090f60fb22bb59bf1e82dd16a5aae134b2e9dc08c403f79c61652b51cf"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/recorder.js.meta",
+    "sha256": "dba687878c4ff7eba55989f85dad4f6d08989d82b090a162347466fb53de757f"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/response.js",
+    "sha256": "9bf4b44ef758ec8917aac3a1827de70f27bacc881849bf985cafaab313216304"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/response.js.meta",
+    "sha256": "cf4bfbbf13674cf64a2db1dff4109fe3435448486e792d189b4fa0d6670013d7"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/resType.js",
+    "sha256": "e2135586c03404792b961ea032e53d7000f552a4b61cb066896d149b13b6d2cf"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/resType.js.meta",
+    "sha256": "76240386aba30b54f2292ad1381ccdca4bb63818b4c65bcf136a99103fd6a456"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/resTypeOther.js",
+    "sha256": "af5e7538fad8f6640239322cdfc7a6c5181995551cd7a6772b8311b2df55b247"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/resTypeOther.js.meta",
+    "sha256": "ed5968e200ef2422481c1050d3d700e624de46eb560b8745454d7689063c8845"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/sdk.js",
+    "sha256": "8377aca08a51213a937cd6fe0b49837dccaa607e1d73dd1c955d7181324811f1"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/sdk.js.meta",
+    "sha256": "4a6fc4101bce5a287bdfbaddc918ee64302451f0f21ee8340e07b8f5c0cdac6f"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/special-callbacks.js",
+    "sha256": "30bcf71dab5024efd455339a9e4e2fd0aa56bd918fe6169f974ae8a246012919"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/special-callbacks.js.meta",
+    "sha256": "ea86a98d950a22d52afa48ae895fd7d6f7b37bcd5b4b8ea41c21b5298f558ab9"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/texture.js",
+    "sha256": "ff27b378812ef12f39cacc4a2605355d74141d67adfaf83528df597adad77aac"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/texture.js.meta",
+    "sha256": "6be9a74b7a2a8468d6668aefb4c13588b56ea4caa8e081890594c4a15f141ed5"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/touch.meta",
+    "sha256": "5399bfeedbd519f2c266d83c2b122618b094536237c6aa02ab9c9d224c897f26"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/touch/index.js",
+    "sha256": "a5917a61534de7bc2f5224a9c9402863a264cf6bd2106d5536eb6018299de53f"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/touch/index.js.meta",
+    "sha256": "1ecae6dc58550067e8fea1acd576472334beeb86fc8bfd05b20d8aa754c017d5"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/util.js",
+    "sha256": "f7694b65a403bfa09e90458b33414f0a48afeab225657e2ee6d256f580388312"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/util.js.meta",
+    "sha256": "2da847f2d838e9efc953a57e57669b648e00f371daf0ac6987e4e005838fdff5"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/utils.js",
+    "sha256": "fa04582ad3583d37db517798364eae68075b884906d93beeb3b067f697cabd5c"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/utils.js.meta",
+    "sha256": "0b54eba66b67b228ea72037b9352d84018a9b089117327368de269ce81fb2aac"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/video.js",
+    "sha256": "b2d156cb1b437508d55bf8a32a9096f6d370ddf196f63bf5113d9c4597e2e128"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/video.js.meta",
+    "sha256": "58c9ce2140689d22c84b42bdb93450b9b8c7b97b204edd6f497e1f23dd5e6481"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/video.meta",
+    "sha256": "cc2f0c45e0dc61b9cb940009bd7bc573419dac74a698225ebe8578f305574453"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/video/index.js",
+    "sha256": "b70a96625b7f87d0556f16ca2cb8bef1ca0e7638330a433a66003e627c9b24ac"
+  },
+  {
+    "path": "Runtime/playable-default/unity-sdk/video/index.js.meta",
+    "sha256": "f7906bffa488f0bcedd4cc571b55a6e271a703498d8923468568686d5212c6f3"
+  },
+  {
+    "path": "Runtime/playable-default/wasmcode.meta",
+    "sha256": "25da8dd648300ba6e0652306ea3379a83513dadf2fc7cf8da4e47e6c27ae5367"
+  },
+  {
+    "path": "Runtime/playable-default/wasmcode/game.js",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "Runtime/playable-default/wasmcode/game.js.meta",
+    "sha256": "8f3868b892a259639841abdc6b834ad28ee79841785a11a551452d08e16c4091"
+  },
+  {
+    "path": "Runtime/playable-default/weapp-adapter.js",
+    "sha256": "2787e9f449849de9b4fb632841bf94b9f405d03446e4d54a37e50ea9d3d65a75"
+  },
+  {
+    "path": "Runtime/playable-default/weapp-adapter.js.meta",
+    "sha256": "32a4dc1bbe220db60e7c2627b0b830f5da7128529f5e39ce77120823522b47e9"
+  },
+  {
+    "path": "Runtime/Plugins.meta",
+    "sha256": "5a332633226339fe8e8f9a162df1a9141cd5efe0c3c3668d38350175fc2e970b"
+  },
+  {
+    "path": "Runtime/Plugins/AES.jslib",
+    "sha256": "c2bfa77b6efedc5a788ec803f76afce4206a2c78c3004b01b1125eb2c6a277ca"
+  },
+  {
+    "path": "Runtime/Plugins/AES.jslib.meta",
+    "sha256": "c52aa8372ed3b535c9b6ee757b12d7c68abd893f26483a37bd71f1389d34a85c"
+  },
+  {
+    "path": "Runtime/Plugins/crypto.jspre",
+    "sha256": "737ae84200b8f41f0d8c4015f7275ec1649c73c7fec550423f7c7039476f6e12"
+  },
+  {
+    "path": "Runtime/Plugins/crypto.jspre.meta",
+    "sha256": "eb7862e432fc8b42bdfc697362845e570d5bef4cdc4b27b71a0c2d5ac10ce32f"
+  },
+  {
+    "path": "Runtime/Plugins/dumper.jslib",
+    "sha256": "1946d42325f777e06e4909ed983a510b1ae8a360fa5af837645e541f41ccdb80"
+  },
+  {
+    "path": "Runtime/Plugins/dumper.jslib.meta",
+    "sha256": "c8bdc6be790181e390901a6106512b0ab8e529911d83822ad14b9be25acc98b7"
+  },
+  {
+    "path": "Runtime/Plugins/Gyroscope.jslib",
+    "sha256": "bd4296b8c4c4c8a2ade3a8439ce6c2766c33bd7ecb0dec854d356b58fa727347"
+  },
+  {
+    "path": "Runtime/Plugins/Gyroscope.jslib.meta",
+    "sha256": "41399f074ac5a6ffdda9b3da0e59925680f86d85ba201eed1ee5a452e9f0764d"
+  },
+  {
+    "path": "Runtime/Plugins/libemscriptenglx_2021.a",
+    "sha256": "65ed8fd8e643bf441197e62126770ac6f57af5284fdd443f709cdb8091678f9c"
+  },
+  {
+    "path": "Runtime/Plugins/libemscriptenglx_2021.a.meta",
+    "sha256": "e12219c82fe3d338bdd6144d8e8d599fb42300bc237239bb11ee73f029eff526"
+  },
+  {
+    "path": "Runtime/Plugins/libemscriptenglx-mt-wasmex.a",
+    "sha256": "4a93905a997312d991eb9a271583218a64c5312b14999c8387d14a545977ec4a"
+  },
+  {
+    "path": "Runtime/Plugins/libemscriptenglx-mt-wasmex.a.meta",
+    "sha256": "33896b6038079e610344a68adcf54ce56371721f3be81f6d132a25eaeb0d5246"
+  },
+  {
+    "path": "Runtime/Plugins/libemscriptenglx-mt.a",
+    "sha256": "3570aca33bd7d253fb00cd44109328699e48c79b05c8f42db7989160b1e06753"
+  },
+  {
+    "path": "Runtime/Plugins/libemscriptenglx-mt.a.meta",
+    "sha256": "b59ff0b3d95f3dfe77ca9937f777315116a97a655f7573401023a059f955c98a"
+  },
+  {
+    "path": "Runtime/Plugins/libemscriptenglx.a",
+    "sha256": "c9bdf98461da257f1aa8d13dd6c7f2233890519aba6702acdd458b946143ff27"
+  },
+  {
+    "path": "Runtime/Plugins/libemscriptenglx.a.meta",
+    "sha256": "4efd49e21024b884b2c264f78f4535deaf1627b7b524ea7b3af5bb1a6e9dba3f"
+  },
+  {
+    "path": "Runtime/Plugins/link.xml",
+    "sha256": "acee5d8011af33a39bc32a1a810c1ece66ab47bdffcc94b21b0a4ab5ca81483c"
+  },
+  {
+    "path": "Runtime/Plugins/link.xml.meta",
+    "sha256": "ddbb198fbde41fbfe20bc7938a844e620760bcd8f7fa6a177b9be6aff9644d22"
+  },
+  {
+    "path": "Runtime/Plugins/LitJson.dll",
+    "sha256": "c1d86a5fc075734207fc08c6ef8a7db2a8f8f3c3c82c1d15f1972a0cab2a0c04"
+  },
+  {
+    "path": "Runtime/Plugins/LitJson.dll.meta",
+    "sha256": "35fdaa9834e1f562d5e7ee80473ae11c3b9e14aa95fc05abd3fa28a40173fc7f"
+  },
+  {
+    "path": "Runtime/Plugins/LuaAdaptor.meta",
+    "sha256": "2d2be814b26658798bbcb5d2ef801f1dbea88864e017c5f1a800f59378e66b62"
+  },
+  {
+    "path": "Runtime/Plugins/LuaAdaptor/lua_adaptor_501.c",
+    "sha256": "2755cabd191bde734a9e1a13b48542f820564077fe08331e8456a6850eb631e2"
+  },
+  {
+    "path": "Runtime/Plugins/LuaAdaptor/lua_adaptor_501.c.meta",
+    "sha256": "d3f1d42b5bae5b0a0320389ebec142a468f84fa2e97c0cb2166d2d4bf40f3e89"
+  },
+  {
+    "path": "Runtime/Plugins/LuaAdaptor/lua_adaptor_503.c",
+    "sha256": "bb8d12e4bf0d6cd81f057f013300118721bcc8e83d17793155800997d90d56ce"
+  },
+  {
+    "path": "Runtime/Plugins/LuaAdaptor/lua_adaptor_503.c.meta",
+    "sha256": "1e1deddcfb7089b77bf48243655b2be9860729aae3025f17c17fa06745676b7c"
+  },
+  {
+    "path": "Runtime/Plugins/LuaAdaptor/lua_adaptor_comm.c",
+    "sha256": "7413519d7494c5ef23608aff43711051373efc7b1acc3c5159ddbaedd47108ba"
+  },
+  {
+    "path": "Runtime/Plugins/LuaAdaptor/lua_adaptor_comm.c.meta",
+    "sha256": "a08136064708e0c3e47659689fa949202c4fd04447b7f7cf3bb63fb4ed965d4b"
+  },
+  {
+    "path": "Runtime/Plugins/LuaAdaptor/lua_adaptor_import.h",
+    "sha256": "ef1f90889f85eb4d759ddabed7fd31b6c8a47df4eb61936019d2d06cfa0b85dd"
+  },
+  {
+    "path": "Runtime/Plugins/LuaAdaptor/lua_adaptor_import.h.meta",
+    "sha256": "1530168e5454f377c92c2bb3a7c1ab7b635c1311a35e8df74180e0dac4d9a6c8"
+  },
+  {
+    "path": "Runtime/Plugins/MD5.jslib",
+    "sha256": "0c3432a05ef50a2137927deab8eec3b5857d72991b09a54bef16562a5dc8411f"
+  },
+  {
+    "path": "Runtime/Plugins/MD5.jslib.meta",
+    "sha256": "87a25c61455599175c91c059425524b851a4c51cee4c82fea48214f4dc5399c4"
+  },
+  {
+    "path": "Runtime/Plugins/SDK-Call-JS-Old.jslib",
+    "sha256": "0bf5cb0e3204a613bf9cdcb741f8b7cb4f588a05a883fb786d4abd1728e60d6a"
+  },
+  {
+    "path": "Runtime/Plugins/SDK-Call-JS-Old.jslib.meta",
+    "sha256": "4d8ddb33ff8cf4ebd30743bdb695b1bacb91f61bf2ebfaf3bb2daa833f674d18"
+  },
+  {
+    "path": "Runtime/Plugins/SDK-Call-JS.jslib",
+    "sha256": "14da4f1bf1d0a98ce3f6ad379e919c25fde0ee7197d9fec4e10ccf2fc4afb7df"
+  },
+  {
+    "path": "Runtime/Plugins/SDK-Call-JS.jslib.meta",
+    "sha256": "42b148bf592c75ab1eb594cec5a1b4fd5db630d9357ce460b42c3ec43f9b32ef"
+  },
+  {
+    "path": "Runtime/Plugins/SDK-WX-TextureMin-JS-WEBGL1.jslib",
+    "sha256": "50872d7e076fdeb72227180c2c6cb172cf35f0693f3eb7f8ae664549dd7f598d"
+  },
+  {
+    "path": "Runtime/Plugins/SDK-WX-TextureMin-JS-WEBGL1.jslib.meta",
+    "sha256": "fc8191193178d71dda4f346ff7c15ba3faf8dd0b115d12d58f2f794ac04c602d"
+  },
+  {
+    "path": "Runtime/Plugins/SDK-WX-TextureMin-JS-WEBGL2-Linear.jslib",
+    "sha256": "8528581a78713521112885ab7224c4ba7aab98ee72d696c2b81ef7b2ff74225c"
+  },
+  {
+    "path": "Runtime/Plugins/SDK-WX-TextureMin-JS-WEBGL2-Linear.jslib.meta",
+    "sha256": "03aa502c4d2361f1a7f849164693dd73868cc67bfdb62b15cf378f028acc9fb5"
+  },
+  {
+    "path": "Runtime/Plugins/SDK-WX-TextureMin-JS-WEBGL2.jslib",
+    "sha256": "bc6a0c6c6451ac5fb5bb20484d42d418f88d27a6525833ea8ab55a68c89f4d4b"
+  },
+  {
+    "path": "Runtime/Plugins/SDK-WX-TextureMin-JS-WEBGL2.jslib.meta",
+    "sha256": "b33f2b1051167dd32e1acb446747d5e034475489017f1b2c19a0464d5090f0a9"
+  },
+  {
+    "path": "Runtime/Plugins/TCPSocket.jslib",
+    "sha256": "3c33d91b8fa4c1b96f2dd7c9656028074ec30eb8f0b66ea6721b96ac301efa04"
+  },
+  {
+    "path": "Runtime/Plugins/TCPSocket.jslib.meta",
+    "sha256": "747e4b3fde19be5f6a701fe8a1d23f736af5b7c3cb1a1f0564599bf40dba46d3"
+  },
+  {
+    "path": "Runtime/Plugins/Touch.jslib",
+    "sha256": "56b6dca0ac799535e486d51a23b15425ccc2d44b601a1727829e9e749fc30e6a"
+  },
+  {
+    "path": "Runtime/Plugins/Touch.jslib.meta",
+    "sha256": "dc7d270609af4b63e17cd5765c6f15c3cdfc0e2344b7f9d0f84eb32ee1316ddb"
+  },
+  {
+    "path": "Runtime/Plugins/UDPSocket.jslib",
+    "sha256": "c21cb749084ad1adb91feb3d5740ef14c160abeb775544aa2c73904e651696d0"
+  },
+  {
+    "path": "Runtime/Plugins/UDPSocket.jslib.meta",
+    "sha256": "ce7d96a71e917bdb11eeeac6b3677296ec197c594e191153ee181e2a539faf81"
+  },
+  {
+    "path": "Runtime/Plugins/Unity.FontABTool.dll",
+    "sha256": "88c7409cefe05324bd126c1c164884c9b510e926c156b938e1fcb5c8956d0d96"
+  },
+  {
+    "path": "Runtime/Plugins/Unity.FontABTool.dll.meta",
+    "sha256": "5ab0e3a12b7821314e8a30033fc0bd088637988d3128c10e7473ea2f8e9d0517"
+  },
+  {
+    "path": "Runtime/Plugins/wx_perf_2021.a",
+    "sha256": "e2ee123bd1e1514fb03e1eaa73e5ea5301b8f312662f631bdeccc430bf86a80b"
+  },
+  {
+    "path": "Runtime/Plugins/wx_perf_2021.a.meta",
+    "sha256": "67ae92e387e933dbea29c6f940578e7b768504c06934f9cfa1f162926ab1f4bf"
+  },
+  {
+    "path": "Runtime/Plugins/wx_perf_2022.a",
+    "sha256": "a57690e4f4c897de51fdf7152293800320617ec0a4272e9380806f29786ce753"
+  },
+  {
+    "path": "Runtime/Plugins/wx_perf_2022.a.meta",
+    "sha256": "d2fdb1716d4c3c774124c1fc259717b84f1dfec3c0301ad9fe0b8e3c6a30ee32"
+  },
+  {
+    "path": "Runtime/Plugins/wx-perf.dll",
+    "sha256": "bdd28aa5f677d7765b4d16e2d69e20dd2022b4a37a884e10a3b5a093e6e273d4"
+  },
+  {
+    "path": "Runtime/Plugins/wx-perf.dll.meta",
+    "sha256": "143e1d2ddee2cdafdef6c01a59264100c1190b3fa16a17259ecc8118466bb781"
+  },
+  {
+    "path": "Runtime/Plugins/wx-perf.xml",
+    "sha256": "ed1353b6f108983c8ff72c45a5d155eae2a3870e3d9116cd2cf62588d35b0063"
+  },
+  {
+    "path": "Runtime/Plugins/wx-perf.xml.meta",
+    "sha256": "951c5bcc3328103f7061b8473af05abb32884dde0b9b527ed292a082b569b692"
+  },
+  {
+    "path": "Runtime/Plugins/wx-runtime-editor.dll",
+    "sha256": "a437ba55fa0eed38d4c714e903bc4b5cd10b5c22900f859dfa285c10e396421b"
+  },
+  {
+    "path": "Runtime/Plugins/wx-runtime-editor.dll.meta",
+    "sha256": "119a9e4ebd0771d11f5e81413a7cd2d4ce3966f64a9783e087b17be136c4934e"
+  },
+  {
+    "path": "Runtime/Plugins/wx-runtime-editor.xml",
+    "sha256": "af19e7fbb91ac07af3cee6481063803af6d4895875e0b7e28e6c1046a3920d08"
+  },
+  {
+    "path": "Runtime/Plugins/wx-runtime-editor.xml.meta",
+    "sha256": "87f12fa4bfa89916ecb454b150d49f5b1be6d2ab4001ea522edef33ace73636f"
+  },
+  {
+    "path": "Runtime/Plugins/wx-runtime.dll",
+    "sha256": "afc833b03576ce260f8dab96f51af1bdad79fb6027f6bc7e7a34dd328d71a61e"
+  },
+  {
+    "path": "Runtime/Plugins/wx-runtime.dll.meta",
+    "sha256": "4c9e10dad4b91d1a189eb07c5edec135d122d6779c50c1e6f605c6c61fed42c0"
+  },
+  {
+    "path": "Runtime/Plugins/wx-runtime.xml",
+    "sha256": "17765fe4dad06169883cb034bb9448877101378f53ac0c29bacc9ce6b1342849"
+  },
+  {
+    "path": "Runtime/Plugins/wx-runtime.xml.meta",
+    "sha256": "a63bf5d7a664be8cf909f832f7e3dbf9fc6b1a8e5bc8401f263273d758f26027"
+  },
+  {
+    "path": "Runtime/Plugins/WXAssetBundle.jslib",
+    "sha256": "2f60c79e9271d8ac3abe9c6bea016e38e2f09d7b54b5bbbfe2bdef461ae30b89"
+  },
+  {
+    "path": "Runtime/Plugins/WXAssetBundle.jslib.meta",
+    "sha256": "06c300062c1fad0390ed3fe9d3e4de3fe60ab5ae11ed4e979d08817a375f40d4"
+  },
+  {
+    "path": "Runtime/Plugins/WxGameDataMonitor.jslib",
+    "sha256": "5e46ea8a1b4af028abbbddff9abd15292d1ffb02ed981ceac60103eb3e5722c3"
+  },
+  {
+    "path": "Runtime/Plugins/WxGameDataMonitor.jslib.meta",
+    "sha256": "a5750ea75db022dc49fec67ea229ef29d35925d34624d87436a35f0f7ccc385b"
+  },
+  {
+    "path": "Runtime/Plugins/WxPerfJsBridge.jslib",
+    "sha256": "7b2fb61fde0a8e3ae58600090f83cad2cc8daa07fcc2b599604b7478cb0494d7"
+  },
+  {
+    "path": "Runtime/Plugins/WxPerfJsBridge.jslib.meta",
+    "sha256": "596add03ac1430c0b66205617dce38e674e6e26836e16fb7f28435602821d77f"
+  },
+  {
+    "path": "Runtime/Plugins/WXTouch.jslib",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "Runtime/Plugins/WXTouch.jslib.meta",
+    "sha256": "7172fc83eb341634269ba258a937687b02449607522cd4c377ee0a94a83d0868"
+  },
+  {
+    "path": "Runtime/WebAES.cs",
+    "sha256": "ffbc138771bf2c6be130db707ea7d1f1087ca5aa4f06071f3926d026a88008ed"
+  },
+  {
+    "path": "Runtime/WebAES.cs.meta",
+    "sha256": "1cdc3b73e7d9e89c26067bcb5e717239bacbec0270b3918bc1df036022002d38"
+  },
+  {
+    "path": "Runtime/WebMD5.cs",
+    "sha256": "f3d430825013c9de8b902deef8ba7c4a0647c0737884c398c4a409dfa567d6ec"
+  },
+  {
+    "path": "Runtime/WebMD5.cs.meta",
+    "sha256": "8b6cba93f17ff78de498a39280ceb584cae3dbc4d9c6ab051d0ce35be307ffb6"
+  },
+  {
+    "path": "Runtime/wechat-default.meta",
+    "sha256": "991d2fa8857422a650828bee21d04f4a0442cdc93b365bf702aba47e1d36595f"
+  },
+  {
+    "path": "Runtime/wechat-default/check-version.js",
+    "sha256": "0cd6a4e91506b41a7d1cf1b87474e79685fe577ffe1e8c3f0b3b66f75c8e8242"
+  },
+  {
+    "path": "Runtime/wechat-default/check-version.js.meta",
+    "sha256": "c1dc26bcbbe9f17326eca27913fa9dd5de7725ff5705f9a8c5467d3abe6bf6f9"
+  },
+  {
+    "path": "Runtime/wechat-default/data-package.meta",
+    "sha256": "d5eb40fbbe8b13d05acb6c9b8c72fe367b9b9036eb873f4e6ad576467d826cde"
+  },
+  {
+    "path": "Runtime/wechat-default/data-package/game.js",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "Runtime/wechat-default/data-package/game.js.meta",
+    "sha256": "0813884c749a673683f48a6c3143756b630d6c46874fdf9a559117546e5b824f"
+  },
+  {
+    "path": "Runtime/wechat-default/events.js",
+    "sha256": "0e8d53bd4cd51e8833018558abf50a27e28c6294faf16da100142e7b27a41681"
+  },
+  {
+    "path": "Runtime/wechat-default/events.js.meta",
+    "sha256": "70947122d42d9cf5b7d5849315dfc6da3052917efe64c653d64257aa3b52ee99"
+  },
+  {
+    "path": "Runtime/wechat-default/game.js",
+    "sha256": "da25420acad9ae5e62fbc93d9408634bc04b2ef8957f28355ab1a757b725ea7a"
+  },
+  {
+    "path": "Runtime/wechat-default/game.js.meta",
+    "sha256": "0bcd5aff27657620dce987c228d76766c983525d32660876817367f29d56517d"
+  },
+  {
+    "path": "Runtime/wechat-default/game.json",
+    "sha256": "33ce331329781c2704935c796fc3ef4ad763824b058d17c2ffbe6be2cf534bd3"
+  },
+  {
+    "path": "Runtime/wechat-default/game.json.meta",
+    "sha256": "11525e93bdf210af594bfca6e51b2b92ca80f2c4e2d2434b131a398c9c77fbcb"
+  },
+  {
+    "path": "Runtime/wechat-default/images.meta",
+    "sha256": "99aa4304e6aabef12610a0691072ddd905f07c7157f247923b03c75ef6289407"
+  },
+  {
+    "path": "Runtime/wechat-default/images/background.jpg",
+    "sha256": "ee88b4672db843d57b164c5deeaf62e096e3bf91881bdba71a85dd980687db80"
+  },
+  {
+    "path": "Runtime/wechat-default/images/background.jpg.meta",
+    "sha256": "a2b6ca3f698ace5703f420bcf57cfa6df0bcc76cf893afb3e82c7172267069db"
+  },
+  {
+    "path": "Runtime/wechat-default/images/unity_logo.png",
+    "sha256": "34799ce1b7a341e39c6c6ea7fa439f170989f3ecc5d0cd3681573569b4b6d239"
+  },
+  {
+    "path": "Runtime/wechat-default/images/unity_logo.png.meta",
+    "sha256": "f4e19d2f02f177284451364089d12c053b06db85ca0814653c4c2480d2505609"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data.meta",
+    "sha256": "487b8105b3916f2c2ee80b0d3acf93313bfa92541fe63caf1b7c9b54d0866d54"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/data.meta",
+    "sha256": "4ee191bf0880b430aa2a4a393df13feb87950c1fd10e9a6a2207363077e71184"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/data/index.js",
+    "sha256": "cf9f355257a4b6cdad59436962371b816847fa7df294fe0ba2fce7eb22b87552"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/data/index.js.meta",
+    "sha256": "56a41f28ff4c58a4f312b4ed18e252225e044dda519be72beb22c9c33cd48468"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/data/utils.js",
+    "sha256": "5b154de8c3812effc187a5d32969aa41c3d0ce471e0cee803d1de0820dd2cdc9"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/data/utils.js.meta",
+    "sha256": "b4efef8bc386ac3976c334e405897e2de4b249539e2d17c84b5c337ccdfd81c4"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/index.js",
+    "sha256": "df850050fcf461dc5ad74f5bfb4da3ba2841b30a7b410a3ff17a7945becc0648"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/index.js.meta",
+    "sha256": "cb26678f88cc4504eb660d5cd88d1800314eb5aef21073b281ff5cdf75370dec"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/loading.js",
+    "sha256": "c6eb83fb34a7532a7490a80fd3040636776f7a32c7719ebc5a9d194483155d38"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/loading.js.meta",
+    "sha256": "301fa04c362b263ed8ddc4b49cee7785e62e08de509e18c0d3ba318c6b241620"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render.meta",
+    "sha256": "4010378b0aa40dd95fba31ee264db8c86b79255245f0cb16288c8c1ddcccaf2e"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/image.meta",
+    "sha256": "8de875eee266a1dbf187c7cbcefabd38f0992fb7b850d85f99f110b791c3cb19"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/image/avatar.png",
+    "sha256": "63196c60196e8526399f4c4b4421c9844718738a32bbdaa7767ebac2864e85b8"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/image/avatar.png.meta",
+    "sha256": "770a656511338ee0f7d3dcdd8aab193c10aa698c87d443169e24a31c1ea45190"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/image/button1.png",
+    "sha256": "694daefae30a8ce1900ac09b894b100cc8f5bd14b5bc9bc5da21d77515b4717c"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/image/button1.png.meta",
+    "sha256": "c632a90e340988256b6be0c73a8fde1fec40d57d34ec0b73725c2de66b50ee6f"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/image/button2.png",
+    "sha256": "6375e5e4136df1f6a36eafbc9c5199fcf5e0572e607b4e6afc234bb4fe433323"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/image/button2.png.meta",
+    "sha256": "896d26bb2d9850913f5895ca9a43f9bb9ce8917b94f5d9626588fbe45256637d"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/image/button3.png",
+    "sha256": "7b79d41816520bade57466ccdcc7fbbf1b423166c5cad02c705b3e9ab513b3f6"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/image/button3.png.meta",
+    "sha256": "b8f096ae5a303fda23ab4be9b73d12c1553b1ceea5b4ebdb5b01adad5788fa7a"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/image/loading.png",
+    "sha256": "ced01531e93259285e4ce9f440699921f7d7ad2616084ba6caff7af24eee43eb"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/image/loading.png.meta",
+    "sha256": "3ef8f40f3cbcb8fac7438f0a4efe3ea6ddf929668c74da099db54f75d82696fb"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/image/nameBg.png",
+    "sha256": "9aad869319d994c9cd1c417ab8e965c51765af7691c77cb5bd638cafe6c8770f"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/image/nameBg.png.meta",
+    "sha256": "7758491291ef07c218f402041885342d8eb58931cb7457b77fc0fd190075995f"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/image/rankAvatar.png",
+    "sha256": "0fcbc7c8ad88eee4e3fdc241fc13e7c625220b20b3a894663de329d5500e4af0"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/image/rankAvatar.png.meta",
+    "sha256": "83027a08370d26de93c0ac8e152c935902f4f13251a89685e07a925a9c7749d3"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/image/rankBg.png",
+    "sha256": "a8e4cc0b6fd9878e7243526b435b661ec91c5bc7c95b666d453d85d81cf1ae56"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/image/rankBg.png.meta",
+    "sha256": "d1249b0b3b0a4d731e906b935b667c31f4442a4ec4abcefd584914e1f9439afc"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/image/shareBg.png",
+    "sha256": "d666d8a12d78635b0c97dd448101d78324cec1f981a74f37978e5520d936d8c3"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/image/shareBg.png.meta",
+    "sha256": "ae2bf9a4a469cb967e1917e4e610db659a5731ecb6b9f272521696409e6b5735"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/image/shareBg2.png",
+    "sha256": "db92ef8013c61365ada8917d015530345262e7611cc3f83c5aac75a80bfa92be"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/image/shareBg2.png.meta",
+    "sha256": "298e8ca5c0a203c862d3a1ea8ae3c623816d44141acb3124f4e53655438028b3"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/styles.meta",
+    "sha256": "f8d3353225ef43f32029ad5b48a04c11bb07757e77ce8c39807535bd11dd8eda"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/styles/friendRank.js",
+    "sha256": "ed202f428d6e32ec47a46b94c910102cea0bbad04c49d87f476041b374e275ea"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/styles/friendRank.js.meta",
+    "sha256": "94640527aad97a18419b83e074c68bb9c5645fe855124a651e98d8a96a5910a5"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/styles/tips.js",
+    "sha256": "cbb306f11d4bcd6f2ed7e1dd9e6d1058d15233b91e592c33a32f3c6c2ee305bf"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/styles/tips.js.meta",
+    "sha256": "756646473020f84116eaaf593b7b149e8550b85dd30e72be5d70ffe42480ca8f"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/tpls.meta",
+    "sha256": "721b4f1d45209ffa9124da50f64a61bd2cd1f60d0856c69ca146df3d36b57e11"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/tpls/friendRank.js",
+    "sha256": "7f0d1eb610da78c0723f40a5a3d0ffbe698b0f50ed4ad9d7729f140ed424176a"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/tpls/friendRank.js.meta",
+    "sha256": "e77f7d7d7974f71e9fee36e5a523bb061737077fbe59d06ff1e7427ddfc65ceb"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/tpls/tips.js",
+    "sha256": "3d8ad929216eec1234e36cb7e13653f58889b23d33034b1eff867a1641ac3a4e"
+  },
+  {
+    "path": "Runtime/wechat-default/open-data/render/tpls/tips.js.meta",
+    "sha256": "d0a33aa09a7ad8fc5f8c6e94c9e307c475932ca157393f6368a27c258f3db7ac"
+  },
+  {
+    "path": "Runtime/wechat-default/plugin-config.js",
+    "sha256": "00fc1c1d6765f328b5cea31de6aa093e493a78bb6c70fc1ff4f20f2f5b47d658"
+  },
+  {
+    "path": "Runtime/wechat-default/plugin-config.js.meta",
+    "sha256": "cef56034c259ed1d927b74f4f53cff3b1e7e64ac512d7c3605746b02d13ba6a3"
+  },
+  {
+    "path": "Runtime/wechat-default/plugins.meta",
+    "sha256": "43dfeb9c7702ce17c2ba8ef4238c481cb4dfa14ca0e25fd9ac7100aefd43cbf0"
+  },
+  {
+    "path": "Runtime/wechat-default/plugins/check-update.js",
+    "sha256": "8723f7b849d6ff531301139470105d22abbc4e1022b3971942c2d5e945a75d71"
+  },
+  {
+    "path": "Runtime/wechat-default/plugins/check-update.js.meta",
+    "sha256": "35b2374198546a927501bea4b870671538e0287b6c8fef3361b447f219ba614c"
+  },
+  {
+    "path": "Runtime/wechat-default/plugins/screen-adapter.js",
+    "sha256": "14162739f3761ed1883ea76df0103259687b646bc2b5bdf5933ed22912e49527"
+  },
+  {
+    "path": "Runtime/wechat-default/plugins/screen-adapter.js.meta",
+    "sha256": "7c2d9e7a811fc61742d62afdfa068b8de315abafe98e90232db7d9c2089b5235"
+  },
+  {
+    "path": "Runtime/wechat-default/project.config.json",
+    "sha256": "a9b5e250e47455f3b4db07d41b6ca338c9d62215fdc1c750f0e2bc6e9fa3127d"
+  },
+  {
+    "path": "Runtime/wechat-default/project.config.json.meta",
+    "sha256": "63e7dcb0e9d6ee4629c9a946168e8283031fb22869a471adeb2f3dc00c15027c"
+  },
+  {
+    "path": "Runtime/wechat-default/texture-config.js",
+    "sha256": "7f7726142203ab208fd7a062af4bb04951ab8296d634b28dff7a63a65688e515"
+  },
+  {
+    "path": "Runtime/wechat-default/texture-config.js.meta",
+    "sha256": "8b325ebcdbe2250f00a345a3145742146e8f13797b6b3a4d649b9b0dca53b8c8"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-namespace.js",
+    "sha256": "e049d40157fae569fba3fa519a62f00b714b6d8de722250e57d32a88ec4628d1"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-namespace.js.meta",
+    "sha256": "efc48cf76c6b2b6d1956d4241f8f307683455225e931adb5e01495dbdff8a71f"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk.meta",
+    "sha256": "5b34a508e0da566dc74514f230b6a25d242a81bc793b0af4c8b9bffda893ec6b"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/ad.js",
+    "sha256": "1dafdbe346ef838cd421f3ff887612bcb6c9a7d2f44c1cce26cf3e6e2f005ecd"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/ad.js.meta",
+    "sha256": "eb1d28c85a9798fb550273cf866bce5d1a5a5c8688f8d39b6986bbd93636f77a"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/audio.meta",
+    "sha256": "646fdce1755bb367cdf063c195dd7042616af4dfe50fcf370f2c7989e1d5eb11"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/audio/common.js",
+    "sha256": "daebe0c943184912dbbdfb9abd32fe58cfdfc2fc502a9df869e44b5cf617dc10"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/audio/common.js.meta",
+    "sha256": "8a964cc8e0822c51eddbfac5523f3545342b2be07e6b9c94d3ef7cf81245634b"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/audio/const.js",
+    "sha256": "31a941dae51b6e28bd78520284ce896dae4307f91e1c70ea2311826e4fcf79b9"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/audio/const.js.meta",
+    "sha256": "b61868caaa11d3dd936d781c31eb459e8082f74c65ac635686e168aa1c801090"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/audio/index.js",
+    "sha256": "596885e8def00ca4cbc47421b94d4a9e1d9d8f666c0444733ada04a33f0b27b1"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/audio/index.js.meta",
+    "sha256": "9c5d90e318606a70d5200fe3a25462b415446cab83694210a9a6fa7629b59910"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/audio/inner-audio.js",
+    "sha256": "41657bb73852f50f7e996d663ce1184fea4b4c5819fec459680db52152588425"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/audio/inner-audio.js.meta",
+    "sha256": "94be6b9a762eb25cc3c98ae74eb7c6eaec0427ccedd440042434f51aeebc95a5"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/audio/store.js",
+    "sha256": "d52bb7e2ed9de12b8182d48341e15fddd9c36e2f42484c878401206e90624dc7"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/audio/store.js.meta",
+    "sha256": "04bdfb82e0237b05e6a7f98654f3e793c7a47637c0e6a0049fabae6b341fdac5"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/audio/unity-audio.js",
+    "sha256": "a3a17656bcf86a851287e60f3cbe52119b9c413c94ece1ee11ad052540fcf648"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/audio/unity-audio.js.meta",
+    "sha256": "cce3cba912a3cca0bea843213f23f18d9bdf7933ea3541e88fe921a2bea1be12"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/audio/utils.js",
+    "sha256": "45d4cc6d39e17301bacf4b00cc8f79491cf5eb6e3a5997493324870e5a66ad98"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/audio/utils.js.meta",
+    "sha256": "b5c07f3a5c02166902ad2d0b8ad053d50169f262b1a37a8c0a8e63767ca74e69"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/authorize.js",
+    "sha256": "36f6acce3576ef206fbd7ab7e41adc3613522c987bab8bd16344cef99ad25656"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/authorize.js.meta",
+    "sha256": "d750a6900f46edc9fa83de855526073c752190c3a95d55335bc796ddfd0e9415"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/bluetooth.meta",
+    "sha256": "a3772417021cd6970915bf8c80a66d5f225380f452059f1f8ccab5e9f2f25d92"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/bluetooth/index.js",
+    "sha256": "1f664af1d27a75db3a306a1297508584cf4080fc9000d5fb5db67d4195dea09f"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/bluetooth/index.js.meta",
+    "sha256": "94b2be8e0a79e1d5de7895627aa5520cf21c0bd931870c96c4268a819a56507d"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/camera.js",
+    "sha256": "d745f848ef62da3a0a0052c518647301375437493b4e6e56422f570dd76ef09f"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/camera.js.meta",
+    "sha256": "e940b3ab9b5832bad20a2ad969b9fa48a39845bf41bd5ff7bf07a60fd0930199"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/canvas-context.js",
+    "sha256": "dfdc1d383529c529afd74d61eb3555ebce0303eae5dddf585c611b27fb783334"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/canvas-context.js.meta",
+    "sha256": "968f372ed671bd126e4c7a5a2a02756297c53e14b18cc5198ae1fbe0cbbd13d8"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/canvas.js",
+    "sha256": "8e4a0fd95e0ab4c4935f58a6201e23468a8ec74c9e3efaeef36329397aef8af5"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/canvas.js.meta",
+    "sha256": "4a85dbaccd63e7267c8d7c9dffa8bc9aa7d57c4cbfcfb73a2317bf888ff4192c"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/chat.js",
+    "sha256": "8cc33a6475217e9fe9fca8ca8a7078b235258defd0e1dd03bb05dbb25365f496"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/chat.js.meta",
+    "sha256": "34c0ab421c87320ab66d688c3c6864c305171791dcc45ffefc40bd693f8016ad"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/cloud.js",
+    "sha256": "7fa5ff8c105a7b45efbc97a288eb7c82470d8c8f255bff46ae956dfc313d7d52"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/cloud.js.meta",
+    "sha256": "15bfc9184adafc84a37e023668e9965787a503f131b4a94ffbcfcd3397c167aa"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/conf.js",
+    "sha256": "b1dd63338c3f2689ae3077902a39f3720d45e40db163e4f1979cde4f10f03d36"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/conf.js.meta",
+    "sha256": "e3ab52d7727b2a24981e07244dd59eb07350ac19d7c57fd3c5afd2fd480cb998"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/file-info.js",
+    "sha256": "f0db1cc7c28a00bf1647325d2ade29f9175c3889d97e58a9f4cf5762b2162c4d"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/file-info.js.meta",
+    "sha256": "7adf8ece3c36b87cb10582954bf500d5924be80ddd0478ed74829b26b2c6ab8b"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/fix.js",
+    "sha256": "221fbd407c603fed4592ca6df54a4b696ce05eaff97c515caf78bb38fa60aadb"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/fix.js.meta",
+    "sha256": "537e2593424d0218fc885e5939401985470fd508b0d81b73e1b4cc1f604093e5"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/font.meta",
+    "sha256": "7911f220cb509fce954780c5a738ad85be04e01f52d34acb971e71e8a6892040"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/font/fix-cmap.js",
+    "sha256": "c56997b41d07c3c09dd1fb222314533c42a3b1fe3878346adb0b1b378bf280bd"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/font/fix-cmap.js.meta",
+    "sha256": "f8f31c7995ff77dca1bae722c060295cee9bef8bbe8a61db9e7efed85ea34f9f"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/font/index.js",
+    "sha256": "4cf142ac29ce039b770ab59c007b8831e0994870f42b64e04a9f1fd42a6a57ee"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/font/index.js.meta",
+    "sha256": "6d615e1f6b15da652e31765d0253884f099e961376c95f13f3a49c358261cbd0"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/font/read-metrics.js",
+    "sha256": "1d6e8c0adcda57d1dbca8c2cec56914dc166141ef669d96a8d182b0501d079b7"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/font/read-metrics.js.meta",
+    "sha256": "37d9d83c8fdbefa2c4387a6ffc70fa90e3d99cd61a575c18de1bb6dadaf17fb2"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/font/split-sc.js",
+    "sha256": "33f2ae12164e594d13558b28be20a37d148bc591ba05fa6a9e7943bb935be8a1"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/font/split-sc.js.meta",
+    "sha256": "d323986eaba7ac958d9843121381a4813aea984b183f63b87d341236548a068d"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/font/util.js",
+    "sha256": "e49657878099a688efaea330fb913a1d174c4523a8a25ab67d4206ee7aba0baa"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/font/util.js.meta",
+    "sha256": "83017235c73a8aaf00f5376199e8f4effa8e8beee13166265e9f433381707759"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/fs.js",
+    "sha256": "d28ff7791372fcdf6ab40c1390131d57b256625e7b7288ca5aa7e3bbc6e95d08"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/fs.js.meta",
+    "sha256": "0047212cfe1e79d37d0f01e566a16bf33218c51277a1568ad4b18de9a1eb4897"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/game-club.js",
+    "sha256": "67c3a4032fe27b02e515455858c9cab59d1c2a8142bd7c060d45f135cda16c90"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/game-club.js.meta",
+    "sha256": "19f637aa9d08c98c9e511474aef3b441cc6c96de5edb6ac3e15a3926c570dd19"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/game-recorder.js",
+    "sha256": "7ae459dd5ac89586b8c595b50b1d525312cba0381297132eff0ed821cc9cb8ba"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/game-recorder.js.meta",
+    "sha256": "4d5b4d76d50522763de033274eb7cea957cbd28991eabef12c46577e1c850456"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/gyroscope.meta",
+    "sha256": "430c4344420037e43e9b6def09d66a08ab8792403499a6221ca953d4d927d8ce"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/gyroscope/index.js",
+    "sha256": "a335e1885729ecd6ee5a4aee1fac32822dc23f8c03c40aab5bb89fcbd7f92d12"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/gyroscope/index.js.meta",
+    "sha256": "cbff2332de8baf2918ba7d7ba3b8ac734aae5f2b889d4abeb58b071b6141701e"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/index.js",
+    "sha256": "e1fd0f0b10d50c6810749fca34240a0048ce25ccb509f34e36fe3dd5c5952880"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/index.js.meta",
+    "sha256": "58d023cccd20a41d8ab9652b2ef66eae2d486b83748a2a343009d4fd25793203"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/logger.js",
+    "sha256": "7d765a2c857a05424d08fc4cca83ba32393558f79fbc46c653a98bf440b03013"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/logger.js.meta",
+    "sha256": "30e90e4e910bfcd6c0b49e9b7ff68eee9188d22afe145fcb60dfbf1fd2521686"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/mobileKeyboard.meta",
+    "sha256": "81bd3a75c6fcc043f8b29760ae133aaed4e7aea406bb1e08113e6df5da30aef5"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/mobileKeyboard/index.js",
+    "sha256": "fff32a092621032170bd2ef8f92bf95d0a2607a239634e659e6b9bee6f01be0b"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/mobileKeyboard/index.js.meta",
+    "sha256": "1ea249a227773d70be658ebe672662b9cc9d8db4dad677d52f2d61ccbde233d8"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/module-helper.js",
+    "sha256": "5be6623e72561c69479b279dbb423b09e70041c914a465d9ff2837d03cb8e913"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/module-helper.js.meta",
+    "sha256": "fe6275b79029c6930419d4f7a0d69c24eb57902db0f378b91a6ac07ec02ab8cc"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/open-data.js",
+    "sha256": "40848eeddcfaa064c65c269640a438e86ffa244411806a55d7d6311d8cf2b8a9"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/open-data.js.meta",
+    "sha256": "fcff5ae6457ecd975308c90156feb8296b6d6df954233ab15dba9a5763b6bc86"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/recorder.js",
+    "sha256": "eaba87090f60fb22bb59bf1e82dd16a5aae134b2e9dc08c403f79c61652b51cf"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/recorder.js.meta",
+    "sha256": "159a08a9d3139fd495de9fe129b2439a92434329831cc57ee1ec44956c1949df"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/response.js",
+    "sha256": "9bf4b44ef758ec8917aac3a1827de70f27bacc881849bf985cafaab313216304"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/response.js.meta",
+    "sha256": "7a5e7911119c2ba0b2b67ec13d665be00544e457dc979edad24b7f806d78607e"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/resType.js",
+    "sha256": "e2135586c03404792b961ea032e53d7000f552a4b61cb066896d149b13b6d2cf"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/resType.js.meta",
+    "sha256": "996863d8e1b7361f93635b8964222338932dc79bad65dd2293f3c18b38fb1f41"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/resTypeOther.js",
+    "sha256": "af5e7538fad8f6640239322cdfc7a6c5181995551cd7a6772b8311b2df55b247"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/resTypeOther.js.meta",
+    "sha256": "69ff36b8b88a8eb7a7ab7727c5e823d149b10d813909ba739f9b759857b018bc"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/sdk.js",
+    "sha256": "8377aca08a51213a937cd6fe0b49837dccaa607e1d73dd1c955d7181324811f1"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/sdk.js.meta",
+    "sha256": "3a30dbc3d843199a293adf3452e4cac06e3752860e926515f1f6a7f91f76b8c9"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/share.js",
+    "sha256": "d97cc99e4cb4d86a2b55c0a0bcc0f4a331cd64a582c24b11c61161843dbf16c4"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/share.js.meta",
+    "sha256": "906e5ef797d204a19af2af3d31f1ff58a8796771267cf581f2d6c37c674279f4"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/storage.js",
+    "sha256": "17bdfc50d2aef3f61ad34a94dadbb3989a96f4fb148713315c464261c6291948"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/storage.js.meta",
+    "sha256": "29b9a15cce243dbccf43b2ef313d10b84582f2e32dc78af5a1e41f73baf11ec8"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/TCPSocket.meta",
+    "sha256": "2113d60d240d7c2d689c37fd7c35f67905ab4e82bce9c179bd1277d957080ea4"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/TCPSocket/index.js",
+    "sha256": "03616ad9e25e19aede3e7256e894e5b12c6847aec2fc2002b93bf44c8e439852"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/TCPSocket/index.js.meta",
+    "sha256": "4ca2d70a419634450fa07f96fcf152848baea31a7d2ea60efd3bbfa3c4f29d14"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/texture.js",
+    "sha256": "f353d9867cf476771572b65fe24a4bd99eb026f721ac98f9a37e58eaa4b9c7a0"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/texture.js.meta",
+    "sha256": "afa394c1b83f5e6b0456a839732644ca08cb40a795045b65d3d6ac0db8f7c821"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/touch.meta",
+    "sha256": "744110c6618e4a722a2cbae83a31b2dd6aba477e449d36c040092a9b13c0ff7d"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/touch/index.js",
+    "sha256": "a5917a61534de7bc2f5224a9c9402863a264cf6bd2106d5536eb6018299de53f"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/touch/index.js.meta",
+    "sha256": "1ed4bf51d04efcdb731c6baf33be897089e3b2589927f2d0a946cd60e53b8d45"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/UDPSocket.meta",
+    "sha256": "c9fd2e13f04fe959bb9929c8ae67174ea0b9dc30a269859300a2dbea8e9531e2"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/UDPSocket/index.js",
+    "sha256": "681a1bfdabbdc65ef8c4e8ef389b2844fd3f9a457ea1876c9c19a0b18620fae3"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/UDPSocket/index.js.meta",
+    "sha256": "47a7257595694f355738a2b02540fcefbe2d2d1551852e8f7a0dca928c70cfe4"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/upload-file.js",
+    "sha256": "3dbfd0ea7257b5c9e7191fd27f9783d86ecfec4e7d9220ebc4c9cf8d6ec4c3d4"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/upload-file.js.meta",
+    "sha256": "d20742e20948f7d8894e0077cc8c36bc8df632873e931d18b2f749de6b9c9d78"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/userinfo.js",
+    "sha256": "8c9373e5f77ee9b64b08e643e81bc45344d2b57e3aa78c582d2c0c53e099f06c"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/userinfo.js.meta",
+    "sha256": "6bde8a0eda0e4ec6d9c79a846c3e268049cc87fab770a7977afcf7e8ad8c3202"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/util.js",
+    "sha256": "a54a33bb6894e642d3cd36f79c506c8a827c51bbdd56f61f0e230aaf1523f24f"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/util.js.meta",
+    "sha256": "d44b57ff96ff5623bf77949abbcfa25ff79ac63053e9578028a856715339da6f"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/utils.js",
+    "sha256": "96bfd23dbd18b840fad664c3e1c5263cb11674c4e0cadc7511637ae166a61c32"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/utils.js.meta",
+    "sha256": "77bc93f804a7687eb1ce816c35a63831089a8c68984ff8dd1531484a5821e9ec"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/video.js",
+    "sha256": "b2d156cb1b437508d55bf8a32a9096f6d370ddf196f63bf5113d9c4597e2e128"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/video.js.meta",
+    "sha256": "a18ab5528b509c9e20b2a08b0dd5f2937f10699ac99b75e923bd3b93921e545b"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/video.meta",
+    "sha256": "4480ab91ff54391ca2e2e67c3c84991d7e554e683aef456f32a09dc705efcc9f"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/video/index.js",
+    "sha256": "de109cc788e8b94020aaa9bc48a8fe38565570962a70791f622e2cc9b2381ff8"
+  },
+  {
+    "path": "Runtime/wechat-default/unity-sdk/video/index.js.meta",
+    "sha256": "45e9b2087ad143aa3f8a3d20dd694cf528a3541f06741ab3b3b71f60e798e263"
+  },
+  {
+    "path": "Runtime/wechat-default/wasmcode.meta",
+    "sha256": "5226ff89f6f99cc0aac744bde3e747d2516320973c6812bfd862a4e4386d59e3"
+  },
+  {
+    "path": "Runtime/wechat-default/wasmcode/game.js",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "Runtime/wechat-default/wasmcode/game.js.meta",
+    "sha256": "7a759ecf54c154c03f789274d53f0c47bb975822391faf9c9887ee597109e508"
+  },
+  {
+    "path": "Runtime/wechat-default/weapp-adapter.js",
+    "sha256": "2823cce28ea12bcdc8739eb174bfc85ca85007d540c275630913b2c3a8931a45"
+  },
+  {
+    "path": "Runtime/wechat-default/weapp-adapter.js.meta",
+    "sha256": "cd4966a3a5bf3d97a5cef5f82a3519b4a501e770d00a90ff6520fb3d929034a4"
+  },
+  {
+    "path": "Runtime/wechat-default/workers.meta",
+    "sha256": "85a167283cbfe236f5a011c578502851d7922529da6c9f06cea46f38fa1c5454"
+  },
+  {
+    "path": "Runtime/wechat-default/workers/response.meta",
+    "sha256": "2fb1a496a9b49a916506688e626ccf8cefa37f9c7edb77b59992c93f40e6080c"
+  },
+  {
+    "path": "Runtime/wechat-default/workers/response/index.js",
+    "sha256": "095fe2b7d7252ccd9bd5da0de81143f730a50aea25b1ceb32d796eca1ef1f028"
+  },
+  {
+    "path": "Runtime/wechat-default/workers/response/index.js.meta",
+    "sha256": "b78476fe7ca7eb26cf8b12f97079be0c2e17ae51100eb3bc07cce9cf305e41d3"
+  },
+  {
+    "path": "Runtime/WX.cs",
+    "sha256": "7780554641e592282908dc5d15ac8e75b5cabf2f262d4e8062c71d66435c4526"
+  },
+  {
+    "path": "Runtime/WX.cs.meta",
+    "sha256": "e415f7b7a9c6a0dcf4d0a4648149f309fc73fda563841584a018bea7a3cbea07"
+  },
+  {
+    "path": "Runtime/WXBase.cs",
+    "sha256": "3649f43a8ba0d99487994b9edaa5dffc49e3c41a7eb0821c3234a008fbe8f20b"
+  },
+  {
+    "path": "Runtime/WXBase.cs.meta",
+    "sha256": "bc019e8d0fd5da510a1a26f69274eca30ce4557c04fc8ddb61370453eee57344"
+  },
+  {
+    "path": "Runtime/WXProfileStatsScript.cs",
+    "sha256": "4272d299ab608c397b9432a0700fa18fc9d8042133693b247b68c3c64cf51251"
+  },
+  {
+    "path": "Runtime/WXProfileStatsScript.cs.meta",
+    "sha256": "93e34a09c9ef172cda75e3da18e9dd02b814f5aabf2ed10257618dd524066956"
+  },
+  {
+    "path": "Runtime/WXRuntimeExtDef.cs",
+    "sha256": "aedec5c2055416f57edb9fe04599b63eefee00616ebd2471fa6b609fbe94c7f9"
+  },
+  {
+    "path": "Runtime/WXRuntimeExtDef.cs.meta",
+    "sha256": "7674f27cd1aa4641eda55532323384df7f65b6b4df68b7fe43d0f7235b0d877c"
+  },
+  {
+    "path": "Runtime/WXSDKPerf.meta",
+    "sha256": "45177aed7c785bf1bdec6f066cd2cea78ad3f688f1ce038366217f62181d0594"
+  },
+  {
+    "path": "Runtime/WXSDKPerf/WXPerfEngine.cs",
+    "sha256": "231dccd4ffd5da40208e0c3b730bd8d16f4e9d8651058d671c9e277c8e1751a1"
+  },
+  {
+    "path": "Runtime/WXSDKPerf/WXPerfEngine.cs.meta",
+    "sha256": "3bee556d73d9a6cd334469c29ce2b6b07900bb1c29f1e3bb5f91d4f365c784bb"
+  },
+  {
+    "path": "Runtime/WXTouchInputOverride.cs",
+    "sha256": "09980d6c4ee8c0aea32c1740401a9fd557fefda89647ecfab895ac3bcb9c6902"
+  },
+  {
+    "path": "Runtime/WXTouchInputOverride.cs.meta",
+    "sha256": "8d503d02bca41229475dd9ebd5c3945df75e72f363c75433edad75250daa09b3"
+  },
+  {
+    "path": "Runtime/WxWasmSDKRuntime.asmdef",
+    "sha256": "d74be1bf532fad11c02691d2260cbe77d57619d63243ff289ea163d2790cf258"
+  },
+  {
+    "path": "Runtime/WxWasmSDKRuntime.asmdef.meta",
+    "sha256": "43d2c99bbde5f618fd787686e9e2c1580f9e36fcb9c12b12e8a66b1203d1b6a6"
+  },
+  {
+    "path": "WebGLTemplates.meta",
+    "sha256": "3b111fd685d2b82c0f8c1e6b04f4ff101658d03c900c2d546bd780f89ca88fb0"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate.meta",
+    "sha256": "81b40534f21d83337d244ac7220909f978cb52f10d2db2d4f1cfe98ee262029f"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate/index.html",
+    "sha256": "4e2af244554a47481d204fbbc6e4f9fb70769d82a3d3624d81da27b272344068"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate/index.html.meta",
+    "sha256": "bee81dc01cd6c293f6d2a1f1f7eee3ee1f44e3db5c20364dcb7df4a964ec969c"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate/thumbnail.png",
+    "sha256": "3c3be7555ed97f7e90e62bcabbb189d3068593405864ce5645c090781c515875"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate/thumbnail.png.meta",
+    "sha256": "68fdd0d9613361b7409814e1d130207cc45de78c2d0d2435549655609340fc7a"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2020.meta",
+    "sha256": "342136c6857397a1ebf85cd5c299cbda861d90063ff75efc02422fa27c2a815d"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2020/index.html",
+    "sha256": "94c09b1d9eabf083f49ec790c5036850e957b8fd004892a88df4e50c1f3e984c"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2020/index.html.meta",
+    "sha256": "7f2afe373427316f9b4199a646bdb13637d7e97577ad72dd0a7c8ecf52d56932"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2020/thumbnail.png",
+    "sha256": "09c27d0e20d35546af277a39f65a45d7ff4da7ae82ae904c983dbbd632d61371"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2020/thumbnail.png.meta",
+    "sha256": "6089a11f61ba0ec16bda8ad33f2dfcaf147dc0e24fd56fd398fb3a583eec7f91"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022.meta",
+    "sha256": "38870b98fb27d70befa0058851cdc9bba66df985bf17b8d7d05573f88139d722"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/index.html",
+    "sha256": "0c155598460924ac9b0e7dd10057feae83959789b7defe08bd3946a97c576969"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/index.html.meta",
+    "sha256": "3b11000012e99eb759530cbac2548440b288e713b3534c0d025619f1a77931a7"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData.meta",
+    "sha256": "eb831fdd083993eb86f98e16ea9bf58c0a729fe55055f96ba4b8bc287bd44d7e"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData/favicon.ico",
+    "sha256": "9c13beb90ee8f70580d52a21d5233970d1c89e71e4a34a462c22610941c3c77f"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData/favicon.ico.meta",
+    "sha256": "7c792d1a5eecf414634a628c990e13d9e92a84fd9470c2c83b0701888e758643"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData/fullscreen-button.png",
+    "sha256": "21221581673a54b8139d408d4a3f8d2b879e86827d4b6fc53b995ff7a99ee3e9"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData/fullscreen-button.png.meta",
+    "sha256": "fe7e7dc1f2995f49daeae6b12309549724d7f9cfcb1efa69c862f5ac7c7e3855"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData/MemoryProfiler.png",
+    "sha256": "0ce87be20d0c24ab6cb73b57de2004da261cc2a641e69319c6ae3fe11fc85483"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData/MemoryProfiler.png.meta",
+    "sha256": "f89e227971148f8f67981a97f0a014ab534e35d0fa77a7b5b3fa8e1ed22a57c1"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData/progress-bar-empty-dark.png",
+    "sha256": "bbee7131afe8a3365906240d89184dc86234c119467f390bc4bc6802328fdb4d"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData/progress-bar-empty-dark.png.meta",
+    "sha256": "ee0e67498ec155f48a9a78e45aab84ceb74273ad6b4cea923590ab089f199af2"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData/progress-bar-empty-light.png",
+    "sha256": "143696c060ad43d6c30f19ff5f49000927a139a2a1e4c9f45fafaa2b90d7d2be"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData/progress-bar-empty-light.png.meta",
+    "sha256": "7cf7effc63b36c60eefa8d48de2c61d21c72879843bc1a7d2af95f8dd7b6af60"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData/progress-bar-full-dark.png",
+    "sha256": "3306a6244dcb3926fca38a28e3ced589df8ff1beed955eb17c0bbf01c918bc62"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData/progress-bar-full-dark.png.meta",
+    "sha256": "4a2e9ede8eabf214a83a7c7646d97ad15d0a950dd272b5feeb15a9d4ba07b20c"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData/progress-bar-full-light.png",
+    "sha256": "12395ea785480c5cdf12fade6e6cbf49666d5bb1cef7240c113dbcba6bdc5c87"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData/progress-bar-full-light.png.meta",
+    "sha256": "5f8b66635991553bc6af39ca26f2890ddd6e32ea8825746a9bf18b2bf400e7d8"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData/style.css",
+    "sha256": "f19641da9ff37a7480a77c76491ce539b3fd8126e85f15199bd888f5bb02d1fe"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData/style.css.meta",
+    "sha256": "f9fed6966b4c28458a148adae306f6630e2e7ad38cba15d9572e1e81d6697ea1"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData/unity-logo-dark.png",
+    "sha256": "c1b72d26c096487dabc948b54bc203f8dac7ed4e3f5733918798e858acb4b159"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData/unity-logo-dark.png.meta",
+    "sha256": "bcacf156cf201d9b856eab6c51e8d8b3964716309826ccf6349ea0edf22d6956"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData/unity-logo-light.png",
+    "sha256": "002990aea0d946833cadc1519d5b7e50a4570bd537a0517dd79a59d3eec84da7"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData/unity-logo-light.png.meta",
+    "sha256": "2ba92b3d7a0accf4e181d5df73e4963cd075d0faf7ee35640e3bed5f77958742"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData/webgl-logo.png",
+    "sha256": "b30c3af2a4538c6edf5f2411953760641dfa257f2a4cc5b88d671aa243b1f12f"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData/webgl-logo.png.meta",
+    "sha256": "31d06916ed93d8fe2951c664314bcdfa83397d0877714f6573fbbd4a34bd0ca8"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData/webmemd-icon.png",
+    "sha256": "c56f5494640cedda273aad38d58e6ab9da625d5b3f4d875c0ff92c6192a569c2"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/TemplateData/webmemd-icon.png.meta",
+    "sha256": "5cdc06843328841d68050b3588882a8ace7d2df2337d401d90949561449242ec"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/thumbnail.png",
+    "sha256": "e5b442bd5fe5283a1a0283408fe87df270e58d7b52171e1ffb7042350b96eaf0"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022/thumbnail.png.meta",
+    "sha256": "c77a8f81092b51df09cab71ad368e5027b561db3da4b35b3829eb596763473de"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ.meta",
+    "sha256": "084b0b107f4cad60103f37d376d215d55a7939307c706372e34ea0c009fea94b"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/index.html",
+    "sha256": "69d17b79e0303ad0b26f08860b12f621ccec8e82ebecdbe7c56cf88250bb7c39"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/index.html.meta",
+    "sha256": "32c31e397375a74dfd2805ec309f909ea7d14b6ce18f5d5ef380f97afe94375e"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData.meta",
+    "sha256": "c890a265431594103bd9a6de11ec58a94fe9fca188c280baf85268249bc79f3f"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData/favicon.ico",
+    "sha256": "9c13beb90ee8f70580d52a21d5233970d1c89e71e4a34a462c22610941c3c77f"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData/favicon.ico.meta",
+    "sha256": "7d8cea93a62bb9cf8047ad24afbe6ef1de135c6dad36946ce9a8188a13e789b4"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData/fullscreen-button.png",
+    "sha256": "21221581673a54b8139d408d4a3f8d2b879e86827d4b6fc53b995ff7a99ee3e9"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData/fullscreen-button.png.meta",
+    "sha256": "e0586365494a832af44d0fe6e5163018b63e2996a2850a9fb1a970d768402b72"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData/MemoryProfiler.png",
+    "sha256": "0ce87be20d0c24ab6cb73b57de2004da261cc2a641e69319c6ae3fe11fc85483"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData/MemoryProfiler.png.meta",
+    "sha256": "d091993bb2c30659d67c3f2211be6a29e5a33c0c28acacfa6d2f93de9f03bc49"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData/progress-bar-empty-dark.png",
+    "sha256": "bbee7131afe8a3365906240d89184dc86234c119467f390bc4bc6802328fdb4d"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData/progress-bar-empty-dark.png.meta",
+    "sha256": "d1992e2c30fba633db9accc666d533caa6addb246ca77b2ea797a653ab8f60c1"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData/progress-bar-empty-light.png",
+    "sha256": "143696c060ad43d6c30f19ff5f49000927a139a2a1e4c9f45fafaa2b90d7d2be"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData/progress-bar-empty-light.png.meta",
+    "sha256": "e0b1f4a228553408e0ac073f0fc69083d89456317256cca633d41ec254903e58"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData/progress-bar-full-dark.png",
+    "sha256": "3306a6244dcb3926fca38a28e3ced589df8ff1beed955eb17c0bbf01c918bc62"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData/progress-bar-full-dark.png.meta",
+    "sha256": "fe52a356805726110dbfef8a1cd17daa75577a3d0a7c0d1bd1696614deae04f3"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData/progress-bar-full-light.png",
+    "sha256": "12395ea785480c5cdf12fade6e6cbf49666d5bb1cef7240c113dbcba6bdc5c87"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData/progress-bar-full-light.png.meta",
+    "sha256": "69a4f30aa8ec6c100d12fa510a27f05a576bf6c0bab022ce6c8d71695c15d972"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData/style.css",
+    "sha256": "e8f921fba47cd09e8e752c1dd99305feebfed8f0f04d69e61877b45c6eed6414"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData/style.css.meta",
+    "sha256": "adf798b4f73d8190a893d441aa5a2baa96c95efd17fadc942e814c1862265510"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData/tuanjie-logo-dark.png",
+    "sha256": "c1b72d26c096487dabc948b54bc203f8dac7ed4e3f5733918798e858acb4b159"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData/tuanjie-logo-dark.png.meta",
+    "sha256": "33b5024a6e7d42304c5877af922814163731fabf6abcc42ed28eaab0634ea22a"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData/tuanjie-logo-light.png",
+    "sha256": "002990aea0d946833cadc1519d5b7e50a4570bd537a0517dd79a59d3eec84da7"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData/tuanjie-logo-light.png.meta",
+    "sha256": "2d5c57889432e065486f8ef9d81a06873b5bc904b636f72ff4959e51f4898214"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData/webgl-logo.png",
+    "sha256": "b30c3af2a4538c6edf5f2411953760641dfa257f2a4cc5b88d671aa243b1f12f"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData/webgl-logo.png.meta",
+    "sha256": "32c26d348e7e641711afc7d49b3c6f8c53a1fb0f2e981afd5b5e98cb10d09578"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData/webmemd-icon.png",
+    "sha256": "c56f5494640cedda273aad38d58e6ab9da625d5b3f4d875c0ff92c6192a569c2"
+  },
+  {
+    "path": "WebGLTemplates/WXTemplate2022TJ/TemplateData/webmemd-icon.png.meta",
+    "sha256": "9d6843df135c0fd74475ba6c3f430e71f3e4a79fa82dcb2a9ba77f538686ddfd"
+  }
+]

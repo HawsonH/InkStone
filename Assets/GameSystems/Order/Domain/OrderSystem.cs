@@ -37,12 +37,14 @@ public sealed class OrderSystem : IOrderSystem
     public bool TryGetOrder(string orderId, out OrderData order)
     {
         EnsureId(orderId, nameof(orderId));
+        orderId = orderId.Trim();
         return _ordersById.TryGetValue(orderId, out order);
     }
 
     public bool TryRemoveOrder(string orderId, out OrderData order)
     {
         EnsureId(orderId, nameof(orderId));
+        orderId = orderId.Trim();
         if (!_ordersById.TryGetValue(orderId, out order))
         {
             return false;
@@ -57,6 +59,7 @@ public sealed class OrderSystem : IOrderSystem
     public bool TryCompleteOrder(string orderId, OrderCompletionRecord record, out OrderData order)
     {
         EnsureId(orderId, nameof(orderId));
+        orderId = orderId.Trim();
         if (record == null) throw new ArgumentNullException(nameof(record));
         if (!string.Equals(orderId, record.OrderId, StringComparison.Ordinal))
         {

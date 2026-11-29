@@ -15,7 +15,8 @@ public sealed class FlowLocationDefinition
         string materialDisplayName,
         int staminaCost,
         bool isUnlocked = true,
-        string lockReason = null)
+        string lockReason = null,
+        FlowQuarryDropDefinition quarryDrops = null)
     {
         LocationId = FlowContentGuards.RequireText(locationId, nameof(locationId));
         DisplayName = FlowContentGuards.RequireText(displayName, nameof(displayName));
@@ -35,6 +36,7 @@ public sealed class FlowLocationDefinition
         StaminaCost = staminaCost;
         IsUnlocked = isUnlocked;
         LockReason = string.IsNullOrWhiteSpace(lockReason) ? null : lockReason.Trim();
+        QuarryDrops = quarryDrops ?? FlowQuarryDropDefinition.CreateDefault(materialId);
     }
 
     public string LocationId { get; }
@@ -45,6 +47,62 @@ public sealed class FlowLocationDefinition
     public int StaminaCost { get; }
     public bool IsUnlocked { get; }
     public string LockReason { get; }
+    public FlowQuarryDropDefinition QuarryDrops { get; }
+}
+
+public sealed class FlowQuarryDropDefinition
+{
+    public FlowQuarryDropDefinition(
+        IReadOnlyList<FlowWeightedQuantity> quantities,
+        IReadOnlyList<FlowWeightedRawStone> rawStones,
+        IReadOnlyList<FlowWeightedGrade> grades)
+    {
+        Quantities = quantities ?? throw new ArgumentNullException(nameof(quantities));
+        RawStones = rawStones ?? throw new ArgumentNullException(nameof(rawStones));
+        Grades = grades ?? throw new ArgumentNullException(nameof(grades));
+        if (Quantities.Count == 0 || RawStones.Count == 0 || Grades.Count == 0)
+            throw new ArgumentException("采石掉落配置不能为空。");
+    }
+
+    public IReadOnlyList<FlowWeightedQuantity> Quantities { get; }
+    public IReadOnlyList<FlowWeightedRawStone> RawStones { get; }
+    public IReadOnlyList<FlowWeightedGrade> Grades { get; }
+
+    public static FlowQuarryDropDefinition CreateDefault(string materialId) => new FlowQuarryDropDefinition(
+        new[] { new FlowWeightedQuantity(1, 80), new FlowWeightedQuantity(2, 20) },
+        new[] { new FlowWeightedRawStone($"raw-stone.{materialId}.rectangle", "shape.rectangle", materialId, 100) },
+        new[]
+        {
+            new FlowWeightedGrade("grade.common", 12, 50), new FlowWeightedGrade("grade.fine", 14, 30),
+            new FlowWeightedGrade("grade.superior", 16, 14), new FlowWeightedGrade("grade.rare", 18, 5),
+            new FlowWeightedGrade("grade.supreme", 20, 1)
+        });
+}
+
+public readonly struct FlowWeightedQuantity
+{
+    public FlowWeightedQuantity(int count, int weight) { if (count <= 0 || weight <= 0) throw new ArgumentOutOfRangeException(); Count = count; Weight = weight; }
+    public int Count { get; }
+    public int Weight { get; }
+}
+
+public readonly struct FlowWeightedRawStone
+{
+    public FlowWeightedRawStone(string rawStoneContentId, string shapeId, string materialId, int weight)
+    { RawStoneContentId = FlowContentGuards.RequireText(rawStoneContentId, nameof(rawStoneContentId)); ShapeId = FlowContentGuards.RequireText(shapeId, nameof(shapeId)); MaterialId = FlowContentGuards.RequireText(materialId, nameof(materialId)); if (weight <= 0) throw new ArgumentOutOfRangeException(nameof(weight)); Weight = weight; }
+    public string RawStoneContentId { get; }
+    public string ShapeId { get; }
+    public string MaterialId { get; }
+    public int Weight { get; }
+}
+
+public readonly struct FlowWeightedGrade
+{
+    public FlowWeightedGrade(string gradeId, int baseScore, int weight)
+    { GradeId = FlowContentGuards.RequireText(gradeId, nameof(gradeId)); if (baseScore < 0 || weight <= 0) throw new ArgumentOutOfRangeException(); BaseScore = baseScore; Weight = weight; }
+    public string GradeId { get; }
+    public int BaseScore { get; }
+    public int Weight { get; }
 }
 
 public sealed class FlowDesignDefinition
@@ -177,7 +235,19 @@ public sealed class InMemoryGameFlowContentCatalog : IGameFlowContentCatalog
 
     public string GetShapeDisplayName(string shapeId) => LookupRequired(shapeId);
     public string GetMaterialDisplayName(string materialId) => LookupRequired(materialId);
-    public string GetGradeDisplayName(string gradeId) => LookupRequired(gradeId);
+    public string GetGradeDisplayName(string gradeId)
+    {
+        var id = FlowContentGuards.RequireText(gradeId, "id");
+        return Lookup(id, id switch
+        {
+            "grade.common" => "普通石",
+            "grade.fine" => "良质石",
+            "grade.superior" => "上质石",
+            "grade.rare" => "珍稀石",
+            "grade.supreme" => "极品石",
+            _ => id
+        });
+    }
     public string GetDesignDisplayName(string designId) => LookupRequired(designId);
     public string GetOrderDisplayName(string orderId) => LookupRequired(orderId);
 

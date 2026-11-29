@@ -17,21 +17,21 @@ namespace InkStone.SceneModules.Home.Tests
         private Button warehouseButton = null!;
         private Button orderButton = null!;
         private Button mapButton = null!;
-        private Button marketButton = null!;
+        private Button workshopButton = null!;
         private Text moneyValueText = null!;
         private Text staminaValueText = null!;
 
         [SetUp]
         public void SetUp()
         {
-            owner = new GameObject("HomeSceneRoot");
+            owner = new GameObject("HomeSceneRoot", typeof(RectTransform), typeof(Canvas));
             owner.SetActive(false);
             root = owner.AddComponent<HomeSceneRoot>();
             settingsButton = CreateButton("SettingsButton");
             warehouseButton = CreateButton("WarehouseButton");
             orderButton = CreateButton("OrderButton");
             mapButton = CreateButton("MapButton");
-            marketButton = CreateButton("MarketButton");
+            workshopButton = CreateButton("WorkshopButton");
             moneyValueText = CreateText("MoneyValue");
             staminaValueText = CreateText("StaminaValue");
 
@@ -40,11 +40,14 @@ namespace InkStone.SceneModules.Home.Tests
             serialized.FindProperty("warehouseButton").objectReferenceValue = warehouseButton;
             serialized.FindProperty("orderButton").objectReferenceValue = orderButton;
             serialized.FindProperty("mapButton").objectReferenceValue = mapButton;
-            serialized.FindProperty("marketButton").objectReferenceValue = marketButton;
+            serialized.FindProperty("workshopButton").objectReferenceValue = workshopButton;
             serialized.FindProperty("moneyValueText").objectReferenceValue = moneyValueText;
             serialized.FindProperty("staminaValueText").objectReferenceValue = staminaValueText;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             owner.SetActive(true);
+            // EditMode does not dispatch the runtime Awake lifecycle.
+            typeof(HomeSceneRoot).GetMethod("Awake",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(root, null);
         }
 
         [TearDown]
@@ -52,7 +55,7 @@ namespace InkStone.SceneModules.Home.Tests
         [TestCase("WarehouseButton", HomeAction.OpenWarehouse)]
         [TestCase("OrderButton", HomeAction.OpenOrders)]
         [TestCase("MapButton", HomeAction.OpenMap)]
-        [TestCase("MarketButton", HomeAction.OpenShop)]
+        [TestCase("WorkshopButton", HomeAction.OpenWorkshop)]
         public void NavigationButton_ReturnsExpectedResultAndDisablesEveryNavigationButton(
             string buttonName,
             HomeAction expectedAction)
@@ -60,6 +63,7 @@ namespace InkStone.SceneModules.Home.Tests
             StartModule(new HomeRequest(12, 20, 88, 3));
 
             Button(buttonName).onClick.Invoke();
+            Assert.That(root.Completion.IsCompleted, Is.True, "Navigation click must complete synchronously.");
             var result = root.Completion.GetAwaiter().GetResult();
 
             Assert.That(result.Action, Is.EqualTo(expectedAction));
@@ -91,7 +95,7 @@ namespace InkStone.SceneModules.Home.Tests
             warehouseButton.onClick.Invoke();
             orderButton.onClick.Invoke();
             mapButton.onClick.Invoke();
-            marketButton.onClick.Invoke();
+            workshopButton.onClick.Invoke();
 
             Assert.That(root.Completion.IsCompleted, Is.False);
         }
@@ -124,7 +128,7 @@ namespace InkStone.SceneModules.Home.Tests
             "WarehouseButton" => warehouseButton,
             "OrderButton" => orderButton,
             "MapButton" => mapButton,
-            "MarketButton" => marketButton,
+            "WorkshopButton" => workshopButton,
             _ => throw new ArgumentOutOfRangeException(nameof(name), name, null)
         };
 
@@ -133,7 +137,7 @@ namespace InkStone.SceneModules.Home.Tests
             Assert.That(warehouseButton.interactable, Is.False);
             Assert.That(orderButton.interactable, Is.False);
             Assert.That(mapButton.interactable, Is.False);
-            Assert.That(marketButton.interactable, Is.False);
+            Assert.That(workshopButton.interactable, Is.False);
         }
 
         private sealed class SilentLogger : ISceneModuleLogger

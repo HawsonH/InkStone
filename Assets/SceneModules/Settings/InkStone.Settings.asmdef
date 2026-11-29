@@ -4,6 +4,8 @@
   "references": [
     "InkStone.Global.Contracts",
     "InkStone.SceneModules.Contracts",
+    "InkStone.Shared",
+    "Unity.InputSystem",
     "Unity.ugui"
   ],
   "includePlatforms": [],

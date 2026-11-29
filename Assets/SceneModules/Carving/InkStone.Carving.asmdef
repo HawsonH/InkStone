@@ -4,7 +4,11 @@
   "references": [
     "InkStone.Global.Contracts",
     "InkStone.SceneModules.Contracts",
-    "Unity.ugui"
+    "InkStone.CraftPresentation",
+    "InkStone.GameContent.Art",
+    "InkStone.Shared",
+    "Unity.ugui",
+    "Unity.InputSystem"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

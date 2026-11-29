@@ -22,6 +22,25 @@ public sealed class WarehouseSnapshotAndVisualTests
         Assert.That(snapshot.Value, Is.EqualTo(560));
     }
 
+    [Test]
+    public void FinishedSnapshot_ExposesCopiedProcessScoresForDetails()
+    {
+        var scores = new[]
+        {
+            new ProcessScoreSnapshot(ProductionStep.Design, "设计", 91),
+            new ProcessScoreSnapshot(ProductionStep.Carving, "雕刻", 82),
+            new ProcessScoreSnapshot(ProductionStep.Polishing, "打磨", 78),
+            new ProcessScoreSnapshot(ProductionStep.Waxing, "上蜡", 88)
+        };
+        var snapshot = new WarehouseItemSnapshot(
+            "finished-1", "山水砚", WarehouseItemKind.FinishedInkstone, null, 85,
+            Stone(), "design.mountain", "山水砚", "上品", 560, scores);
+
+        Assert.That(snapshot.ProcessScores, Has.Count.EqualTo(4));
+        Assert.That(snapshot.ProcessScores[2].Step, Is.EqualTo(ProductionStep.Polishing));
+        Assert.That(snapshot.ProcessScores[2].Score, Is.EqualTo(78));
+    }
+
     [TestCase(ProductionStep.Design, "stone/inkstone/raw.duan/design.mountain/draft/thumbnail", "stone/raw/raw.duan/main")]
     [TestCase(ProductionStep.Carving, "stone/inkstone/raw.duan/design.mountain/process/carving/001", "stone/inkstone/raw.duan/design.mountain/process/carving/001")]
     [TestCase(ProductionStep.Polishing, "stone/inkstone/raw.duan/design.mountain/process/polishing/001", "stone/inkstone/raw.duan/design.mountain/process/polishing/001")]
@@ -64,6 +83,21 @@ public sealed class WarehouseSnapshotAndVisualTests
         public bool TryGetExact(ArtAssetKey key, out UnityEngine.Sprite sprite) { LastExactKey = key.Value; sprite = null; return false; }
         public bool TryResolve(ArtAssetKey key, out UnityEngine.Sprite sprite) { LastResolveKey = key.Value; sprite = null; return false; }
         public UnityEngine.Sprite GetRequired(ArtAssetKey key) => throw new NotSupportedException();
+        public System.Collections.Generic.IReadOnlyList<UnityEngine.Sprite> GetProcessFrames(
+            string rawStoneContentId,
+            string designId,
+            ProcessVisualStage stage) => Array.Empty<UnityEngine.Sprite>();
+        public bool TryGetProcessFramesExact(
+            string rawStoneContentId,
+            string designId,
+            ProcessVisualStage stage,
+            out System.Collections.Generic.IReadOnlyList<UnityEngine.Sprite> frames,
+            out string error)
+        {
+            frames = Array.Empty<UnityEngine.Sprite>();
+            error = "not configured";
+            return false;
+        }
     }
 }
 }

@@ -59,6 +59,41 @@ public interface IGameSaveService
     Task<SaveLoadResult> LoadAsync(CancellationToken cancellationToken = default);
 }
 
+/// <summary>可选的存储能力：把无法读取的存档文件改名保留，避免被后续保存覆盖。</summary>
+public interface ISaveQuarantineStore
+{
+    /// <summary>返回被隔离后的文件路径；槽位下没有文件时返回空集合。</summary>
+    Task<IReadOnlyList<string>> QuarantineAsync(string slot, CancellationToken cancellationToken);
+}
+
+public static class GameSaveServiceExtensions
+{
+    /// <summary>
+    /// 启动时加载存档。所有存档代际都无法读取时交给 onUnreadable 记录，并以全新状态继续；
+    /// 恢复提交失败等其他异常仍然向上传播。
+    /// </summary>
+    public static async Task<SaveLoadResult> LoadOrStartFreshAsync(
+        this IGameSaveService saveService,
+        Action<SaveCorruptionException> onUnreadable,
+        CancellationToken cancellationToken = default)
+    {
+        if (saveService == null)
+        {
+            throw new ArgumentNullException(nameof(saveService));
+        }
+
+        try
+        {
+            return await saveService.LoadAsync(cancellationToken);
+        }
+        catch (SaveCorruptionException exception)
+        {
+            onUnreadable?.Invoke(exception);
+            return SaveLoadResult.NotFound;
+        }
+    }
+}
+
 public enum StoredSaveKind
 {
     Primary = 0,

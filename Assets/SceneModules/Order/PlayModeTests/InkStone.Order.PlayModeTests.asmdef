@@ -3,8 +3,10 @@
   "rootNamespace": "InkStone.SceneModules.Order.PlayModeTests",
   "references": [
     "InkStone.Bootstrap",
+    "InkStone.Global.Contracts",
     "InkStone.SceneModules.Contracts",
     "InkStone.Order",
+    "InkStone.Shared",
     "Unity.ugui"
   ],
   "includePlatforms": [],
@@ -16,5 +18,7 @@
   "defineConstraints": [],
   "versionDefines": [],
   "noEngineReferences": false,
-  "optionalUnityReferences": ["TestAssemblies"]
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
 }

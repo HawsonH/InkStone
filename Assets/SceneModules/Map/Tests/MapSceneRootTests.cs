@@ -2,9 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using InkStone.Shared;
 using InkStone.Global.Contracts.Navigation;
 using InkStone.SceneModules.Map.Contracts;
 using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,133 +16,138 @@ namespace InkStone.SceneModules.Map.Tests
 
 public sealed class MapSceneRootTests
 {
-    private GameObject _owner = null!;
+    private const string ScenePath = "Assets/SceneModules/Map/Scenes/Map.unity";
+
     private MapSceneRoot _root = null!;
-    private RectTransform _container = null!;
-    private Text _empty = null!;
-    private Text _feedback = null!;
-    private Button _return = null!;
 
     [SetUp]
     public void SetUp()
     {
-        _owner = new GameObject("MapSceneRoot");
-        _root = _owner.AddComponent<MapSceneRoot>();
-        _container = new GameObject("LocationsContainer", typeof(RectTransform)).GetComponent<RectTransform>();
-        _container.SetParent(_owner.transform);
-        var template = CreateRow();
-        _empty = Text("EmptyText", _owner.transform);
-        _feedback = Text("FeedbackText", _owner.transform);
-        _return = Button("ReturnButton", _owner.transform);
-        var serialized = new UnityEditor.SerializedObject(_root);
-        serialized.FindProperty("_locationsContainer").objectReferenceValue = _container;
-        serialized.FindProperty("_locationRowTemplate").objectReferenceValue = template;
-        serialized.FindProperty("_emptyText").objectReferenceValue = _empty;
-        serialized.FindProperty("_feedbackText").objectReferenceValue = _feedback;
-        serialized.FindProperty("_returnButton").objectReferenceValue = _return;
-        serialized.ApplyModifiedPropertiesWithoutUndo();
+        var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        _root = scene.GetRootGameObjects()
+            .SelectMany(owner => owner.GetComponentsInChildren<MapSceneRoot>(true))
+            .Single();
     }
 
     [TearDown]
-    public void TearDown() => UnityEngine.Object.DestroyImmediate(_owner);
+    public void TearDown() => _root.Dispose();
 
     [Test]
-    public void RequestLocations_AreRenderedDynamically()
+    public void RequestLocations_ConfigureAuthoredRegions()
     {
-        Start(new[] { Location("custom-a"), Location("custom-b") });
-        var rows = Rows();
-        Assert.That(rows.Select(row => row.name), Is.EqualTo(new[] { "LocationRow-custom-a", "LocationRow-custom-b" }));
-        Assert.That(rows[0].GetComponentsInChildren<Text>(true).Single(text => text.name == "MaterialText").text, Is.EqualTo("Material: 材质 custom-a"));
-        Assert.That(_empty.gameObject.activeSelf, Is.False);
+        var locations = new[] { Location("location.duan-quarry") };
+        Start(locations);
+
+        Assert.That(ActiveMarkers(), Has.Length.EqualTo(1));
+        _root.SelectRegion(0);
+        Assert.That(_root.SelectedRegionIndex, Is.EqualTo(0));
+        Assert.That(_root.MapDescription, Does.Contain("石材：端石"));
+        Assert.That(_root.CanEnterQuarry, Is.True);
     }
 
-    [TestCase(0)]
-    [TestCase(1)]
-    [TestCase(2)]
-    public void EachLocation_CanBeSelectedAndDisablesAllButtons(int index)
+    [Test]
+    public void RegisteredLocation_CanCompleteDirectMapSelection()
     {
-        var locations = ThreeLocations();
+        var locations = new[] { Location("location.duan-quarry") };
         Start(locations);
-        var rows = Rows();
-        rows[index].SelectButton.onClick.Invoke();
-        _return.onClick.Invoke();
+
+        _root.SelectRegion(0);
+        Assert.That(_root.SelectedRegionIndex, Is.EqualTo(0));
+        Assert.That(_root.CanEnterQuarry, Is.True);
+
+        _root.EnterQuarry();
+        Assert.That(_root.Completion.IsCompleted, Is.True);
         var result = _root.Completion.GetAwaiter().GetResult();
         Assert.That(result.Outcome, Is.EqualTo(MapOutcome.TravelRequested));
-        Assert.That(result.LocationId, Is.EqualTo(locations[index].LocationId));
-        Assert.That(rows.All(row => !row.SelectButton.interactable), Is.True);
-        Assert.That(_return.interactable, Is.False);
-        Assert.That(_feedback.text, Is.EqualTo($"Selected: {locations[index].DisplayName}"));
+        Assert.That(result.LocationId, Is.EqualTo(locations[0].LocationId));
+        Assert.That(_root.CanEnterQuarry, Is.False);
     }
 
     [Test]
-    public void EmptyRequest_RendersNoRowsAndCanReturn()
+    public void LockedOrExhaustedLocation_StaysOnMapAndDoesNotComplete()
+    {
+        var locations = new[]
+        {
+            new MapLocationSnapshot("location.duan-quarry", "锁定地点", "描述", "material.duan", "端石", 1, false, "尚未解锁"),
+            new MapLocationSnapshot("location.duan-quarry", "疲劳地点", "描述", "material.duan", "端石", 3, true)
+        };
+        Start(locations, currentStamina: 2);
+
+        _root.SelectRegion(0);
+        Assert.That(_root.CanEnterQuarry, Is.False);
+        _root.EnterQuarry();
+        Assert.That(_root.Completion.IsCompleted, Is.False);
+        Assert.That(_root.FeedbackMessage, Does.Contain("尚未解锁"));
+
+        _root.HideFeedback();
+        _root.SelectRegion(1);
+        Assert.That(_root.CanEnterQuarry, Is.False);
+        _root.EnterQuarry();
+        Assert.That(_root.Completion.IsCompleted, Is.False);
+        Assert.That(_root.FeedbackMessage, Does.Contain("体力不足"));
+    }
+
+    [Test]
+    public void EmptyRequest_DisablesRegionSelectionAndCanReturn()
     {
         Start(Array.Empty<MapLocationSnapshot>());
-        Assert.That(Rows(), Is.Empty);
-        Assert.That(_empty.gameObject.activeSelf, Is.True);
-        Assert.That(_empty.text, Is.EqualTo("No locations are available."));
-        _return.onClick.Invoke();
+
+        Assert.That(ActiveMarkers(), Is.Empty);
+        _root.SelectRegion(0);
+        Assert.That(_root.SelectedRegionIndex, Is.EqualTo(-1));
+        Assert.That(_root.CanEnterQuarry, Is.False);
+
+        _root.ReturnToEntrance();
+        Assert.That(_root.Completion.IsCompleted, Is.True);
         var result = _root.Completion.GetAwaiter().GetResult();
         Assert.That(result.Outcome, Is.EqualTo(MapOutcome.Cancelled));
         Assert.That(result.LocationId, Is.Null);
-        Assert.That(_feedback.text, Is.EqualTo("Map selection cancelled."));
-        Assert.That(_return.interactable, Is.False);
     }
 
-    private void Start(IReadOnlyList<MapLocationSnapshot> locations)
+    [Test]
+    public void MarkerPosition_RefreshesAfterTheCoveredMapRectChanges()
+    {
+        Start(new[] { Location("location.duan-quarry") });
+        var marker = ActiveMarkers().Single();
+        var mapPaper = _root.gameObject.scene.GetRootGameObjects()
+            .SelectMany(owner => owner.GetComponentsInChildren<Image>(true))
+            .Single(image => image.name == "MapPaper");
+        var cover = mapPaper.GetComponent<FullscreenCoverImage>();
+
+        _root.RefreshLayoutIfNeeded();
+        var initialPosition = marker.RectTransform.localPosition;
+        cover.enabled = false;
+        mapPaper.rectTransform.sizeDelta *= .75f;
+
+        _root.RefreshLayoutIfNeeded();
+
+        Assert.That((marker.RectTransform.localPosition - initialPosition).sqrMagnitude, Is.GreaterThan(.01f));
+    }
+
+    private void Start(IReadOnlyList<MapLocationSnapshot> locations, int currentStamina = 20)
     {
         var context = new SceneModuleContext(MapSceneId.Value, CancellationToken.None, new SilentLogger());
         _root.Initialize(context);
-        _root.Initialize(context, new MapRequest(locations, 20));
+        _root.Initialize(context, new MapRequest(locations, currentStamina));
         ((ISceneModule)_root).Start();
+
+        // Direct EditMode interaction should not start presentation coroutines.
+        _root.enabled = false;
     }
-
-    private MapLocationRowView[] Rows() => _container.GetComponentsInChildren<MapLocationRowView>(false);
-
-    private MapLocationRowView CreateRow()
-    {
-        var owner = new GameObject("LocationRowTemplate", typeof(RectTransform), typeof(MapLocationRowView));
-        owner.transform.SetParent(_container);
-        var row = owner.GetComponent<MapLocationRowView>();
-        var serialized = new UnityEditor.SerializedObject(row);
-        serialized.FindProperty("_nameText").objectReferenceValue = Text("LocationNameText", owner.transform);
-        serialized.FindProperty("_descriptionText").objectReferenceValue = Text("LocationDescriptionText", owner.transform);
-        serialized.FindProperty("_materialText").objectReferenceValue = Text("MaterialText", owner.transform);
-        serialized.FindProperty("_selectButton").objectReferenceValue = Button("SelectButton", owner.transform);
-        serialized.ApplyModifiedPropertiesWithoutUndo();
-        owner.SetActive(false);
-        return row;
-    }
-
-    private static Text Text(string name, Transform parent)
-    {
-        var owner = new GameObject(name, typeof(RectTransform), typeof(Text));
-        owner.transform.SetParent(parent);
-        return owner.GetComponent<Text>();
-    }
-
-    private static Button Button(string name, Transform parent)
-    {
-        var owner = new GameObject(name, typeof(RectTransform), typeof(Button));
-        owner.transform.SetParent(parent);
-        return owner.GetComponent<Button>();
-    }
-
-    private static IReadOnlyList<MapLocationSnapshot> ThreeLocations() => new[]
-    {
-        Location("duan"),
-        Location("songhua"),
-        Location("she")
-    };
 
     private static MapLocationSnapshot Location(string id) => new(
         id,
-        "地点 " + id,
-        "描述 " + id,
-        "material." + id,
-        "材质 " + id,
+        "端溪采石场",
+        "已开放的端石采集地点。",
+        "material.duan",
+        "端石",
         1,
         true);
+
+    private MapLocationMarkerView[] ActiveMarkers() => _root.gameObject.scene.GetRootGameObjects()
+        .SelectMany(owner => owner.GetComponentsInChildren<MapLocationMarkerView>(true))
+        .Where(marker => marker.gameObject.activeInHierarchy)
+        .ToArray();
 
     private sealed class SilentLogger : ISceneModuleLogger
     {

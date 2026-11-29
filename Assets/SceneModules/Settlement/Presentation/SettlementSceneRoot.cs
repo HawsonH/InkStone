@@ -4,8 +4,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using InkStone.GameContent.Art;
 using InkStone.Global.Contracts.Navigation;
+using InkStone.Shared;
 using InkStone.SceneModules.Settlement.Contracts;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace InkStone.SceneModules.Settlement
@@ -55,10 +57,11 @@ public sealed class SettlementSceneRoot : MonoBehaviour, ISceneModule<Settlement
     void ISceneModule.Start()
     {
         if (_context == null || _request == null) throw new InvalidOperationException("Settlement must receive a request before it starts.");
+        SceneModuleViewport.EnsureCamera(gameObject.scene);
+        SceneModuleViewport.EnsureCover(gameObject.scene, "Background");
         RefreshView();
         _cancellationRegistration = _context.CancellationToken.Register(Cancel);
     }
-
     private void Awake()
     {
         ReplaceFontsForChineseText();
@@ -69,7 +72,7 @@ public sealed class SettlementSceneRoot : MonoBehaviour, ISceneModule<Settlement
 
     private void Update()
     {
-        if (!_submitted && (Input.GetKeyDown(KeyCode.Escape))) Cancel();
+        if (!_submitted && Keyboard.current?.escapeKey.wasPressedThisFrame == true) Cancel();
     }
 
     public void ConfirmStore()
@@ -78,7 +81,7 @@ public sealed class SettlementSceneRoot : MonoBehaviour, ISceneModule<Settlement
         _submitted = true;
         returnButton.interactable = false;
         warehouseButton.interactable = false;
-        feedbackText.text = "结算完成，正在入库";
+        InkStone.Shared.LocalizedText.Set(feedbackText, "成品已保存，正在打开仓库");
         SetFeedback(true);
         StartCoroutine(CompleteStoreAfterFeedback());
     }
@@ -105,11 +108,17 @@ public sealed class SettlementSceneRoot : MonoBehaviour, ISceneModule<Settlement
 
     private void RefreshView()
     {
-        inkstoneNameText.text = _request.DesignDisplayName;
-        qualityText.text = _request.QualityDisplayName;
-        scoreText.text = $"{_request.TotalScore} / 100";
-        valueText.text = $"{_request.Value} 铜钱";
-        detailText.text = $"原石：{_request.SourceStone.MaterialDisplayName} · {_request.SourceStone.GradeDisplayName}";
+        InkStone.Shared.LocalizedText.Set(inkstoneNameText, _request.DesignDisplayName);
+        if (scoreText != null) scoreText.gameObject.SetActive(false);
+        InkStone.Shared.LocalizedText.Set(qualityText, "评价：{0}", _request.QualityDisplayName);
+        InkStone.Shared.LocalizedText.Set(valueText, "价值：{0} 银两", _request.Value);
+        InkStone.Shared.LocalizedText.Set(detailText, "材质：{0} · {1}\n纹样：{2}",
+            _request.SourceStone.MaterialDisplayName, _request.SourceStone.GradeDisplayName, _request.DesignDisplayName);
+        if (!string.IsNullOrWhiteSpace(_request.FeedbackMessage))
+        {
+            InkStone.Shared.LocalizedText.Set(feedbackText, _request.FeedbackMessage);
+            SetFeedback(true);
+        }
         ResolveFinishedVisual();
     }
 
@@ -117,7 +126,7 @@ public sealed class SettlementSceneRoot : MonoBehaviour, ISceneModule<Settlement
     {
         if (artCatalog == null || finishedVisual == null) return;
         var key = ArtAssetKey.Finished(_request.SourceStone.RawStoneContentId, _request.DesignId, FinishedSpriteRole.Main);
-        if (artCatalog.TryResolve(key, out var sprite)) finishedVisual.sprite = sprite;
+        if (artCatalog.TryGetExact(key, out var sprite)) finishedVisual.sprite = sprite;
     }
 
     private void SetFeedback(bool visible)
@@ -131,8 +140,7 @@ public sealed class SettlementSceneRoot : MonoBehaviour, ISceneModule<Settlement
 
     private void ReplaceFontsForChineseText()
     {
-        _runtimeChineseFont = Font.CreateDynamicFontFromOSFont(
-            new[] { "Microsoft YaHei", "Noto Sans CJK SC", "Droid Sans Fallback", "PingFang SC" }, 30);
+        _runtimeChineseFont = InkStone.Shared.UI.UiTheme.SharedFont;
         if (_runtimeChineseFont == null) return;
         foreach (var text in GetComponentsInChildren<Text>(true)) text.font = _runtimeChineseFont;
     }
@@ -145,7 +153,6 @@ public sealed class SettlementSceneRoot : MonoBehaviour, ISceneModule<Settlement
         if (!_completed) _completion.TrySetResult(SettlementResult.Cancelled());
         if (returnButton != null) returnButton.onClick.RemoveListener(Cancel);
         if (warehouseButton != null) warehouseButton.onClick.RemoveListener(ConfirmStore);
-        if (_runtimeChineseFont != null) Destroy(_runtimeChineseFont);
     }
 }
 }

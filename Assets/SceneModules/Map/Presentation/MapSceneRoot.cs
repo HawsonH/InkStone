@@ -3,9 +3,12 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using InkStone.GameContent.Art;
 using InkStone.Global.Contracts.Navigation;
+using InkStone.Shared;
 using InkStone.SceneModules.Map.Contracts;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace InkStone.SceneModules.Map
@@ -16,71 +19,63 @@ namespace InkStone.SceneModules.Map
     public sealed class MapSceneRoot : MonoBehaviour, ISceneModule<MapRequest, MapResult>
     {
         [System.Serializable]
-        private sealed class MineData
-        {
-            public string Name;
-            public string Description;
-
-            public MineData(string name, string description)
-            {
-                Name = name;
-                Description = description;
-            }
-        }
-
-        [System.Serializable]
         private sealed class RegionData
         {
             public string Name;
-            public string Description;
-            public MineData[] Mines;
+            public LocationCatalogEntry Presentation;
 
-            public RegionData(string name, string description, params MineData[] mines)
+            public RegionData(string name, LocationCatalogEntry presentation)
             {
                 Name = name;
-                Description = description;
-                Mines = mines;
+                Presentation = presentation;
             }
         }
 
-        [Header("Pages")]
-        [SerializeField] private CanvasGroup mapPage;
-        [SerializeField] private CanvasGroup minePage;
+        private sealed class MarkerBinding
+        {
+            public MarkerBinding(int regionIndex, MapLocationMarkerView view, bool ownsInstance)
+            {
+                RegionIndex = regionIndex;
+                View = view;
+                OwnsInstance = ownsInstance;
+            }
+
+            public int RegionIndex { get; }
+            public MapLocationMarkerView View { get; }
+            public bool OwnsInstance { get; }
+        }
+
+        [Header("Location content")]
+        [SerializeField] private LocationCatalog locationCatalog;
+        [SerializeField] private Image mapOverviewImage;
+        [SerializeField] private RectTransform mapMarkerContainer;
+        [SerializeField] private MapLocationMarkerView mapLocationMarkerPrefab;
+        [SerializeField] private MapLocationMarkerView[] authoredLocationMarkers;
 
         [Header("Map page")]
-        [SerializeField] private Button[] regionButtons;
-        [SerializeField] private Image[] regionMarks;
+        [SerializeField] private CanvasGroup mapPage;
+        [FormerlySerializedAs("regionButtons")]
+        [SerializeField] private Button[] legacyRegionButtons;
+        [FormerlySerializedAs("regionMarks")]
+        [SerializeField] private Image[] legacyRegionMarks;
         [SerializeField] private Text mapDescriptionText;
         [SerializeField] private Text mapStatusText;
-        [SerializeField] private Button openMinesButton;
+        [FormerlySerializedAs("openMinesButton")]
+        [SerializeField] private Button enterQuarryButton;
+        [SerializeField] private Text enterQuarryButtonText;
         [SerializeField] private Button returnButton;
-
-        [Header("Mine page")]
-        [SerializeField] private Text currentRegionText;
-        [SerializeField] private Text demoCopperText;
-        [SerializeField] private GameObject[] mineCards;
-        [SerializeField] private Button[] mineButtons;
-        [SerializeField] private Image[] mineCardImages;
-        [SerializeField] private Text[] mineNameTexts;
-        [SerializeField] private Text mineDescriptionText;
-        [SerializeField] private Text mineStatusText;
-        [SerializeField] private Button enterMineButton;
-        [SerializeField] private Text enterMineButtonText;
-        [SerializeField] private Button returnMapButton;
 
         [Header("Feedback")]
         [SerializeField] private CanvasGroup feedbackPanel;
         [SerializeField] private Text feedbackText;
         [SerializeField] private Button feedbackCloseButton;
 
-        private readonly Color selectedColor = new Color(0.67f, 0.14f, 0.11f, 1f);
         private readonly List<Sprite> runtimeArtSprites = new List<Sprite>();
+        private readonly List<MarkerBinding> markerBindings = new List<MarkerBinding>();
 
         private RegionData[] regions;
         private int selectedRegionIndex = -1;
-        private int selectedMineIndex = -1;
-        private bool isEnterMineProcessing;
-        private Coroutine transitionRoutine;
+        private bool isNavigationProcessing;
         private Coroutine feedbackRoutine;
         private Font runtimeChineseFont;
         private readonly TaskCompletionSource<MapResult> completion =
@@ -91,30 +86,30 @@ namespace InkStone.SceneModules.Map
         private bool initialized;
         private bool started;
         private bool disposed;
+        private Rect lastOverviewRect = new(float.NaN, float.NaN, float.NaN, float.NaN);
+        private Rect lastMarkerContainerRect = new(float.NaN, float.NaN, float.NaN, float.NaN);
+        private Sprite lastOverviewSprite;
+        private bool markerLayoutDirty;
 
         public SceneId Id => MapSceneId.Value;
 
         public Task<MapResult> Completion => completion.Task;
 
         public int SelectedRegionIndex => selectedRegionIndex;
-        public int SelectedMineIndex => selectedMineIndex;
         public bool IsMapPageVisible => mapPage != null && mapPage.gameObject.activeSelf && mapPage.alpha > 0.99f;
-        public bool IsMinePageVisible => minePage != null && minePage.gameObject.activeSelf && minePage.alpha > 0.99f;
-        public bool CanOpenMines => openMinesButton != null && openMinesButton.interactable;
-        public bool CanEnterMine => enterMineButton != null && enterMineButton.interactable;
+        public bool CanEnterQuarry => enterQuarryButton != null && enterQuarryButton.interactable;
         public string MapDescription => mapDescriptionText == null ? string.Empty : mapDescriptionText.text;
-        public string MineDescription => mineDescriptionText == null ? string.Empty : mineDescriptionText.text;
-        public string CurrentRegionLabel => currentRegionText == null ? string.Empty : currentRegionText.text;
+        public string CurrentRegionLabel => selectedRegionIndex >= 0 && regions != null && selectedRegionIndex < regions.Length
+            ? regions[selectedRegionIndex].Name : string.Empty;
         public string FeedbackMessage => feedbackText == null ? string.Empty : feedbackText.text;
         public bool IsFeedbackVisible => feedbackPanel != null && feedbackPanel.gameObject.activeSelf;
 
         private void Awake()
         {
-            isEnterMineProcessing = false;
-            BuildLocalData();
+            isNavigationProcessing = false;
             ApplyChineseFontFallback();
-            ApplyStaticUiArt();
             BindInteractions();
+            BindMapOverview();
             ShowInitialState();
         }
 
@@ -145,9 +140,9 @@ namespace InkStone.SceneModules.Map
         void ISceneModule.Start()
         {
             ThrowIfDisposed();
-            if (!initialized || context == null || request == null)
+            if (!initialized)
             {
-                throw new InvalidOperationException("The map scene must be fully initialized before Start().");
+                throw new InvalidOperationException("The map scene must be initialized before it starts.");
             }
 
             if (started)
@@ -156,16 +151,37 @@ namespace InkStone.SceneModules.Map
             }
 
             started = true;
+            SceneModuleViewport.EnsureCamera(gameObject.scene);
+            BuildRequestData();
+            SceneModuleViewport.EnsureCover(mapOverviewImage);
+            ShowInitialState();
+            markerLayoutDirty = true;
             cancellationRegistration = context.CancellationToken.Register(Dispose);
         }
 
+        private void LateUpdate() => RefreshLayoutIfNeeded();
+
+        public void RefreshLayoutIfNeeded()
+        {
+            if (!started || mapOverviewImage == null || mapMarkerContainer == null)
+            {
+                return;
+            }
+
+            var overviewRect = mapOverviewImage.rectTransform.rect;
+            var markerContainerRect = mapMarkerContainer.rect;
+            var overviewSprite = mapOverviewImage.sprite;
+            if (!markerLayoutDirty && overviewRect == lastOverviewRect && markerContainerRect == lastMarkerContainerRect &&
+                overviewSprite == lastOverviewSprite)
+            {
+                return;
+            }
+
+            RefreshMarkerPositions();
+        }
         private void OnDestroy()
         {
             Dispose();
-            if (runtimeChineseFont != null)
-            {
-                Destroy(runtimeChineseFont);
-            }
 
             foreach (var sprite in runtimeArtSprites)
             {
@@ -176,285 +192,241 @@ namespace InkStone.SceneModules.Map
             }
 
             runtimeArtSprites.Clear();
+            ClearMarkers();
         }
 
-        private void BuildLocalData()
+        private void BuildRequestData()
         {
-            regions = new[]
+            BindMapOverview();
+            markerLayoutDirty = true;
+            ClearMarkers();
+            HideAuthoredMarkers();
+            regions = new RegionData[request.Locations.Count];
+            for (var index = 0; index < request.Locations.Count; index++)
             {
-                new RegionData(
-                    "七星岩",
-                    "七星岩一带山水环抱，岩层纹理清晰，适合寻找质地稳定的端石。",
-                    new MineData("七星浅坑", "靠近湖岸的浅层采区，石料较易开采，适合初步探索。"),
-                    new MineData("七星深坑", "位于岩层深处，石材纹理更丰富，但需要更谨慎地进行采掘。")),
-                new RegionData(
-                    "北岭",
-                    "北岭地势较高，矿层分布在山岭之间，石材常带有自然层理。",
-                    new MineData("北岭东坑", "朝向东侧山谷的矿坑，日照充足，适合观察岩层走向。"),
-                    new MineData("北岭西坑", "位于背阴岩壁附近，矿层更紧密，适合寻找细腻石材。")),
-                new RegionData(
-                    "端溪",
-                    "端溪是端砚石的重要产地，溪谷与岩壁之间蕴藏着多种优质端石。",
-                    new MineData("老坑", "历史悠久的矿坑，石材细腻温润，是端砚制作的重要来源。"),
-                    new MineData("麻子坑", "矿层纹理多变，石材常具有独特的自然质感。"),
-                    new MineData("坑仔岩", "岩层较为稳定，适合寻找形状完整、便于设计的石料。"))
-            };
-        }
+                var location = request.Locations[index];
+                LocationCatalogEntry presentation = null;
+                if (locationCatalog != null)
+                {
+                    locationCatalog.TryGetLocation(location.LocationId, out presentation);
+                }
+                regions[index] = new RegionData(
+                    location.DisplayName,
+                    presentation);
 
-        private void ApplyChineseFontFallback()
-        {
-            runtimeChineseFont = Font.CreateDynamicFontFromOSFont(
-                new[] { "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "Arial Unicode MS", "Arial" }, 30);
-            if (runtimeChineseFont == null)
-            {
-                return;
-            }
-
-            foreach (var label in FindObjectsByType<Text>(FindObjectsInactive.Include))
-            {
-                label.font = runtimeChineseFont;
-            }
-        }
-
-        private void ApplyStaticUiArt()
-        {
-            ApplyImageArt("InkBackground", "MapBackground");
-            HideMapPaperIllustrations();
-            ApplyFramedPanel("MapDescriptionPanel", "MapUI/MapOverview/cards/card_back_landscape");
-            ApplyFramedPanel("MineField", "MapUI/MapOverview/cards/card_back_landscape");
-            ApplyFramedPanel("MineDescriptionPanel", "MapUI/MapOverview/cards/card_back_landscape");
-            foreach (var mineCard in mineCardImages)
-            {
-                ApplyFramedPanel(mineCard, "MapUI/MapOverview/cards/card_back_landscape");
-            }
-
-            ApplyTitleFrames();
-
-            ApplyButtonArt(regionButtons, new[]
-            {
-                "MapUI/MapOverview/buttons/btn_qixingyan",
-                "MapUI/MapOverview/buttons/btn_beiling",
-                "MapUI/MapOverview/buttons/btn_duanxi"
-            });
-            ApplyButtonArt(openMinesButton, "MapUI/MapOverview/buttons/btn_enter");
-            ApplyButtonArt(returnButton, "MapUI/MapOverview/buttons/btn_return");
-            ApplyButtonArt(returnMapButton, "MapUI/MapOverview/buttons/btn_return");
-            ApplyButtonArt(enterMineButton, "MapUI/MapOverview/buttons/btn_enter");
-        }
-
-        private void ApplyTitleFrames()
-        {
-            foreach (var titleArea in FindObjectsByType<RectTransform>(FindObjectsInactive.Include))
-            {
-                if (titleArea.name != "TitleArea")
+                if (TryGetPresentationIssue(location.LocationId, presentation, out _))
                 {
                     continue;
                 }
 
-                var frame = titleArea.GetComponent<Image>();
-                if (frame == null)
-                {
-                    frame = titleArea.gameObject.AddComponent<Image>();
-                }
+                CreateMarker(index, location.LocationId, presentation);
+            }
 
-                frame.raycastTarget = false;
-                ApplySprite(frame, "MapUI/MapOverview/cards/card_back_landscape", false, true);
-                foreach (var label in titleArea.GetComponentsInChildren<Text>(true))
-                {
-                    label.color = label.name == "Title"
-                        ? new Color(.20f, .14f, .09f, 1f)
-                        : new Color(.48f, .30f, .12f, 1f);
-                }
+            foreach (var button in legacyRegionButtons)
+            {
+                if (button != null) button.gameObject.SetActive(false);
+            }
+
+            foreach (var mark in legacyRegionMarks)
+            {
+                if (mark != null) mark.gameObject.SetActive(false);
             }
         }
 
-        private void HideMapPaperIllustrations()
+        private void BindMapOverview()
         {
-            var mapPaper = FindDescendant(mapPage == null ? null : mapPage.transform, "MapPaper");
-            if (mapPaper == null)
+            if (locationCatalog == null || locationCatalog.MapOverview == null || mapOverviewImage == null)
             {
                 return;
             }
 
-            var paperImage = mapPaper.GetComponent<Image>();
-            if (paperImage != null)
-            {
-                paperImage.enabled = false;
-            }
-
-            for (var i = 0; i < mapPaper.childCount; i++)
-            {
-                var child = mapPaper.GetChild(i);
-                if (child.name.EndsWith("RegionButton", StringComparison.Ordinal))
-                {
-                    continue;
-                }
-
-                child.gameObject.SetActive(false);
-            }
+            mapOverviewImage.sprite = locationCatalog.MapOverview;
+            mapOverviewImage.color = Color.white;
+            mapOverviewImage.preserveAspect = true;
         }
 
-        private static Transform FindDescendant(Transform parent, string objectName)
+        private bool TryGetPresentationIssue(
+            string locationId,
+            LocationCatalogEntry presentation,
+            out string issue)
         {
-            if (parent == null)
+            if (locationCatalog == null)
             {
-                return null;
+                issue = "地点汇总表未配置。";
+                return true;
             }
 
-            if (parent.name == objectName)
+            if (locationCatalog.MapOverview == null || mapOverviewImage == null)
             {
-                return parent;
+                issue = $"总地图 '{locationCatalog.MapId}' 缺少 Overview 图。";
+                return true;
             }
 
-            for (var i = 0; i < parent.childCount; i++)
+            if (presentation == null)
             {
-                var found = FindDescendant(parent.GetChild(i), objectName);
-                if (found != null)
-                {
-                    return found;
-                }
+                issue = $"地点 '{locationId}' 未登记在 LocationCatalog 中。";
+                return true;
+            }
+
+            if (presentation.MapPin == null)
+            {
+                issue = $"地点 '{locationId}' 缺少地图图标。";
+                return true;
+            }
+
+            if (presentation.Assets == null || presentation.Assets.Background == null || presentation.Assets.Stone == null)
+            {
+                issue = $"地点 '{locationId}' 缺少完整矿场资产包。";
+                return true;
+            }
+
+            if (mapMarkerContainer == null || mapLocationMarkerPrefab == null)
+            {
+                issue = "地图地点标记 Prefab 或容器未配置。";
+                return true;
+            }
+
+            issue = string.Empty;
+            return false;
+        }
+
+        private void CreateMarker(int regionIndex, string locationId, LocationCatalogEntry presentation)
+        {
+            var marker = FindAuthoredMarker(locationId);
+            var ownsInstance = marker == null;
+            if (marker == null)
+            {
+                marker = Instantiate(mapLocationMarkerPrefab, mapMarkerContainer);
+                marker.name = $"LocationMarker.{presentation.LocationId}";
+            }
+            marker.gameObject.SetActive(true);
+            marker.Bind(presentation.MapPin, true, () => SelectRegion(regionIndex));
+            markerBindings.Add(new MarkerBinding(regionIndex, marker, ownsInstance));
+        }
+
+        private MapLocationMarkerView FindAuthoredMarker(string locationId)
+        {
+            foreach (var marker in authoredLocationMarkers ?? Array.Empty<MapLocationMarkerView>())
+            {
+                if (marker != null && marker.MatchesLocation(locationId)) return marker;
             }
 
             return null;
         }
 
-        private void ApplyButtonArt(Button[] buttons, string[] resourcePaths)
+        private void HideAuthoredMarkers()
         {
-            var count = Mathf.Min(buttons.Length, resourcePaths.Length);
-            for (var i = 0; i < count; i++)
+            foreach (var marker in authoredLocationMarkers ?? Array.Empty<MapLocationMarkerView>())
             {
-                ApplyButtonArt(buttons[i], resourcePaths[i]);
+                if (marker != null) marker.gameObject.SetActive(false);
             }
         }
 
-        private void ApplyButtonArt(Button button, string resourcePath)
+        private void ClearMarkers()
         {
-            if (button == null)
+            foreach (var binding in markerBindings)
             {
-                return;
-            }
-
-            ApplySprite(button.GetComponent<Image>(), resourcePath, true, false);
-            foreach (var label in button.GetComponentsInChildren<Text>(true))
-            {
-                label.enabled = false;
-            }
-        }
-
-        private void ApplyImageArt(string objectName, string resourcePath)
-        {
-            foreach (var image in FindObjectsByType<Image>(FindObjectsInactive.Include))
-            {
-                if (image.name == objectName)
+                if (binding.View == null) continue;
+                binding.View.Dispose();
+                if (binding.OwnsInstance)
                 {
-                    ApplySprite(image, resourcePath, false, true);
-                    return;
+                    if (Application.isPlaying) Destroy(binding.View.gameObject);
+                    else DestroyImmediate(binding.View.gameObject);
+                }
+                else binding.View.gameObject.SetActive(false);
+            }
+
+            markerBindings.Clear();
+        }
+
+        private void RefreshMarkerPositions()
+        {
+            if (mapOverviewImage == null || mapMarkerContainer == null || mapOverviewImage.sprite == null) return;
+            lastOverviewRect = mapOverviewImage.rectTransform.rect;
+            lastMarkerContainerRect = mapMarkerContainer.rect;
+            lastOverviewSprite = mapOverviewImage.sprite;
+            markerLayoutDirty = false;
+            var rect = GetOverviewContentRect(mapOverviewImage, locationCatalog.MapContentNormalizedRect);
+            foreach (var binding in markerBindings)
+            {
+                if (binding.View == null || binding.RegionIndex < 0 || binding.RegionIndex >= regions.Length) continue;
+                var normalized = regions[binding.RegionIndex].Presentation.NormalizedMapPosition;
+                var imagePoint = new Vector2(
+                    rect.xMin + normalized.x * rect.width,
+                    rect.yMin + (1f - normalized.y) * rect.height);
+                var worldPoint = mapOverviewImage.rectTransform.TransformPoint(imagePoint);
+                binding.View.RectTransform.localPosition = mapMarkerContainer.InverseTransformPoint(worldPoint);
+                binding.View.transform.SetAsLastSibling();
+            }
+        }
+
+        private static Rect GetOverviewContentRect(Image image, Rect normalizedContentRect)
+        {
+            var rect = image.rectTransform.rect;
+            if (image.preserveAspect && image.sprite != null && rect.height > 0f)
+            {
+                var spriteAspect = image.sprite.rect.width / image.sprite.rect.height;
+                var rectAspect = rect.width / rect.height;
+                if (rectAspect > spriteAspect)
+                {
+                    var width = rect.height * spriteAspect;
+                    rect = new Rect(rect.center.x - width * .5f, rect.yMin, width, rect.height);
+                }
+                else
+                {
+                    var height = rect.width / spriteAspect;
+                    rect = new Rect(rect.xMin, rect.center.y - height * .5f, rect.width, height);
                 }
             }
+
+            return new Rect(
+                rect.xMin + normalizedContentRect.xMin * rect.width,
+                rect.yMin + normalizedContentRect.yMin * rect.height,
+                normalizedContentRect.width * rect.width,
+                normalizedContentRect.height * rect.height);
         }
 
-        private void ApplyFramedPanel(string objectName, string resourcePath)
+        private void OnRectTransformDimensionsChange()
         {
-            foreach (var image in FindObjectsByType<Image>(FindObjectsInactive.Include))
+            if (started) markerLayoutDirty = true;
+        }
+        private void ApplyChineseFontFallback()
+        {
+            runtimeChineseFont = InkStone.Shared.UI.UiTheme.SharedFont;
+
+            foreach (var label in FindObjectsByType<Text>(FindObjectsInactive.Include))
             {
-                if (image.name == objectName)
-                {
-                    ApplyFramedPanel(image, resourcePath);
-                    return;
-                }
+                if (label.gameObject.scene != gameObject.scene) continue;
+                label.font = runtimeChineseFont;
             }
-        }
-
-        private void ApplyFramedPanel(Image image, string resourcePath)
-        {
-            ApplySprite(image, resourcePath, false, true);
-            // The artwork itself supplies the parchment centre; remove only the legacy solid overlay.
-            image.fillCenter = true;
-            HideSolidSurfaceChildren(image.transform);
-        }
-
-        private static void HideSolidSurfaceChildren(Transform root)
-        {
-            foreach (var image in root.GetComponentsInChildren<Image>(true))
-            {
-                if (image.transform != root && image.name == "Surface")
-                {
-                    image.gameObject.SetActive(false);
-                }
-            }
-        }
-
-        private void ApplySprite(Image image, string resourcePath, bool preserveAspect, bool sliced)
-        {
-            if (image == null)
-            {
-                return;
-            }
-
-            var texture = Resources.Load<Texture2D>(resourcePath);
-            if (texture == null)
-            {
-                Debug.LogWarning($"Map UI art was not found: {resourcePath}");
-                return;
-            }
-
-            var sprite = Sprite.Create(
-                texture,
-                new Rect(0f, 0f, texture.width, texture.height),
-                new Vector2(.5f, .5f),
-                100f,
-                0u,
-                SpriteMeshType.FullRect,
-                GetFrameBorder(resourcePath));
-            runtimeArtSprites.Add(sprite);
-            image.sprite = sprite;
-            image.type = sliced ? Image.Type.Sliced : Image.Type.Simple;
-            image.preserveAspect = preserveAspect;
-            image.color = Color.white;
-        }
-
-        private static Vector4 GetFrameBorder(string resourcePath)
-        {
-            return resourcePath.Contains("card_frame_portrait", StringComparison.Ordinal)
-                ? new Vector4(108f, 108f, 108f, 108f)
-                : new Vector4(130f, 130f, 130f, 130f);
         }
 
         private void BindInteractions()
         {
-            for (var i = 0; i < regionButtons.Length; i++)
-            {
-                var index = i;
-                regionButtons[i].onClick.AddListener(() => SelectRegion(index));
-            }
-
-            for (var i = 0; i < mineButtons.Length; i++)
-            {
-                var index = i;
-                mineButtons[i].onClick.AddListener(() => SelectMine(index));
-            }
-
-            openMinesButton.onClick.AddListener(OpenMinePage);
-            returnMapButton.onClick.AddListener(ReturnToMap);
-            enterMineButton.onClick.AddListener(EnterMine);
-            returnButton.onClick.AddListener(ReturnToEntrance);
-            feedbackCloseButton.onClick.AddListener(HideFeedback);
+            if (enterQuarryButton != null) enterQuarryButton.onClick.AddListener(EnterQuarry);
+            if (returnButton != null) returnButton.onClick.AddListener(ReturnToEntrance);
+            if (feedbackCloseButton != null) feedbackCloseButton.onClick.AddListener(HideFeedback);
         }
 
         private void ShowInitialState()
         {
-            mapPage.gameObject.SetActive(true);
-            mapPage.alpha = 1f;
-            mapPage.interactable = true;
-            mapPage.blocksRaycasts = true;
-            minePage.gameObject.SetActive(false);
-            feedbackPanel.gameObject.SetActive(false);
-            openMinesButton.interactable = false;
-            mapDescriptionText.text = "请选择一处采石区域，查看可进入的矿坑。";
-            mapStatusText.text = "山水有迹 · 端石有灵";
-            RefreshDemoCopperText();
+            if (mapPage != null)
+            {
+                mapPage.gameObject.SetActive(true);
+                mapPage.alpha = 1f;
+                mapPage.interactable = true;
+                mapPage.blocksRaycasts = true;
+            }
+            if (feedbackPanel != null) feedbackPanel.gameObject.SetActive(false);
+            if (enterQuarryButton != null) enterQuarryButton.interactable = false;
+            if (mapDescriptionText != null) InkStone.Shared.LocalizedText.Set(mapDescriptionText, "请选择肇庆府的一处采石地点，查看石材与体力消耗。");
+            if (mapStatusText != null)
+            {
+                InkStone.Shared.LocalizedText.Set(mapStatusText, locationCatalog != null && locationCatalog.MapOverview != null
+                    ? "肇庆府 · 端石有灵"
+                    : "总地图资源未配置");
+            }
             ResetRegionVisuals();
-            ResetMineSelection();
         }
 
         public void SelectRegion(int index)
@@ -464,99 +436,96 @@ namespace InkStone.SceneModules.Map
                 return;
             }
 
-            selectedRegionIndex = index;
-            mapDescriptionText.text = regions[index].Description;
-            mapStatusText.text = $"已选择区域：{regions[index].Name}";
-            openMinesButton.interactable = true;
-            UpdateRegionVisuals();
-            Pulse(regionButtons[index].transform, 1.12f);
-            Press(regionButtons[index].transform);
-        }
-
-        public void OpenMinePage()
-        {
-            if (selectedRegionIndex < 0)
+            if (TryGetPresentationIssue(request.Locations[index].LocationId, regions[index].Presentation, out var presentationIssue))
             {
+                ShowFeedback(presentationIssue);
                 return;
             }
 
-            PopulateMines();
-            Press(openMinesButton.transform);
-            StartPageTransition(mapPage, minePage);
-        }
-
-        private void PopulateMines()
-        {
-            var region = regions[selectedRegionIndex];
-            currentRegionText.text = $"当前区域：{region.Name}";
-            for (var i = 0; i < mineCards.Length; i++)
+            selectedRegionIndex = index;
+            var location = request.Locations[index];
+            if (location.IsUnlocked)
+                LocalizedText.Set(mapDescriptionText, "{0}\n石材：{1} · 体力消耗：{2}",
+                    location.Description, location.MaterialDisplayName, location.StaminaCost);
+            else
+                LocalizedText.Set(mapDescriptionText, "{0}\n{1}", location.Description, location.LockReason);
+            var canEnter = location.IsUnlocked && request.CurrentStamina >= location.StaminaCost;
+            if (canEnter)
+                LocalizedText.Set(mapStatusText, "已选择地点：{0}", regions[index].Name);
+            else if (location.IsUnlocked)
+                LocalizedText.Set(mapStatusText, "体力不足：进入需要 {0} 点体力", location.StaminaCost);
+            else
+                LocalizedText.Set(mapStatusText, string.IsNullOrWhiteSpace(location.LockReason) ? "该地点暂未解锁" : location.LockReason);
+            if (enterQuarryButton != null) enterQuarryButton.interactable = canEnter && !isNavigationProcessing;
+            RefreshDirectEnterButtonLabel(canEnter);
+            UpdateRegionVisuals();
+            foreach (var binding in markerBindings)
             {
-                var active = i < region.Mines.Length;
-                mineCards[i].SetActive(active);
-                if (active)
+                if (binding.RegionIndex == index)
                 {
-                    mineNameTexts[i].text = region.Mines[i].Name;
+                    Pulse(binding.View.transform, 1.12f);
+                    Press(binding.View.transform);
                 }
             }
-
-            ResetMineSelection();
         }
 
-        public void SelectMine(int index)
+        public void EnterQuarry()
         {
-            if (selectedRegionIndex < 0 || index < 0 || index >= regions[selectedRegionIndex].Mines.Length)
+            if (isNavigationProcessing)
             {
                 return;
             }
 
-            selectedMineIndex = index;
-            var mine = regions[selectedRegionIndex].Mines[index];
-            mineDescriptionText.text = $"{mine.Name}\n{mine.Description}";
-            mineStatusText.text = $"已选择矿坑：{mine.Name}";
-            RefreshEnterMineButton();
-            UpdateMineVisuals();
-            Pulse(mineButtons[index].transform, 1.08f);
-            Press(mineButtons[index].transform);
-        }
+            isNavigationProcessing = true;
+            RefreshEnterQuarryButton();
 
-        public void EnterMine()
-        {
-            if (isEnterMineProcessing)
+            if (selectedRegionIndex < 0 || selectedRegionIndex >= request.Locations.Count)
             {
+                ShowFeedback("请先选择一处采石地点。");
+                isNavigationProcessing = false;
+                RefreshEnterQuarryButton();
                 return;
             }
 
-            isEnterMineProcessing = true;
-            RefreshEnterMineButton();
-
-            if (!HasValidMineSelection())
+            var location = request.Locations[selectedRegionIndex];
+            if (TryGetPresentationIssue(location.LocationId, regions[selectedRegionIndex].Presentation, out var presentationIssue))
             {
-                isEnterMineProcessing = false;
-                RefreshEnterMineButton();
+                ShowFeedback(presentationIssue);
+                isNavigationProcessing = false;
+                RefreshEnterQuarryButton();
+                return;
+            }
+            if (!location.IsUnlocked)
+            {
+                ShowFeedback(string.IsNullOrWhiteSpace(location.LockReason) ? "该地点暂未解锁。" : location.LockReason);
+                isNavigationProcessing = false;
+                RefreshEnterQuarryButton();
                 return;
             }
 
-            var mine = regions[selectedRegionIndex].Mines[selectedMineIndex];
-            ShowFeedback($"即将进入 {mine.Name} 开始采石。\n体力消耗与原石入库将由正式流程结算。");
-            Pulse(mineButtons[selectedMineIndex].transform, 1.08f);
-            Press(enterMineButton.transform);
-
-            if (request.Locations.Count > 0)
+            if (request.CurrentStamina < location.StaminaCost)
             {
-                var location = request.Locations[Mathf.Clamp(selectedRegionIndex, 0, request.Locations.Count - 1)];
-                Complete(MapResult.TravelRequested(location.LocationId));
+                ShowFeedback($"体力不足：进入 {location.DisplayName} 需要 {location.StaminaCost} 点体力。");
+                isNavigationProcessing = false;
+                RefreshEnterQuarryButton();
+                return;
             }
-        }
 
-        public void ReturnToMap()
-        {
-            ResetMineSelection();
-            Press(returnMapButton.transform);
-            StartPageTransition(minePage, mapPage);
+            Press(enterQuarryButton != null ? enterQuarryButton.transform : transform);
+
+            Complete(MapResult.TravelRequested(location.LocationId));
         }
 
         public void ReturnToEntrance()
         {
+            if (isNavigationProcessing)
+            {
+                return;
+            }
+
+            isNavigationProcessing = true;
+            if (enterQuarryButton != null) enterQuarryButton.interactable = false;
+            if (returnButton != null) returnButton.interactable = false;
             Complete(MapResult.Cancelled());
         }
 
@@ -589,53 +558,29 @@ namespace InkStone.SceneModules.Map
             }
         }
 
-        private void ResetMineSelection()
+        private void RefreshEnterQuarryButton()
         {
-            selectedMineIndex = -1;
-            RefreshEnterMineButton();
-
-            if (mineDescriptionText != null)
-            {
-                mineDescriptionText.text = "请选择一个矿坑，查看端石矿层简介。";
-            }
-
-            if (mineStatusText != null)
-            {
-                mineStatusText.text = "循岩脉而行 · 择一坑探石";
-            }
-
-            UpdateMineVisuals();
+            var location = selectedRegionIndex >= 0 && request != null && selectedRegionIndex < request.Locations.Count
+                ? request.Locations[selectedRegionIndex]
+                : null;
+            var hasPresentation = location != null && !TryGetPresentationIssue(
+                location.LocationId,
+                regions[selectedRegionIndex].Presentation,
+                out _);
+            var canEnter = hasPresentation && location.IsUnlocked && request.CurrentStamina >= location.StaminaCost && !isNavigationProcessing;
+            if (enterQuarryButton != null) enterQuarryButton.interactable = canEnter;
+            RefreshDirectEnterButtonLabel(canEnter);
         }
 
-        private bool HasValidMineSelection()
+        private void RefreshDirectEnterButtonLabel(bool canEnter)
         {
-            return selectedRegionIndex >= 0 &&
-                   selectedRegionIndex < regions.Length &&
-                   selectedMineIndex >= 0 &&
-                   selectedMineIndex < regions[selectedRegionIndex].Mines.Length;
-        }
-
-        private void RefreshDemoCopperText()
-        {
-            if (demoCopperText != null)
-            {
-                demoCopperText.gameObject.SetActive(false);
-            }
-        }
-
-        private void RefreshEnterMineButton()
-        {
-            if (enterMineButton == null)
+            if (enterQuarryButtonText == null)
             {
                 return;
             }
 
-            var hasSelection = HasValidMineSelection();
-            enterMineButton.interactable = hasSelection && !isEnterMineProcessing;
-            if (enterMineButtonText != null)
-            {
-                enterMineButtonText.text = hasSelection ? "进入采石" : "请选择矿坑";
-            }
+            enterQuarryButtonText.enabled = true;
+            InkStone.Shared.LocalizedText.Set(enterQuarryButtonText, selectedRegionIndex < 0 ? "选择地点" : canEnter ? "进入采石" : "暂不可进入");
         }
 
         private void ResetRegionVisuals()
@@ -646,88 +591,10 @@ namespace InkStone.SceneModules.Map
 
         private void UpdateRegionVisuals()
         {
-            for (var i = 0; i < regionMarks.Length; i++)
+            foreach (var binding in markerBindings)
             {
-                var selected = i == selectedRegionIndex;
-                regionMarks[i].color = selected ? new Color(1f, .82f, .78f, 1f) : Color.white;
-                regionButtons[i].transform.localScale = selected ? Vector3.one * 1.08f : Vector3.one;
-                var outline = regionMarks[i].GetComponent<Outline>();
-                if (outline != null)
-                {
-                    outline.effectColor = selected ? new Color(0.95f, 0.66f, 0.42f, 1f) : new Color(0.74f, 0.64f, 0.45f, 0.7f);
-                    outline.effectDistance = selected ? new Vector2(5f, -5f) : new Vector2(2f, -2f);
-                }
+                if (binding.View != null) binding.View.SetSelected(binding.RegionIndex == selectedRegionIndex);
             }
-        }
-
-        private void UpdateMineVisuals()
-        {
-            if (mineCardImages == null)
-            {
-                return;
-            }
-
-            for (var i = 0; i < mineCardImages.Length; i++)
-            {
-                var selected = i == selectedMineIndex;
-                mineCardImages[i].color = selected ? new Color(1f, .86f, .76f, 1f) : Color.white;
-                mineButtons[i].transform.localScale = selected ? Vector3.one * 1.05f : Vector3.one;
-                var outline = mineCardImages[i].GetComponent<Outline>();
-                if (outline != null)
-                {
-                    outline.effectColor = selected ? selectedColor : new Color(0.15f, 0.25f, 0.22f, 0.55f);
-                    outline.effectDistance = selected ? new Vector2(5f, -5f) : new Vector2(2f, -2f);
-                }
-            }
-        }
-
-        private void StartPageTransition(CanvasGroup from, CanvasGroup to)
-        {
-            if (!isActiveAndEnabled)
-            {
-                from.alpha = 0f;
-                from.interactable = false;
-                from.blocksRaycasts = false;
-                from.gameObject.SetActive(false);
-                to.gameObject.SetActive(true);
-                to.alpha = 1f;
-                to.interactable = true;
-                to.blocksRaycasts = true;
-                return;
-            }
-
-            if (transitionRoutine != null)
-            {
-                StopCoroutine(transitionRoutine);
-            }
-
-            transitionRoutine = StartCoroutine(FadePages(from, to));
-        }
-
-        private IEnumerator FadePages(CanvasGroup from, CanvasGroup to)
-        {
-            from.interactable = false;
-            from.blocksRaycasts = false;
-            for (var time = 0f; time < 0.22f; time += Time.unscaledDeltaTime)
-            {
-                from.alpha = 1f - time / 0.22f;
-                yield return null;
-            }
-
-            from.alpha = 0f;
-            from.gameObject.SetActive(false);
-            to.gameObject.SetActive(true);
-            to.alpha = 0f;
-            for (var time = 0f; time < 0.28f; time += Time.unscaledDeltaTime)
-            {
-                to.alpha = time / 0.28f;
-                yield return null;
-            }
-
-            to.alpha = 1f;
-            to.interactable = true;
-            to.blocksRaycasts = true;
-            transitionRoutine = null;
         }
 
         private void ShowFeedback(string message)
@@ -737,7 +604,7 @@ namespace InkStone.SceneModules.Map
                 StopCoroutine(feedbackRoutine);
             }
 
-            feedbackText.text = message;
+            InkStone.Shared.LocalizedText.Set(feedbackText, message);
             feedbackPanel.gameObject.SetActive(true);
             if (!isActiveAndEnabled)
             {
@@ -768,8 +635,8 @@ namespace InkStone.SceneModules.Map
 
         public void HideFeedback()
         {
-            isEnterMineProcessing = false;
-            RefreshEnterMineButton();
+            isNavigationProcessing = false;
+            RefreshEnterQuarryButton();
 
             if (!isActiveAndEnabled)
             {

@@ -10,6 +10,16 @@ public static class PolishingWaxingSceneId
     public static readonly SceneId Value = new SceneId("module.polishing-waxing");
 }
 
+public static class PolishingSceneId
+{
+    public static readonly SceneId Value = new SceneId("module.polishing");
+}
+
+public static class WaxingSceneId
+{
+    public static readonly SceneId Value = new SceneId("module.waxing");
+}
+
 public sealed class PolishingWaxingRequest : SceneRequest
 {
     private readonly IReadOnlyList<ProcessScoreSnapshot> _completedScores;
@@ -73,6 +83,13 @@ public sealed class PolishingWaxingResult : SceneResult
             PolishingWaxingOutcome.Succeeded,
             polishingScore,
             waxingScore);
+    }
+
+    public static PolishingWaxingResult CompletedPolishing(int polishingScore)
+    {
+        ContractGuards.EnsureScore(polishingScore, nameof(polishingScore));
+        return new PolishingWaxingResult(
+            PolishingWaxingOutcome.Succeeded, polishingScore, null);
     }
 
     public static PolishingWaxingResult CompletedWaxing(int waxingScore)

@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using InkStone.Global.Contracts.Navigation;
+using InkStone.Global.Contracts.Localization;
 using InkStone.SceneModules.Settings.Contracts;
 using NUnit.Framework;
 using UnityEngine;
@@ -16,11 +17,11 @@ public sealed class SettingsSceneRootTests
     private Slider _soundEffects;
     private Text _musicValue;
     private Text _soundEffectsValue;
+    private Toggle _chineseLanguage;
+    private Toggle _englishLanguage;
+    private Toggle _haptics;
     private Button _save;
     private Button _back;
-    private Button _help;
-    private Button _about;
-    private Button _exit;
 
     [SetUp]
     public void SetUp()
@@ -31,22 +32,25 @@ public sealed class SettingsSceneRootTests
         _soundEffects = new GameObject("SoundEffectsVolumeSlider", typeof(Slider)).GetComponent<Slider>();
         _musicValue = new GameObject("MusicVolumeValue", typeof(Text)).GetComponent<Text>();
         _soundEffectsValue = new GameObject("SoundEffectsVolumeValue", typeof(Text)).GetComponent<Text>();
+        _chineseLanguage = new GameObject("ChineseLanguageToggle", typeof(Toggle)).GetComponent<Toggle>();
+        _englishLanguage = new GameObject("EnglishLanguageToggle", typeof(Toggle)).GetComponent<Toggle>();
+        _haptics = new GameObject("HapticsToggle", typeof(Toggle)).GetComponent<Toggle>();
         _save = CreateButton("SaveButton");
         _back = CreateButton("BackButton");
-        _help = CreateButton("HelpButton");
-        _about = CreateButton("AboutButton");
-        _exit = CreateButton("ExitButton");
         var serialized = new UnityEditor.SerializedObject(_root);
         serialized.FindProperty("musicVolumeSlider").objectReferenceValue = _music;
         serialized.FindProperty("soundEffectsVolumeSlider").objectReferenceValue = _soundEffects;
         serialized.FindProperty("musicVolumeValueText").objectReferenceValue = _musicValue;
         serialized.FindProperty("soundEffectsVolumeValueText").objectReferenceValue = _soundEffectsValue;
+        serialized.FindProperty("chineseLanguageToggle").objectReferenceValue = _chineseLanguage;
+        serialized.FindProperty("englishLanguageToggle").objectReferenceValue = _englishLanguage;
+        serialized.FindProperty("hapticsToggle").objectReferenceValue = _haptics;
         serialized.FindProperty("saveButton").objectReferenceValue = _save;
         serialized.FindProperty("backButton").objectReferenceValue = _back;
-        serialized.FindProperty("helpButton").objectReferenceValue = _help;
-        serialized.FindProperty("aboutButton").objectReferenceValue = _about;
-        serialized.FindProperty("exitButton").objectReferenceValue = _exit;
         serialized.ApplyModifiedPropertiesWithoutUndo();
+        foreach (var component in new Component[] { _music, _soundEffects, _musicValue, _soundEffectsValue,
+                     _chineseLanguage, _englishLanguage, _haptics, _save, _back })
+            component.transform.SetParent(_owner.transform);
     }
 
     [TearDown]
@@ -63,11 +67,30 @@ public sealed class SettingsSceneRootTests
         Assert.That(_soundEffectsValue.text, Is.EqualTo("68%"));
         _save.onClick.Invoke();
 
+        Assert.That(_root.Completion.IsCompleted, Is.True);
         var result = _root.Completion.GetAwaiter().GetResult();
         Assert.That(result.Outcome, Is.EqualTo(SettingsOutcome.SaveRequested));
         Assert.That(result.MusicVolume, Is.EqualTo(.345f));
         Assert.That(result.SoundEffectsVolume, Is.EqualTo(.675f));
+        Assert.That(result.Language, Is.EqualTo(GameLanguage.ChineseSimplified));
+        Assert.That(result.HapticsEnabled, Is.True);
         Assert.That(_music.interactable && _soundEffects.interactable && _save.interactable && _back.interactable, Is.False);
+    }
+
+    [Test]
+    public void Save_ReturnsSelectedEnglishLanguage()
+    {
+        var context = new SceneModuleContext(SettingsSceneId.Value, CancellationToken.None, new SilentLogger());
+        _root.Initialize(context);
+        _root.Initialize(context, new SettingsRequest(.6f, .8f, GameLanguage.English));
+        ((ISceneModule)_root).Start();
+        _englishLanguage.isOn = true;
+        _chineseLanguage.isOn = false;
+        _save.onClick.Invoke();
+
+        Assert.That(_root.Completion.IsCompleted, Is.True);
+        var result = _root.Completion.GetAwaiter().GetResult();
+        Assert.That(result.Language, Is.EqualTo(GameLanguage.English));
     }
 
     [Test]
@@ -77,17 +100,41 @@ public sealed class SettingsSceneRootTests
         _music.value = .2f;
         _back.onClick.Invoke();
 
+        Assert.That(_root.Completion.IsCompleted, Is.True);
         var result = _root.Completion.GetAwaiter().GetResult();
         Assert.That(result.Outcome, Is.EqualTo(SettingsOutcome.Cancelled));
         Assert.That(result.MusicVolume, Is.Null);
         Assert.That(result.SoundEffectsVolume, Is.Null);
+        Assert.That(result.HapticsEnabled, Is.Null);
     }
 
     [Test]
-    public void PlaceholderButtons_AreDisabled()
+    public void SaveAndRapidBackSubmitHapticsOnlyOnce()
     {
-        Start(.5f, .5f);
-        Assert.That(_help.interactable && _about.interactable && _exit.interactable, Is.False);
+        Start(.6f, .8f);
+        Assert.That(_haptics.isOn, Is.True);
+        _haptics.isOn = false;
+        _save.onClick.Invoke();
+        _back.onClick.Invoke();
+        Assert.That(_root.Completion.Result.Outcome, Is.EqualTo(SettingsOutcome.SaveRequested));
+        Assert.That(_root.Completion.Result.HapticsEnabled, Is.False);
+        Assert.That(_haptics.interactable, Is.False);
+    }
+
+    [Test]
+    public void BackDiscardsHapticsEdit()
+    {
+        Start(.6f, .8f);
+        _haptics.isOn = false;
+        _back.onClick.Invoke();
+        Assert.That(_root.Completion.Result.HapticsEnabled, Is.Null);
+    }
+
+    [Test]
+    public void LegacySaveLeavesHapticsUnchangedAndLegacyRequestDefaultsOn()
+    {
+        Assert.That(new SettingsRequest(.5f).HapticsEnabled, Is.True);
+        Assert.That(SettingsResult.SaveRequested(.5f).HapticsEnabled, Is.Null);
     }
 
     private void Start(float music, float soundEffects)

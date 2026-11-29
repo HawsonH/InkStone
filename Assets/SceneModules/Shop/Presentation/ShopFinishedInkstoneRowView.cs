@@ -29,10 +29,10 @@ public sealed class ShopFinishedInkstoneRowView : MonoBehaviour, IDisposable
         RequireViewReferences();
         Dispose();
         var inkstone = item.Inkstone;
-        _nameText!.text = inkstone.DisplayName;
-        _routeText!.text = $"设计：{inkstone.DesignDisplayName}";
-        _totalScoreText!.text = $"品级：{inkstone.QualityDisplayName} · 总评分：{inkstone.TotalScore}";
-        _salePriceText!.text = $"售价：{item.SalePrice} 铜钱";
+        InkStone.Shared.LocalizedText.Set(_nameText!, inkstone.DisplayName);
+        InkStone.Shared.LocalizedText.Set(_routeText!, $"设计：{inkstone.DesignDisplayName}");
+        InkStone.Shared.LocalizedText.Set(_totalScoreText!, $"品级：{inkstone.QualityDisplayName} · 总评分：{inkstone.TotalScore}");
+        InkStone.Shared.LocalizedText.Set(_salePriceText!, $"售价：{item.SalePrice} 铜钱");
         _onSelected = onSelected ?? throw new ArgumentNullException(nameof(onSelected));
         _selectButton!.interactable = true;
         _selectButton.onClick.AddListener(NotifySelected);

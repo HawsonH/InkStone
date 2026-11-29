@@ -7,6 +7,25 @@
 - `Shapes/`：按形状、材质筛选的原石内容树，以及每块原石独占的端砚内容组。
 - `Grades/`：独立于主体图的品级徽章、边框、颜色和光效。
 
+## 当前内容分组
+
+- `Shapes/rectangle/Materials/material.duan/Raw/raw-stone.material.duan.rectangle/`：方砚原石与当前正式启用的五款设计。稳定设计 ID 保持不变：`plain`、`cloud`、`crane`、`landscape`、`bamboo` 分别对应栖鸟、流川、清篁、玄兽、疏梅。
+- `Shapes/bar/Materials/material.duan/Raw/raw-stone.material.duan.bar/`：条砚原石与古璧、岚壑、玄麟、疏梅、素心设计组。该组已按完整内容目录导入，但尚未加入地点掉落表或当前设计入口。
+
+每个设计组使用同一套职责目录：
+
+```text
+Draft/Main.png
+Draft/Thumbnail.png
+Finished/Main.png
+Finished/Thumbnail.png
+Process/Carving/001.png ...
+Process/Polishing/001.png ...
+Process/Waxing/001.png ...
+```
+
+`Process` 中的编号来自原始工程图，必须从 `001` 开始连续递增；不同设计或工序允许有不同帧数，禁止为了凑帧复制或生成替代图。
+
 ## 身份规则
 
 - `ShapeId` 和 `MaterialId` 是筛选维度，不是某张原石图片的唯一身份。

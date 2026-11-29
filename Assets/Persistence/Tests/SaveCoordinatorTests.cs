@@ -139,6 +139,126 @@ public sealed class SaveCoordinatorTests
     }
 
     [Test]
+    public async Task Load_WhenSaveHasSectionNoLongerPresent_IgnoresExtraSection()
+    {
+        var codec = new JsonSaveCodec();
+        var store = new MemorySaveStore(codec.EncodeDocument(CreateStateDocument(codec, ("a", 10), ("b", 20))));
+        var a = 1;
+        using var coordinator = new SaveCoordinator(new[] { CreateStateParticipant("a", () => a, value => a = value) }, store, codec);
+
+        var result = await coordinator.LoadAsync();
+
+        Assert.That(result, Is.EqualTo(SaveLoadResult.LoadedPrimary));
+        Assert.That(a, Is.EqualTo(10));
+    }
+
+    [Test]
+    public async Task Load_WhenSaveLacksNewSection_KeepsDefaultForMissingSystem()
+    {
+        var codec = new JsonSaveCodec();
+        var store = new MemorySaveStore(codec.EncodeDocument(CreateStateDocument(codec, ("a", 10))));
+        var a = 1;
+        var b = 7;
+        using var coordinator = new SaveCoordinator(
+            new[]
+            {
+                CreateStateParticipant("a", () => a, value => a = value),
+                CreateStateParticipant("b", () => b, value => b = value)
+            },
+            store,
+            codec);
+
+        var result = await coordinator.LoadAsync();
+
+        Assert.That(result, Is.EqualTo(SaveLoadResult.LoadedPrimary));
+        Assert.That(a, Is.EqualTo(10));
+        Assert.That(b, Is.EqualTo(7));
+    }
+
+    [Test]
+    public async Task Load_WhenEveryGenerationIsCorrupt_QuarantinesFilesAndAllowsFreshSave()
+    {
+        var systems = CreatePopulatedSystems();
+        using (var writer = CreateCoordinator(systems))
+        {
+            await writer.SaveAsync();
+            await writer.SaveAsync();
+        }
+
+        foreach (var extension in new[] { ".dat", ".tmp", ".bak" })
+        {
+            File.WriteAllText(Path.Combine(_directory, "autosave" + extension), "corrupt", Encoding.UTF8);
+        }
+
+        var target = new Systems(
+            new CurrencySystem(),
+            new StaminaSystem(1),
+            new WarehouseSystem(),
+            new OrderSystem());
+        using var reader = CreateCoordinator(target);
+
+        SaveCorruptionException thrown = null;
+        try
+        {
+            await reader.LoadAsync();
+        }
+        catch (SaveCorruptionException exception)
+        {
+            thrown = exception;
+        }
+
+        Assert.That(thrown, Is.Not.Null);
+
+        Assert.That(File.Exists(Path.Combine(_directory, "autosave.dat")), Is.False);
+        Assert.That(Directory.GetFiles(_directory, "autosave.corrupt-*.dat"), Has.Length.EqualTo(1));
+        Assert.That(Directory.GetFiles(_directory, "autosave.corrupt-*.bak"), Has.Length.EqualTo(1));
+        Assert.That(reader.IsSavingBlocked, Is.False);
+
+        await reader.SaveAsync();
+        using var reloaded = CreateCoordinator(new Systems(
+            new CurrencySystem(),
+            new StaminaSystem(1),
+            new WarehouseSystem(),
+            new OrderSystem()));
+        Assert.That(await reloaded.LoadAsync(), Is.EqualTo(SaveLoadResult.LoadedPrimary));
+    }
+
+    [Test]
+    public async Task LoadOrStartFresh_WhenSaveIsUnreadable_ReportsAndReturnsNotFound()
+    {
+        var codec = new JsonSaveCodec();
+        var store = new MemorySaveStore(Encoding.UTF8.GetBytes("corrupt"));
+        using var coordinator = new SaveCoordinator(
+            new[] { CreateStateParticipant("a", () => 0, _ => { }) },
+            store,
+            codec);
+        SaveCorruptionException reported = null;
+
+        var result = await coordinator.LoadOrStartFreshAsync(exception => reported = exception);
+
+        Assert.That(result, Is.EqualTo(SaveLoadResult.NotFound));
+        Assert.That(reported, Is.Not.Null);
+    }
+
+    [Test]
+    public void LoadOrStartFresh_WhenRestoreCommitFails_DoesNotSwallowRestoreFailure()
+    {
+        var codec = new JsonSaveCodec();
+        var store = new MemorySaveStore(codec.EncodeDocument(CreateStateDocument(codec, ("a", 10))));
+        var participant = new DelegateParticipant(
+            "a",
+            () => throw new NotSupportedException(),
+            (_, _) => new DelegatePreparedRestore(
+                () => throw new InvalidOperationException("commit failed"),
+                () => { }));
+        using var coordinator = new SaveCoordinator(new[] { participant }, store, codec);
+
+        Assert.That(
+            async () => await coordinator.LoadOrStartFreshAsync(_ => Assert.Fail("不应当按损坏处理。")),
+            Throws.TypeOf<SaveRestoreException>());
+    }
+
+    [Test]
     public async Task SaveAsync_CapturesSynchronouslyBeforeReturningTask()
     {
         var state = 10;
@@ -259,6 +379,30 @@ public sealed class SaveCoordinatorTests
             },
             new AtomicFileSaveStore(_directory),
             new JsonSaveCodec());
+    }
+
+    private static GameSaveDocument CreateStateDocument(JsonSaveCodec codec, params (string Key, int Value)[] sections)
+    {
+        var list = new List<SaveSection>();
+        foreach (var (key, value) in sections)
+        {
+            list.Add(new SaveSection(key, 1, codec.SerializeSection(new IntData { Value = value })));
+        }
+
+        return new GameSaveDocument(GameSaveDocument.CurrentFormatVersion, DateTimeOffset.UtcNow, list);
+    }
+
+    private static ISaveParticipant CreateStateParticipant(string key, Func<int> read, Action<int> write)
+    {
+        return new DelegateParticipant(
+            key,
+            () => new CapturedSaveSection(key, 1, new IntData { Value = read() }),
+            (section, codec) =>
+            {
+                var before = read();
+                var target = codec.DeserializeSection<IntData>(section.PayloadJson).Value;
+                return new DelegatePreparedRestore(() => write(target), () => write(before));
+            });
     }
 
     private static Systems CreatePopulatedSystems()

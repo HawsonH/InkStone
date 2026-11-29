@@ -4,7 +4,8 @@
   "references": [
     "InkStone.Global.Contracts",
     "InkStone.SceneModules.Contracts",
-    "InkStone.Quarry"
+    "InkStone.Quarry",
+    "InkStone.CraftPresentation"
   ],
   "includePlatforms": [
     "Editor"

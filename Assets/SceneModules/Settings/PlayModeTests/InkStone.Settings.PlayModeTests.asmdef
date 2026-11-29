@@ -1,7 +1,7 @@
 {
   "name": "InkStone.Settings.PlayModeTests",
   "rootNamespace": "InkStone.SceneModules.Settings.PlayModeTests",
-  "references": ["InkStone.Settings", "InkStone.Global.Contracts", "InkStone.SceneModules.Contracts"],
+  "references": ["InkStone.Settings", "InkStone.Global.Contracts", "InkStone.SceneModules.Contracts", "Unity.InputSystem", "Unity.InputSystem.TestFramework", "Unity.ugui"],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
 using System.IO;
+using InkStone.Shared;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -15,6 +16,7 @@ public static class ShopPageSceneAssetBuilder
     [MenuItem("InkStone/Build Shop Scene")]
     public static void Build()
     {
+        if (InkStone.Shared.UI.UiMigrationGuard.ValidateIfMigrated(ScenePath)) return;
         ConfigureArt();
         Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -28,6 +30,7 @@ public static class ShopPageSceneAssetBuilder
         serialized.ApplyModifiedPropertiesWithoutUndo();
         var eventSystem = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
         eventSystem.GetComponent<InputSystemUIInputModule>().AssignDefaultActions();
+        SceneModuleViewport.EnsureCamera(scene);
         EditorSceneManager.SaveScene(scene, ScenePath); EnsureBuildSettings(); AssetDatabase.SaveAssets();
     }
     private static void ConfigureArt()

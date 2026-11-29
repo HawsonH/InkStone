@@ -6,6 +6,9 @@
     "InkStone.Global.Runtime",
     "InkStone.SceneModules.Contracts",
     "InkStone.Home",
+    "InkStone.Shared",
+    "Unity.InputSystem",
+    "Unity.InputSystem.TestFramework",
     "Unity.ugui"
   ],
   "includePlatforms": [],

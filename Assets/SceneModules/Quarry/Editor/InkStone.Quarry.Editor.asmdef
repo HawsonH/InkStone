@@ -3,6 +3,8 @@
   "rootNamespace": "InkStone.SceneModules.Quarry.Editor",
   "references": [
     "InkStone.Quarry",
+    "InkStone.Shared",
+    "InkStone.GameContent.Art",
     "Unity.ugui",
     "Unity.InputSystem"
   ],

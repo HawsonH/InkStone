@@ -5,6 +5,8 @@
     "InkStone.Global.Contracts",
     "InkStone.SceneModules.Contracts",
     "InkStone.Home",
+    "InkStone.Home.Editor",
+    "InkStone.Shared",
     "InkStone.Bootstrap",
     "Unity.ugui"
   ],

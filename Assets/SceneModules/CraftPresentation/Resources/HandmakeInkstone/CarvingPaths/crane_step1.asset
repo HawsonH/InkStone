@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30804d4b35cffae43b3356339d7d714a, type: 3}
+  m_Name: crane_step1
+  m_EditorClassIdentifier: InkStone.CraftPresentation::InkStone.SceneModules.CraftPresentation.CarvingPathAsset
+  version: 3
+  rawStoneContentId: raw-stone.material.duan.rectangle
+  designId: design.crane-rectangle
+  transitionSequence: 2
+  strokes:
+  - id: crane_outline_1
+    closed: 0
+    points:
+    - {x: 0.51252884, y: 0.82947147}
+    - {x: 0.49789095, y: 0.83059937}
+    - {x: 0.48316467, y: 0.831875}
+    - {x: 0.46830383, y: 0.8322264}
+    - {x: 0.45316118, y: 0.83240384}
+    - {x: 0.43745005, y: 0.8336415}
+    - {x: 0.42088988, y: 0.8363557}
+    - {x: 0.4035924, y: 0.83944255}
+    - {x: 0.38587746, y: 0.8413078}
+    - {x: 0.36761495, y: 0.84209573}
+    - {x: 0.34847823, y: 0.8426904}
+    - {x: 0.32868415, y: 0.84255135}
+    - {x: 0.30905434, y: 0.84006274}
+    - {x: 0.29076004, y: 0.83358985}
+    - {x: 0.27522755, y: 0.82176924}
+    - {x: 0.26364297, y: 0.8040778}
+    - {x: 0.25576174, y: 0.7820087}
+    - {x: 0.24982445, y: 0.7586041}
+    - {x: 0.24441105, y: 0.73589414}
+    - {x: 0.23930068, y: 0.7140579}
+    - {x: 0.23417369, y: 0.6931043}
+    - {x: 0.22876588, y: 0.67311406}
+    - {x: 0.22391768, y: 0.6533663}
+    - {x: 0.21971512, y: 0.633582}
+    - {x: 0.2153778, y: 0.6142339}
+    - {x: 0.21127732, y: 0.59511244}
+    - {x: 0.20733805, y: 0.5760145}
+    - {x: 0.2029402, y: 0.55714446}
+    - {x: 0.19847418, y: 0.5382693}
+    - {x: 0.19369704, y: 0.51919514}
+    - {x: 0.18819739, y: 0.49992907}
+    - {x: 0.18303576, y: 0.48025852}
+    - {x: 0.17864972, y: 0.459998}

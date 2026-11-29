@@ -45,9 +45,29 @@ public sealed class WarehouseSaveParticipant : ISaveParticipant
         var inProgress = new List<InProgressInkstoneData>();
         var finished = new List<FinishedInkstoneData>();
         foreach (var item in data.Stones) stones.Add(ToDomain(item, legacyContent));
-        foreach (var item in data.InProgressInkstones) inProgress.Add(ToDomain(item, legacyContent));
+        foreach (var item in data.InProgressInkstones)
+        {
+            var domainItem = ToDomain(item, legacyContent);
+            if (domainItem.CurrentStage == ProductionStage.Design)
+            {
+                AddRecoveredDesignStone(stones, domainItem.SourceStone);
+                continue;
+            }
+
+            inProgress.Add(domainItem);
+        }
         foreach (var item in data.FinishedInkstones) finished.Add(ToDomain(item, legacyContent, legacySettlement));
         return new PreparedSaveRestore<WarehouseSnapshot>(_system.Restore, new WarehouseSnapshot(stones, inProgress, finished), _system.CaptureSnapshot());
+    }
+
+    private static void AddRecoveredDesignStone(ICollection<StoneData> stones, StoneData stone)
+    {
+        foreach (var existing in stones)
+        {
+            if (string.Equals(existing.StoneId, stone.StoneId, StringComparison.Ordinal)) return;
+        }
+
+        stones.Add(stone);
     }
 
     private static StoneSaveData ToData(StoneData value) => new StoneSaveData { StoneId = value.StoneId, RawStoneContentId = value.RawStoneContentId, ShapeId = value.ShapeId, MaterialId = value.MaterialId, GradeId = value.GradeId, BaseScore = value.BaseScore };

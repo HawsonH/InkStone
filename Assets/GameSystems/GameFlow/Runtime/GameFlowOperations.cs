@@ -12,6 +12,8 @@ namespace InkStone.GameSystems.GameFlow.Runtime
 /// <summary>跨体力、仓库、订单和货币系统执行带补偿的流程业务提交。</summary>
 public sealed class GameFlowOperations : IGameFlowOperations
 {
+    private const int StaminaPurchaseCoinCost = InkStone.Global.Contracts.Content.StaminaPurchaseRules.CoinCost;
+    private const int StaminaPurchaseGain = InkStone.Global.Contracts.Content.StaminaPurchaseRules.StaminaGain;
     private readonly ICurrencySystem _currency;
     private readonly IStaminaSystem _stamina;
     private readonly IWarehouseSystem _warehouse;
@@ -19,6 +21,10 @@ public sealed class GameFlowOperations : IGameFlowOperations
     private readonly IGameFlowContentCatalog _content;
     private readonly IFlowEntityIdGenerator _ids;
     private readonly IInkstoneSettlementCalculator _settlementCalculator;
+    private readonly Dictionary<string, FlowQuarryRoundOperationResult> _quarryRounds =
+        new Dictionary<string, FlowQuarryRoundOperationResult>(StringComparer.Ordinal);
+    private readonly QuarryDropGenerator _quarryDropGenerator;
+    private readonly IQuarryDropRandom _quarryDropRandom;
 
     public GameFlowOperations(
         ICurrencySystem currency,
@@ -27,7 +33,9 @@ public sealed class GameFlowOperations : IGameFlowOperations
         IOrderSystem orders,
         IGameFlowContentCatalog content,
         IFlowEntityIdGenerator ids = null,
-        IInkstoneSettlementCalculator settlementCalculator = null)
+        IInkstoneSettlementCalculator settlementCalculator = null,
+        QuarryDropGenerator quarryDropGenerator = null,
+        IQuarryDropRandom quarryDropRandom = null)
     {
         _currency = currency ?? throw new ArgumentNullException(nameof(currency));
         _stamina = stamina ?? throw new ArgumentNullException(nameof(stamina));
@@ -36,6 +44,48 @@ public sealed class GameFlowOperations : IGameFlowOperations
         _content = content ?? throw new ArgumentNullException(nameof(content));
         _ids = ids ?? new GuidFlowEntityIdGenerator();
         _settlementCalculator = settlementCalculator ?? new InkstoneSettlementCalculator();
+        _quarryDropGenerator = quarryDropGenerator ?? new QuarryDropGenerator();
+        _quarryDropRandom = quarryDropRandom ?? new SystemQuarryDropRandom();
+    }
+
+    public FlowMigrationOperationResult FinalizeLegacySettlements()
+    {
+        var before = _warehouse.CaptureSnapshot();
+        var legacyItems = new List<InProgressInkstoneData>();
+        foreach (var inkstone in before.InProgressInkstones)
+        {
+            if (inkstone.CurrentStage == ProductionStage.Settlement)
+            {
+                legacyItems.Add(inkstone);
+            }
+        }
+
+        if (legacyItems.Count == 0)
+        {
+            return FlowMigrationOperationResult.Success(0);
+        }
+
+        try
+        {
+            foreach (var inkstone in legacyItems)
+            {
+                var result = FinalizeInkstone(inkstone, inkstone.ProcessScores);
+                if (result.Succeeded)
+                {
+                    continue;
+                }
+
+                _warehouse.Restore(before);
+                return FlowMigrationOperationResult.Failed(result.Failure, result.Message);
+            }
+
+            return FlowMigrationOperationResult.Success(legacyItems.Count);
+        }
+        catch
+        {
+            _warehouse.Restore(before);
+            throw;
+        }
     }
 
     public FlowEntityOperationResult CompleteQuarry(string locationId, QuarryIntent intent)
@@ -80,6 +130,109 @@ public sealed class GameFlowOperations : IGameFlowOperations
         catch
         {
             _warehouse.Restore(warehouseBefore);
+            _stamina.Restore(staminaBefore);
+            throw;
+        }
+    }
+
+    public FlowQuarryRoundOperationResult CompleteQuarryRound(string locationId, string roundId)
+    {
+        if (string.IsNullOrWhiteSpace(roundId))
+        {
+            return FlowQuarryRoundOperationResult.Failed(FlowOperationFailure.InvalidState, "采石轮次 ID 不能为空。");
+        }
+
+        var normalizedRoundId = roundId.Trim();
+        if (_quarryRounds.TryGetValue(normalizedRoundId, out var cached)) return cached;
+        if (!_content.TryGetLocation(locationId, out var location) || !location.IsUnlocked)
+        {
+            return CacheRound(normalizedRoundId,
+                FlowQuarryRoundOperationResult.Failed(FlowOperationFailure.NotFound, "采石地点不存在或未解锁。"));
+        }
+
+        var staminaBefore = _stamina.CaptureSnapshot();
+        var warehouseBefore = _warehouse.CaptureSnapshot();
+        if (!_stamina.TryConsume(location.StaminaCost))
+        {
+            return CacheRound(normalizedRoundId,
+                FlowQuarryRoundOperationResult.Failed(FlowOperationFailure.InsufficientStamina, "体力不足。"));
+        }
+
+        try
+        {
+            var generated = _quarryDropGenerator.Generate(
+                location.QuarryDrops,
+                () => RequireNewId(_ids.NewStoneId(), "原石"),
+                _quarryDropRandom);
+            var stones = new List<StoneData>(generated.Length);
+            foreach (var generatedStone in generated)
+            {
+                var stone = new StoneData(
+                    generatedStone.StoneId,
+                    generatedStone.RawStoneContentId,
+                    generatedStone.ShapeId,
+                    generatedStone.MaterialId,
+                    generatedStone.GradeId,
+                    generatedStone.BaseScore);
+                stones.Add(stone);
+            }
+
+            var merged = new List<StoneData>(warehouseBefore.Stones.Count + stones.Count);
+            merged.AddRange(warehouseBefore.Stones);
+            merged.AddRange(stones);
+            _warehouse.Restore(new WarehouseSnapshot(
+                merged,
+                warehouseBefore.InProgressInkstones,
+                warehouseBefore.FinishedInkstones));
+            var rewards = new List<FlowQuarryReward>(stones.Count);
+            foreach (var stone in stones)
+            {
+                rewards.Add(new FlowQuarryReward(
+                    stone.StoneId,
+                    stone.RawStoneContentId,
+                    stone.ShapeId,
+                    stone.MaterialId,
+                    stone.GradeId,
+                    stone.BaseScore));
+            }
+            return CacheRound(normalizedRoundId, FlowQuarryRoundOperationResult.Success(rewards.AsReadOnly()));
+        }
+        catch
+        {
+            _warehouse.Restore(warehouseBefore);
+            _stamina.Restore(staminaBefore);
+            throw;
+        }
+    }
+
+    public FlowStaminaPurchaseOperationResult PurchaseStamina()
+    {
+        var staminaBefore = _stamina.CaptureSnapshot();
+        var currencyBefore = _currency.CaptureSnapshot();
+        if (staminaBefore.Current >= staminaBefore.Maximum)
+        {
+            return FlowStaminaPurchaseOperationResult.Failed(
+                staminaBefore.Current, staminaBefore.Maximum, currencyBefore.Coins,
+                FlowOperationFailure.InvalidState, "体力已满。");
+        }
+
+        if (!_currency.TrySpend(StaminaPurchaseCoinCost))
+        {
+            return FlowStaminaPurchaseOperationResult.Failed(
+                staminaBefore.Current, staminaBefore.Maximum, currencyBefore.Coins,
+                FlowOperationFailure.RequirementNotMet, "银两不足。" );
+        }
+
+        try
+        {
+            _stamina.Recover(StaminaPurchaseGain);
+            var staminaAfter = _stamina.CaptureSnapshot();
+            return FlowStaminaPurchaseOperationResult.Success(
+                staminaAfter.Current, staminaAfter.Maximum, _currency.Coins);
+        }
+        catch
+        {
+            _currency.Restore(currencyBefore);
             _stamina.Restore(staminaBefore);
             throw;
         }
@@ -146,14 +299,14 @@ public sealed class GameFlowOperations : IGameFlowOperations
             AppendScores(inkstone.ProcessScores, new ProcessScore(ProductionStage.Carving, intent.Score)));
     }
 
-    public FlowOperationResult CompletePolishingWaxing(
+    public FlowProductionOperationResult CompletePolishingWaxing(
         string productionId,
         PolishingWaxingIntent intent)
     {
         if (intent == null) throw new ArgumentNullException(nameof(intent));
         if (!_warehouse.TryGetInProgressInkstone(productionId, out var inkstone))
         {
-            return FlowOperationResult.Failed(FlowOperationFailure.NotFound);
+            return FlowProductionOperationResult.Failed(FlowOperationFailure.NotFound);
         }
 
         IReadOnlyList<ProcessScore> nextScores;
@@ -166,6 +319,19 @@ public sealed class GameFlowOperations : IGameFlowOperations
                 new ProcessScore(ProductionStage.Polishing, intent.PolishingScore.Value),
                 new ProcessScore(ProductionStage.Waxing, intent.WaxingScore.Value));
         }
+        else if (inkstone.CurrentStage == ProductionStage.Polishing &&
+                 intent.Kind == PolishingWaxingIntentKind.CompletedPolishing &&
+                 intent.PolishingScore.HasValue)
+        {
+            var result = ReplaceInProgress(
+                inkstone,
+                ProductionStage.Waxing,
+                AppendScores(inkstone.ProcessScores,
+                    new ProcessScore(ProductionStage.Polishing, intent.PolishingScore.Value)));
+            return result.Succeeded
+                ? FlowProductionOperationResult.Advanced()
+                : FlowProductionOperationResult.Failed(result.Failure, result.Message);
+        }
         else if (inkstone.CurrentStage == ProductionStage.Waxing &&
                  intent.Kind == PolishingWaxingIntentKind.CompletedWaxing &&
                  intent.WaxingScore.HasValue)
@@ -176,10 +342,10 @@ public sealed class GameFlowOperations : IGameFlowOperations
         }
         else
         {
-            return FlowOperationResult.Failed(FlowOperationFailure.InvalidState);
+            return FlowProductionOperationResult.Failed(FlowOperationFailure.InvalidState);
         }
 
-        return ReplaceInProgress(inkstone, ProductionStage.Settlement, nextScores);
+        return FinalizeInkstone(inkstone, nextScores);
     }
 
     public FlowEntityOperationResult ConfirmSettlement(string productionId)
@@ -189,34 +355,33 @@ public sealed class GameFlowOperations : IGameFlowOperations
             return FlowEntityOperationResult.Failed(failure);
         }
 
-        if (!HasRequiredScores(inkstone.ProcessScores))
+        var result = FinalizeInkstone(inkstone, inkstone.ProcessScores);
+        return result.Succeeded
+            ? FlowEntityOperationResult.Success(result.FinishedInkstoneId)
+            : FlowEntityOperationResult.Failed(result.Failure, result.Message);
+    }
+
+    public FlowOperationResult DeliverOrder(string orderId)
+    {
+        if (!_orders.TryGetOrder(orderId, out var order))
         {
-            return FlowEntityOperationResult.Failed(FlowOperationFailure.InvalidState);
+            return FlowOperationResult.Failed(FlowOperationFailure.NotFound, "订单已不存在，请刷新后重试。");
         }
 
-        var before = _warehouse.CaptureSnapshot();
-        try
+        FinishedInkstoneData selected = null;
+        foreach (var inkstone in _warehouse.CaptureSnapshot().FinishedInkstones)
         {
-            if (!_warehouse.TryTakeInProgressInkstone(productionId, out inkstone))
+            if (!order.Matches(inkstone) || !IsPreferredDeliveryCandidate(inkstone, selected))
             {
-                return FlowEntityOperationResult.Failed(FlowOperationFailure.Conflict);
+                continue;
             }
 
-            var finishedId = RequireNewId(_ids.NewFinishedInkstoneId(), "成品");
-            var settlement = _settlementCalculator.Calculate(inkstone.SourceStone, inkstone.ProcessScores);
-            _warehouse.AddFinishedInkstone(new FinishedInkstoneData(
-                finishedId,
-                inkstone.SourceStone,
-                inkstone.DesignId,
-                inkstone.ProcessScores,
-                settlement));
-            return FlowEntityOperationResult.Success(finishedId);
+            selected = inkstone;
         }
-        catch
-        {
-            _warehouse.Restore(before);
-            throw;
-        }
+
+        return selected == null
+            ? FlowOperationResult.Failed(FlowOperationFailure.RequirementNotMet, "仓库中没有符合要求的成品端砚。")
+            : DeliverOrder(orderId, selected.InkstoneId);
     }
 
     public FlowOperationResult DeliverOrder(string orderId, string inkstoneId)
@@ -300,35 +465,49 @@ public sealed class GameFlowOperations : IGameFlowOperations
 
     public FlowRouteOperationResult ResolveWarehouseSelection(
         string itemId,
-        WarehouseSelectionKind suggestedKind)
+        WarehouseSelectionKind expectedKind)
     {
-        if (_warehouse.TryGetStone(itemId, out _))
+        if (!Enum.IsDefined(typeof(WarehouseSelectionKind), expectedKind))
+        {
+            return FlowRouteOperationResult.Failed(FlowOperationFailure.InvalidState, "仓库项目类别无效。");
+        }
+
+        if (expectedKind == WarehouseSelectionKind.Stone && _warehouse.TryGetStone(itemId, out _))
         {
             return FlowRouteOperationResult.Success(FlowRoute.Design(itemId));
         }
 
-        if (_warehouse.TryGetInProgressInkstone(itemId, out var inProgress))
+        if (expectedKind == WarehouseSelectionKind.InProgressInkstone &&
+            _warehouse.TryGetInProgressInkstone(itemId, out var inProgress))
         {
             var route = inProgress.CurrentStage switch
             {
-                ProductionStage.Design => FlowRoute.Warehouse(),
                 ProductionStage.Carving => FlowRoute.Carving(itemId),
                 ProductionStage.Polishing => FlowRoute.PolishingWaxing(itemId),
                 ProductionStage.Waxing => FlowRoute.PolishingWaxing(itemId),
                 ProductionStage.Settlement => FlowRoute.Settlement(itemId),
+                ProductionStage.Design => null,
                 _ => null
             };
             return route == null
-                ? FlowRouteOperationResult.Failed(FlowOperationFailure.InvalidState)
+                ? FlowRouteOperationResult.Failed(FlowOperationFailure.InvalidState, "该在制砚需要重新进入设计。")
                 : FlowRouteOperationResult.Success(route);
         }
 
-        if (_warehouse.TryGetFinishedInkstone(itemId, out _))
+        if (expectedKind == WarehouseSelectionKind.FinishedInkstone &&
+            _warehouse.TryGetFinishedInkstone(itemId, out _))
         {
             return FlowRouteOperationResult.Success(FlowRoute.Shop());
         }
 
-        return FlowRouteOperationResult.Failed(FlowOperationFailure.NotFound);
+        if (_warehouse.TryGetStone(itemId, out _) ||
+            _warehouse.TryGetInProgressInkstone(itemId, out _) ||
+            _warehouse.TryGetFinishedInkstone(itemId, out _))
+        {
+            return FlowRouteOperationResult.Failed(FlowOperationFailure.Conflict, "仓库项目类别已变化，请刷新后重试。");
+        }
+
+        return FlowRouteOperationResult.Failed(FlowOperationFailure.NotFound, "仓库项目已不存在，请刷新后重试。");
     }
 
     private FlowOperationResult ReplaceInProgress(
@@ -351,6 +530,40 @@ public sealed class GameFlowOperations : IGameFlowOperations
                 nextStage,
                 scores));
             return FlowOperationResult.Success();
+        }
+        catch
+        {
+            _warehouse.Restore(before);
+            throw;
+        }
+    }
+
+    private FlowProductionOperationResult FinalizeInkstone(
+        InProgressInkstoneData inkstone,
+        IReadOnlyList<ProcessScore> scores)
+    {
+        if (!HasRequiredScores(scores))
+        {
+            return FlowProductionOperationResult.Failed(FlowOperationFailure.InvalidState);
+        }
+
+        var before = _warehouse.CaptureSnapshot();
+        try
+        {
+            if (!_warehouse.TryTakeInProgressInkstone(inkstone.ProductionId, out _))
+            {
+                return FlowProductionOperationResult.Failed(FlowOperationFailure.Conflict);
+            }
+
+            var finishedId = RequireNewId(_ids.NewFinishedInkstoneId(), "成品");
+            var settlement = _settlementCalculator.Calculate(inkstone.SourceStone, scores);
+            _warehouse.AddFinishedInkstone(new FinishedInkstoneData(
+                finishedId,
+                inkstone.SourceStone,
+                inkstone.DesignId,
+                scores,
+                settlement));
+            return FlowProductionOperationResult.Finished(finishedId);
         }
         catch
         {
@@ -411,6 +624,14 @@ public sealed class GameFlowOperations : IGameFlowOperations
                stages.Contains(ProductionStage.Waxing);
     }
 
+    private static bool IsPreferredDeliveryCandidate(
+        FinishedInkstoneData candidate,
+        FinishedInkstoneData selected)
+    {
+        return InkStone.Global.Contracts.Content.DeliveryCandidateOrder.IsPreferred(
+            candidate.TotalScore, candidate.InkstoneId, selected?.TotalScore, selected?.InkstoneId);
+    }
+
     private static string RequireNewId(string id, string entityName)
     {
         if (string.IsNullOrWhiteSpace(id))
@@ -419,6 +640,12 @@ public sealed class GameFlowOperations : IGameFlowOperations
         }
 
         return id.Trim();
+    }
+
+    private FlowQuarryRoundOperationResult CacheRound(string roundId, FlowQuarryRoundOperationResult result)
+    {
+        _quarryRounds[roundId] = result;
+        return result;
     }
 }
 }

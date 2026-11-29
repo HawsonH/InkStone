@@ -1,5 +1,6 @@
 using System;
 using System.Threading;
+using InkStone.Global.Contracts.Feedback;
 
 namespace InkStone.Global.Contracts.Navigation
 {
@@ -13,7 +14,8 @@ public sealed class SceneModuleContext
     public SceneModuleContext(
         SceneId sceneId,
         CancellationToken cancellationToken,
-        ISceneModuleLogger logger)
+        ISceneModuleLogger logger,
+        ISceneFeedback feedback = null)
     {
         if (string.IsNullOrWhiteSpace(sceneId.Value))
         {
@@ -23,6 +25,7 @@ public sealed class SceneModuleContext
         SceneId = sceneId;
         CancellationToken = cancellationToken;
         Logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        Feedback = feedback ?? NullSceneFeedback.Instance;
     }
 
     public SceneId SceneId { get; }
@@ -30,5 +33,6 @@ public sealed class SceneModuleContext
     public CancellationToken CancellationToken { get; }
 
     public ISceneModuleLogger Logger { get; }
+    public ISceneFeedback Feedback { get; }
 }
 }

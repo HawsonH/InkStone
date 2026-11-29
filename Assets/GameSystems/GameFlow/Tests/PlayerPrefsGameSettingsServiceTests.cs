@@ -1,4 +1,5 @@
 using InkStone.GameSystems.GameFlow.Unity;
+using InkStone.Global.Contracts.Localization;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -9,6 +10,8 @@ public sealed class PlayerPrefsGameSettingsServiceTests
     private const string LegacyKey = "InkStone.Settings.MasterVolume";
     private const string MusicKey = "InkStone.Settings.MusicVolume";
     private const string SoundEffectsKey = "InkStone.Settings.SoundEffectsVolume";
+    private const string LanguageKey = "InkStone.Settings.Language";
+    private const string HapticsKey = "InkStone.Settings.HapticsEnabled";
 
     [SetUp]
     public void SetUp()
@@ -16,6 +19,8 @@ public sealed class PlayerPrefsGameSettingsServiceTests
         PlayerPrefs.DeleteKey(LegacyKey);
         PlayerPrefs.DeleteKey(MusicKey);
         PlayerPrefs.DeleteKey(SoundEffectsKey);
+        PlayerPrefs.DeleteKey(LanguageKey);
+        PlayerPrefs.DeleteKey(HapticsKey);
     }
 
     [TearDown]
@@ -24,6 +29,33 @@ public sealed class PlayerPrefsGameSettingsServiceTests
         PlayerPrefs.DeleteKey(LegacyKey);
         PlayerPrefs.DeleteKey(MusicKey);
         PlayerPrefs.DeleteKey(SoundEffectsKey);
+        PlayerPrefs.DeleteKey(LanguageKey);
+        PlayerPrefs.DeleteKey(HapticsKey);
+    }
+
+    [Test]
+    public void Haptics_DefaultOnAndIndependentOfLegacyAudioSave()
+    {
+        var service = new PlayerPrefsGameSettingsService();
+        Assert.That(service.HapticsEnabled, Is.True);
+        service.Save(0f, 0f, GameLanguage.English, false);
+        var restored = new PlayerPrefsGameSettingsService();
+        Assert.That(restored.HapticsEnabled, Is.False);
+        restored.SaveAudioVolumes(.4f, .7f);
+        Assert.That(new PlayerPrefsGameSettingsService().HapticsEnabled, Is.False);
+    }
+
+    [Test]
+    public void Save_PersistsLanguageWithAudioValues()
+    {
+        var service = new PlayerPrefsGameSettingsService();
+
+        service.Save(.4f, .7f, GameLanguage.English);
+        var restored = new PlayerPrefsGameSettingsService();
+
+        Assert.That(restored.MusicVolume, Is.EqualTo(.4f));
+        Assert.That(restored.SoundEffectsVolume, Is.EqualTo(.7f));
+        Assert.That(restored.Language, Is.EqualTo(GameLanguage.English));
     }
 
     [Test]

@@ -42,7 +42,7 @@ public sealed class HomeArchitectureTests
     private static void AssertRuntimeBoundary(System.Collections.Generic.IEnumerable<string> references) =>
         Assert.That(references.Any(x => x == "InkStone.Global.Runtime" || x == "InkStone.Bootstrap" ||
             (x!.StartsWith("InkStone.") && x != "InkStone.Global.Contracts" &&
-             x != "InkStone.SceneModules.Contracts")), Is.False);
+             x != "InkStone.SceneModules.Contracts" && x != "InkStone.Shared")), Is.False);
 
     private static void AssertProductionSourceHasNo(string module, params string[] tokens)
     {

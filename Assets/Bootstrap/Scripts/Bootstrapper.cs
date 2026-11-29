@@ -32,7 +32,7 @@ public sealed class Bootstrapper : MonoBehaviour
         var navigator = new SceneNavigator(
             registrations,
             new SceneManagerSceneLoader(),
-            new DefaultSceneModuleScopeFactory(logger),
+            new DefaultSceneModuleScopeFactory(logger, GetComponent<InkStone.Feedback.GameFeedbackController>()),
             logger);
         _composition = new GameCompositionBuilder(navigator, navigator, registrations);
 
@@ -60,11 +60,12 @@ public sealed class Bootstrapper : MonoBehaviour
             return;
         }
 
+        var cancellationToken = _lifetimeCancellation.Token;
         try
         {
-            await _composition.EntryPoint.RunAsync(_lifetimeCancellation.Token);
+            await _composition.EntryPoint.RunAsync(cancellationToken);
         }
-        catch (OperationCanceledException) when (_lifetimeCancellation.IsCancellationRequested)
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             // Bootstrap destruction ends the initial flow normally.
         }

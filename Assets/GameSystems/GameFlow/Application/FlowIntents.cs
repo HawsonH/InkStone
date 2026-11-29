@@ -8,6 +8,7 @@ public enum HomeIntentKind
     OpenMap,
     OpenWarehouse,
     OpenOrders,
+    OpenWorkshop,
     OpenShop,
     ExitRequested
 }
@@ -30,6 +31,8 @@ public sealed class HomeIntent
     public static HomeIntent OpenWarehouse() => new HomeIntent(HomeIntentKind.OpenWarehouse);
 
     public static HomeIntent OpenOrders() => new HomeIntent(HomeIntentKind.OpenOrders);
+
+    public static HomeIntent OpenWorkshop() => new HomeIntent(HomeIntentKind.OpenWorkshop);
 
     public static HomeIntent OpenShop() => new HomeIntent(HomeIntentKind.OpenShop);
 
@@ -68,7 +71,14 @@ public sealed class MapIntent
 public enum QuarryIntentKind
 {
     Completed,
+    Navigate,
     Cancelled
+}
+
+public enum QuarryNextDestination
+{
+    OpenDesign,
+    OpenWarehouse
 }
 
 /// <summary>
@@ -82,7 +92,9 @@ public sealed class QuarryIntent
         string shapeId,
         string materialId,
         string gradeId,
-        int baseScore)
+        int baseScore,
+        QuarryNextDestination nextDestination,
+        string focusStoneId = null)
     {
         Kind = kind;
         RawStoneContentId = rawStoneContentId;
@@ -90,53 +102,88 @@ public sealed class QuarryIntent
         MaterialId = materialId;
         GradeId = gradeId;
         BaseScore = baseScore;
+        NextDestination = nextDestination;
+        FocusStoneId = focusStoneId;
     }
 
     public QuarryIntentKind Kind { get; }
-
     public string RawStoneContentId { get; }
-
     public string ShapeId { get; }
-
     public string MaterialId { get; }
-
     public string GradeId { get; }
-
     public int BaseScore { get; }
+    public QuarryNextDestination NextDestination { get; }
+    public string FocusStoneId { get; }
 
     public static QuarryIntent Completed(
         string rawStoneContentId,
         string shapeId,
         string materialId,
         string gradeId,
-        int baseScore) =>
+        int baseScore,
+        QuarryNextDestination nextDestination) =>
         new QuarryIntent(
             QuarryIntentKind.Completed,
             FlowIntentGuards.RequireId(rawStoneContentId, nameof(rawStoneContentId)),
             FlowIntentGuards.RequireId(shapeId, nameof(shapeId)),
             FlowIntentGuards.RequireId(materialId, nameof(materialId)),
             FlowIntentGuards.RequireId(gradeId, nameof(gradeId)),
-            FlowIntentGuards.RequireScore(baseScore, nameof(baseScore)));
+            FlowIntentGuards.RequireScore(baseScore, nameof(baseScore)),
+            FlowIntentGuards.RequireEnum(nextDestination, nameof(nextDestination)));
+
+    public static QuarryIntent Navigate(QuarryNextDestination nextDestination, string focusStoneId = null) =>
+        new QuarryIntent(
+            QuarryIntentKind.Navigate,
+            null,
+            null,
+            null,
+            null,
+            0,
+            FlowIntentGuards.RequireEnum(nextDestination, nameof(nextDestination)),
+            string.IsNullOrWhiteSpace(focusStoneId) ? null : FlowIntentGuards.RequireId(focusStoneId, nameof(focusStoneId)));
 
     public static QuarryIntent Cancelled() =>
-        new QuarryIntent(QuarryIntentKind.Cancelled, null, null, null, null, 0);
+        new QuarryIntent(QuarryIntentKind.Cancelled, null, null, null, null, 0, default);
 }
 
 public enum WarehouseIntentKind
 {
     ItemSelected,
+    SaleRequested,
     Cancelled
 }
 
+public enum MaterialSelectionIntentKind
+{
+    Selected,
+    Cancelled,
+    OpenInProgressWarehouse
+}
+
+public sealed class MaterialSelectionIntent
+{
+    private MaterialSelectionIntent(MaterialSelectionIntentKind kind, string stoneId)
+    {
+        Kind = kind;
+        StoneId = stoneId;
+    }
+
+    public MaterialSelectionIntentKind Kind { get; }
+    public string StoneId { get; }
+    public static MaterialSelectionIntent Selected(string stoneId) =>
+        new MaterialSelectionIntent(MaterialSelectionIntentKind.Selected, FlowIntentGuards.RequireId(stoneId, nameof(stoneId)));
+    public static MaterialSelectionIntent Cancelled() => new MaterialSelectionIntent(MaterialSelectionIntentKind.Cancelled, null);
+    public static MaterialSelectionIntent OpenInProgressWarehouse() =>
+        new MaterialSelectionIntent(MaterialSelectionIntentKind.OpenInProgressWarehouse, null);
+}
+
 /// <summary>
-/// 仓库项目对应的后续流程类型，不直接依赖场景模块的物品类型。
+/// 仓库快照的实体类别；业务层依据权威状态决定后续流程。
 /// </summary>
 public enum WarehouseSelectionKind
 {
     Stone,
-    Carving,
-    PolishingWaxing,
-    Settlement,
+    InProgressInkstone,
     FinishedInkstone
 }
 
@@ -175,6 +222,12 @@ public sealed class WarehouseIntent
             FlowIntentGuards.RequireId(itemId, nameof(itemId)),
             selectionKind);
     }
+
+    public static WarehouseIntent SaleRequested(string inkstoneId) =>
+        new WarehouseIntent(
+            WarehouseIntentKind.SaleRequested,
+            FlowIntentGuards.RequireId(inkstoneId, nameof(inkstoneId)),
+            WarehouseSelectionKind.FinishedInkstone);
 
     public static WarehouseIntent Cancelled() =>
         new WarehouseIntent(WarehouseIntentKind.Cancelled, null, null);
@@ -250,6 +303,7 @@ public sealed class CarvingIntent
 public enum PolishingWaxingIntentKind
 {
     CompletedBoth,
+    CompletedPolishing,
     CompletedWaxing,
     Cancelled
 }
@@ -282,6 +336,12 @@ public sealed class PolishingWaxingIntent
             PolishingWaxingIntentKind.CompletedBoth,
             FlowIntentGuards.RequireScore(polishingScore, nameof(polishingScore)),
             FlowIntentGuards.RequireScore(waxingScore, nameof(waxingScore)));
+
+    public static PolishingWaxingIntent CompletedPolishing(int polishingScore) =>
+        new PolishingWaxingIntent(
+            PolishingWaxingIntentKind.CompletedPolishing,
+            FlowIntentGuards.RequireScore(polishingScore, nameof(polishingScore)),
+            null);
 
     public static PolishingWaxingIntent CompletedWaxing(int waxingScore) =>
         new PolishingWaxingIntent(
@@ -341,6 +401,12 @@ public sealed class OrderIntent
     public string OrderId { get; }
 
     public string InkstoneId { get; }
+
+    public static OrderIntent DeliveryRequested(string orderId) =>
+        new OrderIntent(
+            OrderIntentKind.DeliveryRequested,
+            FlowIntentGuards.RequireId(orderId, nameof(orderId)),
+            null);
 
     public static OrderIntent DeliveryRequested(string orderId, string inkstoneId) =>
         new OrderIntent(
@@ -402,6 +468,16 @@ internal static class FlowIntentGuards
         if (value < 0)
         {
             throw new ArgumentOutOfRangeException(parameterName, value, "得分不能为负数。");
+        }
+
+        return value;
+    }
+
+    public static T RequireEnum<T>(T value, string parameterName) where T : struct, Enum
+    {
+        if (!Enum.IsDefined(typeof(T), value))
+        {
+            throw new ArgumentOutOfRangeException(parameterName, value, "未知流程枚举值。");
         }
 
         return value;

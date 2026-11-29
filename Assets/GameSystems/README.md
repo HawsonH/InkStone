@@ -1,60 +1,25 @@
-# 数据系统首批实现
+# GameSystems
 
-当前 `GameSystems` 只实现不依赖真实场景模块即可成立的长期业务数据与规则。
+GameSystems 是 InkStone 的权威业务状态层。场景不直接修改任何系统；所有跨系统提交由 `GameFlowOperations` 执行。
 
-## 已实现
+## 系统所有权
 
-| 系统 | Assembly | 当前职责 |
-| --- | --- | --- |
-| 货币系统 | `InkStone.GameSystems.Currency.*` | 铜钱增加、尝试扣除、业务快照与恢复。 |
-| 体力系统 | `InkStone.GameSystems.Stamina.*` | 体力消耗、恢复、上限调整、业务快照与恢复。 |
-| 仓库系统 | `InkStone.GameSystems.Warehouse.*` | 石头、制作中端砚、成品端砚的添加、查询、取出、快照与恢复。 |
-| 订单系统 | `InkStone.GameSystems.Order.*` | 订单增删、按筛选条件匹配成品、业务快照与恢复。 |
+| 系统 | 权威状态 |
+|---|---|
+| Currency | 铜钱余额 |
+| Stamina | 当前和最大体力 |
+| Warehouse | 原石、在制砚、成品砚 |
+| Order | 活动订单与最近完成记录 |
+| Settings | 音乐、音效偏好 |
 
-每个系统均拆分公开 `Contracts`、纯 C# Runtime 和 Edit Mode `Tests`。场景模块未来只引用所需的 `Contracts`，不引用 `Domain` 实现。
+制作流程中的原石、在制砚和成品砚由 Warehouse 持有。结算计算器一次性生成 `TotalScore`、品质和 `Value`；普通出售按 `Value` 发放铜钱，订单按筛选条件匹配 `TotalScore` 并按订单奖励结算。
 
-## 制作数据边界
+## 流程提交
 
-- `StoneData`：保存石头 ID、形状配置 ID、材质配置 ID、品级配置 ID 与基础分。
-- `InProgressInkstoneData`：保存制作 ID、来源石头、匹配出的设计方案 ID、当前工序及已有工序得分。
-- `FinishedInkstoneData`：保存成品 ID、来源信息、匹配出的设计方案 ID、全部工序得分与最终总分。
-- 设计场景负责根据玩家所选部件匹配唯一的 `DesignId`；仓库不保存部件选择或路线节点。最终图片、过程图片和方案定义由静态配置通过 `DesignId` 查询。
-- 形状、材质、品级和设计方案暂用字符串配置 ID。它们属于仍可能调整的静态策划内容，不在首版代码中固化为枚举。
-- `ProductionStage` 是跨场景流程需要长期恢复的稳定阶段，因此使用枚举。
+`GameFlowOperations` 在所有提交前重新查询权威实体。采石、设计、工序推进、结算、订单交付和出售均具备失败返回或异常补偿；交付额外同时补偿仓库、订单和货币快照。
 
-## 订单数据边界
+存档通过 Currency、Stamina、Warehouse、Order 参与者保存版本化快照。启动时先恢复存档，再补足两条活动订单；成功提交后立即保存，生命周期自动、暂停和退出保存用于兜底。
 
-- `OrderData` 保存订单 ID、成品筛选条件和正整数铜钱价格，不保存具体成品 ID。
-- 首版筛选条件可精确匹配来源石料的 `ShapeId`、`MaterialId`、`GradeId` 和成品的 `DesignId`，并可通过闭区间限制 `TotalScore`。
-- 字符串条件为空表示不限制；最低分或最高分为空表示对应方向不限制。所有已填写条件之间采用“且”关系，配置 ID 使用区分大小写的序数精确匹配。
-- 同一成品可匹配多个订单；`FindMatchingOrders` 返回全部结果，并保持订单加入顺序。无匹配时返回空集合，不自动选择或取消订单。
-- 当前订单生命周期仅定义“存在于订单系统中”或“已移除”。订单交付和取消流程尚未接入；在实际场景流程确定前，不提前固化更多状态枚举。
-- `Price` 使用正整数，与货币系统当前的整数铜钱模型一致。
-- `OrderSnapshot` 完整包含每个订单的筛选条件与价格，可用于捕获和恢复业务状态；实际 JSON、文件或云存档格式仍由未来存档适配器定义，领域契约不直接依赖特定序列化库。
+## 依赖规则
 
-## 商店场景边界
-
-- 商店属于场景模块，不新增 `GameSystems.Shop`。它不持有需要独立持久化的业务状态，只组合仓库与货币系统的公开契约。
-- 玩家出售成品端砚时，场景以 `FinishedInkstoneData.TotalScore` 作为等额铜钱数量；正分成品在成功从仓库取出后调用 `ICurrencySystem.Add` 发放铜钱。
-- `TotalScore` 为 `0` 的成品不得调用要求正数参数的 `ICurrencySystem.Add`，是否允许丢弃或以其他方式处理由后续场景规则决定。
-- 商店直接销售与订单交付是两条独立流程：直接销售不创建、匹配或移除订单，也不使用 `OrderData.Price`。
-
-## 订单交付流程（暂缓）
-
-- 订单保留为独立 `GameSystems.Order`；当前不新增 `GameSystems.OrderDelivery`，也不创建订单场景模块。
-- `Assets/SceneModules/` 当前没有内容。订单匹配、交付提交、奖励发放和失败补偿均待实际场景流程确定后再设计与实现。
-- 对应决策记录见 `Docs/Architecture/03-Order-Delivery.md`。
-
-## 暂未实现
-
-- 文件、JSON、PlayerPrefs、云端等真正存档适配器；当前 `Snapshot` 只是与存储技术无关的业务边界。
-- 采石、设计、雕刻、打磨、上蜡、结算、商店及 HUD 等场景模块；商店已明确无需单独的 GameSystems 实现。
-- 订单交付流程、订单自动生成／刷新规则，以及完成和取消原因记录；交付架构、原子性策略和场景边界均待实际需求确定。
-- Bootstrap 注册。当前没有真实调用方，待首个场景模块或制作流程系统建立时，再由 Composition Root 显式组合所需实现。
-
-## 后续接入原则
-
-1. 场景通过系统接口读取状态或提交业务操作，不直接修改快照。
-2. 未来存档服务只负责读写快照，不取得货币、体力或仓库的业务所有权。
-3. 制作流程开始时，应先从仓库取出石头，再加入制作中端砚；流程完成时，应取出制作中端砚，再加入成品端砚。跨系统原子事务在制作流程规则明确后实现。
-4. 商店直接销售和订单交付都是未来场景流程；它们需要在实际交互与失败策略确定后，再组合仓库、货币和订单系统的公开契约。
+业务 Runtime 仅依赖 Contracts 和纯 C# 代码，不引用 SceneModule 表现层或 Unity UI。SceneModules 只依赖集中 Request/Result Contracts；`SceneModuleGameFlowGateway` 是两个边界之间唯一的映射适配层。

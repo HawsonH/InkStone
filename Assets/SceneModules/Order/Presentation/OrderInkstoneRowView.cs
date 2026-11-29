@@ -27,9 +27,9 @@ public sealed class OrderInkstoneRowView : MonoBehaviour, IDisposable
 
         RequireViewReferences();
         Dispose();
-        _nameText!.text = inkstone.DisplayName;
-        _routeText!.text = $"设计：{inkstone.DesignDisplayName}";
-        _scoreText!.text = $"总评分：{inkstone.TotalScore}";
+        InkStone.Shared.LocalizedText.Set(_nameText!, inkstone.DisplayName);
+        InkStone.Shared.LocalizedText.Set(_routeText!, $"设计：{inkstone.DesignDisplayName}");
+        InkStone.Shared.LocalizedText.Set(_scoreText!, $"总评分：{inkstone.TotalScore}");
         _onSelected = onSelected ?? throw new ArgumentNullException(nameof(onSelected));
         _selectButton!.interactable = true;
         _selectButton.onClick.AddListener(NotifySelected);

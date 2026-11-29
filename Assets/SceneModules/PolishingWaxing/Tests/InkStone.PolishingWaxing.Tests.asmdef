@@ -5,6 +5,7 @@
     "InkStone.Global.Contracts",
     "InkStone.SceneModules.Contracts",
     "InkStone.PolishingWaxing",
+    "InkStone.GameContent.Art",
     "InkStone.Bootstrap"
   ],
   "includePlatforms": [

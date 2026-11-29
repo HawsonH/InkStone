@@ -12,6 +12,18 @@ public interface IArtSpriteCatalog
     bool TryResolve(ArtAssetKey key, out Sprite sprite);
 
     Sprite GetRequired(ArtAssetKey key);
+
+    IReadOnlyList<Sprite> GetProcessFrames(
+        string rawStoneContentId,
+        string designId,
+        ProcessVisualStage stage);
+
+    bool TryGetProcessFramesExact(
+        string rawStoneContentId,
+        string designId,
+        ProcessVisualStage stage,
+        out IReadOnlyList<Sprite> frames,
+        out string error);
 }
 
 [Serializable]
@@ -77,6 +89,7 @@ public sealed class ArtSpriteCatalog : ScriptableObject, IArtSpriteCatalog
     [SerializeField] private List<ArtSpriteFallback> _fallbacks = new List<ArtSpriteFallback>();
 
     [NonSerialized] private Dictionary<string, Sprite> _spritesByKey;
+    [NonSerialized] private HashSet<string> _nullSpriteKeys;
     [NonSerialized] private Dictionary<ArtFallbackKind, Sprite> _fallbacksByKind;
     [NonSerialized] private List<ArtCatalogIssue> _issues;
     [NonSerialized] private bool _indexDirty = true;
@@ -123,6 +136,82 @@ public sealed class ArtSpriteCatalog : ScriptableObject, IArtSpriteCatalog
             $"美术资源 '{key.Value}' 未映射，且未配置 {key.FallbackKind} 或 Global 保底图。");
     }
 
+    public IReadOnlyList<Sprite> GetProcessFrames(
+        string rawStoneContentId,
+        string designId,
+        ProcessVisualStage stage)
+    {
+        var frames = new List<Sprite>();
+        for (var sequence = 1; sequence <= 999; sequence++)
+        {
+            if (!TryGetExact(
+                    ArtAssetKey.ProcessFrame(rawStoneContentId, designId, stage, sequence),
+                    out var sprite) || sprite == null)
+                break;
+
+            frames.Add(sprite);
+        }
+
+        return frames;
+    }
+
+    public bool TryGetProcessFramesExact(
+        string rawStoneContentId,
+        string designId,
+        ProcessVisualStage stage,
+        out IReadOnlyList<Sprite> frames,
+        out string error)
+    {
+        EnsureIndex();
+        var found = new List<Sprite>();
+        for (var sequence = 1; sequence <= 999; sequence++)
+        {
+            var key = ArtAssetKey.ProcessFrame(rawStoneContentId, designId, stage, sequence);
+            if (_nullSpriteKeys.Contains(key.Value))
+            {
+                frames = Array.Empty<Sprite>();
+                error = $"工序图映射为空：{sequence:D3}。";
+                return false;
+            }
+            if (_spritesByKey.TryGetValue(key.Value, out var sprite))
+            {
+                if (sprite == null)
+                {
+                    frames = Array.Empty<Sprite>();
+                    error = $"工序图映射为空：{sequence:D3}。";
+                    return false;
+                }
+                found.Add(sprite);
+                continue;
+            }
+
+            for (var later = sequence + 1; later <= 999; later++)
+            {
+                var laterKey = ArtAssetKey.ProcessFrame(rawStoneContentId, designId, stage, later);
+                if (_nullSpriteKeys.Contains(laterKey.Value))
+                {
+                    frames = Array.Empty<Sprite>();
+                    error = $"工序图映射为空：{later:D3}。";
+                    return false;
+                }
+                if (!_spritesByKey.TryGetValue(laterKey.Value, out var laterSprite))
+                    continue;
+                frames = Array.Empty<Sprite>();
+                if (laterSprite == null)
+                {
+                    error = $"工序图映射为空：{later:D3}。";
+                    return false;
+                }
+                error = $"工序图编号不连续：缺少 {sequence:D3}，却存在 {later:D3}。";
+                return false;
+            }
+            break;
+        }
+        frames = found.AsReadOnly();
+        error = found.Count == 0 ? "未登记工序图。" : null;
+        return found.Count > 0;
+    }
+
     public IReadOnlyList<ArtCatalogIssue> ValidateCatalog()
     {
         EnsureIndex();
@@ -154,6 +243,7 @@ public sealed class ArtSpriteCatalog : ScriptableObject, IArtSpriteCatalog
         }
 
         _spritesByKey = new Dictionary<string, Sprite>(StringComparer.Ordinal);
+        _nullSpriteKeys = new HashSet<string>(StringComparer.Ordinal);
         _fallbacksByKind = new Dictionary<ArtFallbackKind, Sprite>();
         _issues = new List<ArtCatalogIssue>();
 
@@ -180,6 +270,7 @@ public sealed class ArtSpriteCatalog : ScriptableObject, IArtSpriteCatalog
             if (entry.Sprite == null)
             {
                 Error($"美术键 '{entry.Key}' 没有 Sprite 引用。");
+                _nullSpriteKeys.Add(entry.Key.Trim().ToLowerInvariant());
                 continue;
             }
 

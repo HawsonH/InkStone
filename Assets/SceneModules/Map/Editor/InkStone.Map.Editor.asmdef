@@ -3,10 +3,16 @@
   "rootNamespace": "InkStone.SceneModules.Map.Editor",
   "references": [
     "InkStone.Map",
+    "InkStone.Shared",
+    "InkStone.Shared.Editor",
+    "InkStone.GameContent.Art",
+    "InkStone.GameContent.Art.Editor",
     "Unity.ugui",
     "Unity.InputSystem"
   ],
-  "includePlatforms": ["Editor"],
+  "includePlatforms": [
+    "Editor"
+  ],
   "excludePlatforms": [],
   "allowUnsafeCode": false,
   "overrideReferences": false,

@@ -3,6 +3,8 @@
   "rootNamespace": "InkStone.SceneModules.PolishingWaxing.Editor",
   "references": [
     "InkStone.PolishingWaxing",
+    "InkStone.Shared",
+    "InkStone.Shared.Editor",
     "Unity.ugui",
     "Unity.InputSystem"
   ],

@@ -49,7 +49,13 @@ public enum LocationSpriteRole
 {
     MapPin,
     Card,
-    QuarryBackground
+    QuarryBackground,
+    QuarryStone
+}
+
+public enum MapSpriteRole
+{
+    Overview
 }
 
 /// <summary>
@@ -122,6 +128,11 @@ public readonly struct ArtAssetKey : IEquatable<ArtAssetKey>
             Segment(variant, nameof(variant)),
             ArtFallbackKind.Location);
 
+    public static ArtAssetKey Map(string mapId, MapSpriteRole role) =>
+        new ArtAssetKey(
+            $"map/{Segment(mapId, nameof(mapId))}/{Token(role)}",
+            ArtFallbackKind.Location);
+
     public static ArtAssetKey Flow(string flowId, string variant) =>
         new ArtAssetKey(
             $"flow/{Segment(flowId, nameof(flowId))}/{RelativeKey(variant, nameof(variant))}",
@@ -185,6 +196,13 @@ public readonly struct ArtAssetKey : IEquatable<ArtAssetKey>
         LocationSpriteRole.MapPin => "map-pin",
         LocationSpriteRole.Card => "card",
         LocationSpriteRole.QuarryBackground => "quarry-background",
+        LocationSpriteRole.QuarryStone => "quarry-stone",
+        _ => throw Unknown(role)
+    };
+
+    private static string Token(MapSpriteRole role) => role switch
+    {
+        MapSpriteRole.Overview => "overview",
         _ => throw Unknown(role)
     };
 

@@ -27,10 +27,10 @@ public sealed class WarehouseItemRowView : MonoBehaviour, IDisposable
 
         RequireViewReferences();
         Dispose();
-        _nameText!.text = item.DisplayName;
-        _stateText!.text = item.CurrentStep.HasValue ? $"工序：{item.CurrentStep.Value}" : "状态：可用";
+        InkStone.Shared.LocalizedText.Set(_nameText!, item.DisplayName);
+        InkStone.Shared.LocalizedText.Set(_stateText!, item.CurrentStep.HasValue ? $"工序：{item.CurrentStep.Value}" : "状态：可用");
         _scoreText!.gameObject.SetActive(item.TotalScore.HasValue);
-        _scoreText.text = item.TotalScore.HasValue ? $"评分：{item.TotalScore.Value}" : string.Empty;
+        InkStone.Shared.LocalizedText.Set(_scoreText, item.TotalScore.HasValue ? $"评分：{item.TotalScore.Value}" : string.Empty);
         _onSelected = onSelected ?? throw new ArgumentNullException(nameof(onSelected));
         _selectButton!.interactable = true;
         _selectButton.onClick.AddListener(NotifySelected);

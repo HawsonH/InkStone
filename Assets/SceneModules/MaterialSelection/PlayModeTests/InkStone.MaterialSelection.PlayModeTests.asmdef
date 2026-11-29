@@ -1,0 +1,21 @@
+{
+  "name": "InkStone.MaterialSelection.PlayModeTests",
+  "rootNamespace": "InkStone.SceneModules.MaterialSelection.PlayModeTests",
+  "references": [
+    "InkStone.Global.Contracts",
+    "InkStone.Global.Runtime",
+    "InkStone.SceneModules.Contracts",
+    "InkStone.MaterialSelection",
+    "Unity.ugui"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": ["TestAssemblies"]
+}

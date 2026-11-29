@@ -200,6 +200,12 @@ public sealed class OrderResult : SceneResult
             ContractGuards.RequireText(orderId, nameof(orderId)),
             ContractGuards.RequireText(inkstoneId, nameof(inkstoneId)));
 
+    public static OrderResult SubmitRequested(string orderId) =>
+        new OrderResult(
+            OrderOutcome.DeliveryRequested,
+            ContractGuards.RequireText(orderId, nameof(orderId)),
+            null);
+
     public static OrderResult Cancelled() => new OrderResult(OrderOutcome.Cancelled, null, null);
 }
 }

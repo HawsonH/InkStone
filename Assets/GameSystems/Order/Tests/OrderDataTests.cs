@@ -47,7 +47,7 @@ public sealed class OrderDataTests
     [TestCase("shape.round", "material.duan", "grade.normal", "design.cloud", 90)]
     [TestCase("shape.round", "material.duan", "grade.fine", "design.dragon", 90)]
     [TestCase("shape.round", "material.duan", "grade.fine", "design.cloud", 79)]
-    [TestCase("shape.round", "material.duan", "grade.fine", "design.cloud", 101)]
+    [TestCase("shape.round", "material.duan", "grade.fine", "design.cloud", 96)]
     public void Filter_WhenOneSpecifiedConditionDiffers_DoesNotMatch(
         string shapeId,
         string materialId,
@@ -61,7 +61,7 @@ public sealed class OrderDataTests
             "grade.fine",
             "design.cloud",
             80,
-            100);
+            95);
         var inkstone = CreateInkstone(
             "inkstone-1",
             totalScore,

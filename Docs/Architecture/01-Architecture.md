@@ -124,7 +124,7 @@ Shared -X-> Global.* / GameSystems.* / Module.*
 
 ## 6. 场景、资源与命名
 
-- 当前没有已实现的场景模块；`SceneModules/` 仅是未来的目录边界，不应为尚未开始的功能创建空目录、空程序集或空资源。
+- 当前已实现 Home、Map、Quarry、Warehouse、Design、Carving、PolishingWaxing、Settlement、Order、Shop 十个主场景模块，以及 Additive 的 Settings 模态模块。场景模块必须继续通过集中 Contracts、Gateway 与 GameFlow 连接，不得彼此直接导航。
 
 - 场景文件使用 PascalCase：`MainMenu.unity`、`Gameplay.unity`、`Dialogue.unity`。
 - 原子场景模块文件夹名称必须与其场景及 Runtime Assembly 后缀相同：`SceneModules/MainMenu` 对应 `MainMenu.unity`、`InkStone.Module.MainMenu.asmdef` 与 `InkStone.Module.MainMenu.Contracts.asmdef`。

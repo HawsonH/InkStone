@@ -11,8 +11,10 @@ internal sealed class FakeGameFlowSceneGateway : IGameFlowSceneGateway
 {
     private readonly Queue<object> _intents = new Queue<object>();
     private readonly List<string> _calls = new List<string>();
+    private readonly List<string> _feedbackMessages = new List<string>();
 
     public IReadOnlyList<string> Calls => _calls;
+    public IReadOnlyList<string> FeedbackMessages => _feedbackMessages;
 
     public void Enqueue(object intent) =>
         _intents.Enqueue(intent ?? throw new ArgumentNullException(nameof(intent)));
@@ -27,8 +29,27 @@ internal sealed class FakeGameFlowSceneGateway : IGameFlowSceneGateway
     public Task<QuarryIntent> ShowQuarryAsync(string locationId, CancellationToken cancellationToken) =>
         Next<QuarryIntent>($"Quarry:{locationId}", cancellationToken);
 
-    public Task<WarehouseIntent> ShowWarehouseAsync(CancellationToken cancellationToken) =>
-        Next<WarehouseIntent>("Warehouse", cancellationToken);
+    public Task<MaterialSelectionIntent> ShowMaterialSelectionAsync(
+        string focusStoneId,
+        CancellationToken cancellationToken) =>
+        Next<MaterialSelectionIntent>(
+            focusStoneId == null ? "MaterialSelection" : $"MaterialSelection:{focusStoneId}",
+            cancellationToken);
+
+    public Task<WarehouseIntent> ShowWarehouseAsync(
+        string feedbackMessage,
+        string initialItemId,
+        WarehouseEntryMode entryMode,
+        CancellationToken cancellationToken)
+    {
+        _feedbackMessages.Add(feedbackMessage);
+        var call = entryMode == WarehouseEntryMode.Workshop
+            ? "Workshop"
+            : initialItemId == null ? "Warehouse" : $"Warehouse:{initialItemId}";
+        return Next<WarehouseIntent>(
+            call,
+            cancellationToken);
+    }
 
     public Task<DesignIntent> ShowDesignAsync(string stoneId, CancellationToken cancellationToken) =>
         Next<DesignIntent>($"Design:{stoneId}", cancellationToken);
@@ -43,14 +64,29 @@ internal sealed class FakeGameFlowSceneGateway : IGameFlowSceneGateway
 
     public Task<SettlementIntent> ShowSettlementAsync(
         string productionId,
+        string feedbackMessage,
+        CancellationToken cancellationToken)
+    {
+        _feedbackMessages.Add(feedbackMessage);
+        return Next<SettlementIntent>($"Settlement:{productionId}", cancellationToken);
+    }
+
+    public Task<SettlementIntent> ShowFinishedSettlementAsync(
+        string finishedInkstoneId,
         CancellationToken cancellationToken) =>
-        Next<SettlementIntent>($"Settlement:{productionId}", cancellationToken);
+        Next<SettlementIntent>($"FinishedSettlement:{finishedInkstoneId}", cancellationToken);
 
-    public Task<OrderIntent> ShowOrderAsync(CancellationToken cancellationToken) =>
-        Next<OrderIntent>("Order", cancellationToken);
+    public Task<OrderIntent> ShowOrderAsync(string feedbackMessage, CancellationToken cancellationToken)
+    {
+        _feedbackMessages.Add(feedbackMessage);
+        return Next<OrderIntent>("Order", cancellationToken);
+    }
 
-    public Task<ShopIntent> ShowShopAsync(CancellationToken cancellationToken) =>
-        Next<ShopIntent>("Shop", cancellationToken);
+    public Task<ShopIntent> ShowShopAsync(string feedbackMessage, CancellationToken cancellationToken)
+    {
+        _feedbackMessages.Add(feedbackMessage);
+        return Next<ShopIntent>("Shop", cancellationToken);
+    }
 
     private Task<T> Next<T>(string call, CancellationToken cancellationToken) where T : class
     {
