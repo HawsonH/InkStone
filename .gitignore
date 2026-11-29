@@ -47,3 +47,6 @@ Thumbs.db
 # Unity Editor crash-recovery scene snapshots
 /Assets/_Recovery/
 /Assets/_Recovery.meta
+
+# Full project mirror used for WeChat mini-game export (duplicates Assets/, ~600 MB)
+/WeChatMiniGame/unity-project/
